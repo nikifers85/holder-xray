@@ -225,6 +225,11 @@ export async function accountOwners(addresses: string[]): Promise<Map<string, { 
  * dataSlice), aggregated by owner. Only used for small tokens (callers cap by holder count).
  */
 export async function topHoldersFromChain(mint: string, decimals: number, limit = 100): Promise<{ owner: string; amount: number }[]> {
+  return (await allHoldersFromChain(mint, decimals)).slice(0, limit);
+}
+
+/** Every owner with a non-zero balance of the mint, largest first (one getProgramAccounts call). */
+export async function allHoldersFromChain(mint: string, decimals: number): Promise<{ owner: string; amount: number }[]> {
   const mintInfo = await rpc<{ value: { owner: string } | null }>("getAccountInfo", [mint, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]);
   const program = mintInfo.value?.owner;
   if (program !== TOKEN_PROGRAM && program !== TOKEN_2022) throw new RpcError("not an SPL mint");
@@ -246,6 +251,5 @@ export async function topHoldersFromChain(mint: string, decimals: number, limit 
   const scale = 10 ** decimals;
   return [...sums.entries()]
     .sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0))
-    .slice(0, limit)
     .map(([owner, amt]) => ({ owner, amount: Number(amt) / scale }));
 }

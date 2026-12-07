@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Attribution } from "./Attribution";
 import { EntityMap } from "./EntityMap";
+import { DeepXray } from "./DeepXray";
 import { HoldersPriceChart } from "./HoldersPriceChart";
 import { ShareBar } from "./ShareBar";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
@@ -325,6 +326,8 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
           </div>
         )}
       </section>
+
+      <DeepXray mint={r.mint} />
 
       {/* holders */}
       <section>

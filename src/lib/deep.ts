@@ -1,0 +1,119 @@
+// Deep X-ray (B2): the long tail beyond the top 40. Full holder list from chain (tokens with <= 20k holders),
+// a seeded random sample of tail wallets, first-funder tracing, and an ESTIMATE with a 95 % interval of
+// how many tail wallets share a root funder with this token's linked entities. Never part of the study:
+// stored under its own cache key, read by no study code.
+import { cacheGet, cacheSet, heliusCreditsToday } from "./db";
+import { isOnCurve } from "./base58";
+import { allHoldersFromChain, HELIUS_CREDITS, rpcMode } from "./solana";
+import { evaluate, loadReport, traceFunding } from "./scan";
+import { rng } from "./stats";
+import { EXCHANGES } from "./services";
+
+export const DEEP_MAX_HOLDERS = 20_000;
+export const DEEP_SAMPLE = Number(process.env.DEEP_SAMPLE || 100);
+const KEY = (mint: string) => `deep:v1:${mint}`;
+const TTL = 7 * 864e5;
+
+export interface DeepResult {
+  mint: string;
+  status: "running" | "done" | "error";
+  startedAt: number;
+  finishedAt: number | null;
+  error?: string;
+  seed: number;
+  holdersOnChain: number;
+  tailHolders: number; // person-like owners outside the analysed top 40
+  sampled: number;
+  traced: number;
+  sharedWithTopEntities: number; // sampled wallets whose root funder is a root of a top-40 entity
+  sharedWithinSample: number; // sampled wallets whose root funder also funded another sampled wallet
+  estimate: { share: number; lo: number; hi: number; wallets: number; walletsLo: number; walletsHi: number } | null;
+  roots: { root: string; sampled: number; topEntity: boolean }[];
+}
+
+/** Wilson score interval for k successes in n (95 %). */
+export function wilson(k: number, n: number) {
+  if (!n) return { p: 0, lo: 0, hi: 0 };
+  const z = 1.96, p = k / n, d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d;
+  const h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return { p, lo: Math.max(0, c - h), hi: Math.min(1, c + h) };
+}
+
+function seedFor(mint: string) {
+  let h = 2166136261;
+  for (const ch of mint) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+export function deepResult(mint: string): DeepResult | null {
+  return cacheGet<DeepResult>(KEY(mint), true)?.value ?? null;
+}
+
+const running = new Set<string>();
+
+export function deepEligibility(mint: string): { ok: boolean; reason?: string } {
+  const r = loadReport(mint);
+  if (!r) return { ok: false, reason: "scan the token first" };
+  if (rpcMode() !== "helius") return { ok: false, reason: "needs the RPC key on the server" };
+  if (heliusCreditsToday(HELIUS_CREDITS) >= Number(process.env.HELIUS_DAILY_CREDIT_CAP || 80_000)) return { ok: false, reason: "daily RPC budget used up; try again tomorrow (UTC)" };
+  if (r.market.holderCount === null || r.market.holderCount > DEEP_MAX_HOLDERS) return { ok: false, reason: `only for tokens with up to ${DEEP_MAX_HOLDERS.toLocaleString("en-US")} holders` };
+  return { ok: true };
+}
+
+export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepResult> {
+  const r = loadReport(mint)!;
+  const seed = seedFor(mint);
+  const res: DeepResult = {
+    mint, status: "running", startedAt: Date.now(), finishedAt: null, seed, holdersOnChain: 0, tailHolders: 0, sampled: 0, traced: 0,
+    sharedWithTopEntities: 0, sharedWithinSample: 0, estimate: null, roots: [],
+  };
+  if (running.has(mint)) return res;
+  running.add(mint);
+  cacheSet(KEY(mint), res, TTL);
+  try {
+    const all = await allHoldersFromChain(mint, r.token.decimals);
+    res.holdersOnChain = all.length;
+    const analysed = new Set(r.holders.slice(0, 40).map((h) => h.address));
+    const nonPerson = new Set(r.holders.filter((h) => h.kind !== "person").map((h) => h.address));
+    // Tail = on-curve owners (a program-owned account is not a person), not exchanges, not in the top 40.
+    const tail = all.filter((h) => !analysed.has(h.owner) && !nonPerson.has(h.owner) && !EXCHANGES[h.owner] && isOnCurve(h.owner));
+    res.tailHolders = tail.length;
+    // Seeded Fisher–Yates: the same mint always draws the same sample.
+    const rand = rng(seed);
+    const idx = tail.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const picked = idx.slice(0, Math.min(sample, tail.length)).map((i) => tail[i].owner);
+    res.sampled = picked.length;
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });
+    const by = new Map(r.holders.map((h) => [h.address, h]));
+    const topRoots = new Set(ev.entities.filter((e) => e.members.length >= 2).flatMap((e) => e.members.map((m) => by.get(m)?.funding).filter((f) => f?.rootKind === "wallet").map((f) => f!.root)));
+    const rootOf = new Map<string, string>();
+    for (const w of picked) {
+      try {
+        const t = await traceFunding(w);
+        if (t.fact) { res.traced++; if (t.fact.rootKind === "wallet") rootOf.set(w, t.fact.root); }
+      } catch { /* an untraced wallet stays unknown */ }
+    }
+    const count = new Map<string, number>();
+    for (const root of rootOf.values()) count.set(root, (count.get(root) || 0) + 1);
+    res.sharedWithTopEntities = [...rootOf.values()].filter((x) => topRoots.has(x)).length;
+    res.sharedWithinSample = [...rootOf.values()].filter((x) => (count.get(x) || 0) >= 2).length;
+    res.roots = [...count].filter(([root, n]) => n >= 2 || topRoots.has(root)).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([root, n]) => ({ root, sampled: n, topEntity: topRoots.has(root) }));
+    // Estimate over traced wallets only; untraced ones are unknown, not "independent".
+    const linked = [...rootOf.values()].filter((x) => topRoots.has(x) || (count.get(x) || 0) >= 2).length;
+    if (res.traced) {
+      const w = wilson(linked, res.traced);
+      res.estimate = { share: w.p, lo: w.lo, hi: w.hi, wallets: Math.round(w.p * res.tailHolders), walletsLo: Math.round(w.lo * res.tailHolders), walletsHi: Math.round(w.hi * res.tailHolders) };
+    }
+    res.status = "done";
+  } catch (e) {
+    res.status = "error";
+    res.error = (e as Error).message.slice(0, 200);
+  } finally {
+    res.finishedAt = Date.now();
+    cacheSet(KEY(mint), res, TTL);
+    running.delete(mint);
+  }
+  return res;
+}
