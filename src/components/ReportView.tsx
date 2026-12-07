@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Attribution } from "./Attribution";
+import { EntityMap } from "./EntityMap";
+import { HoldersPriceChart } from "./HoldersPriceChart";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
 import type { Entity, Holder, LinkGroup } from "@/lib/engine/types";
 import type { Metrics } from "@/lib/engine/metrics";
@@ -211,7 +213,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
           <Stat label="Holders" value={r.market.holderCount?.toLocaleString("en-US") ?? "unknown"} />
           <Stat label="CoinGecko top 10" value={pct(r.market.cgTop10Pct)} hint="CoinGecko's own top-10 figure (all holders, pools included)" />
         </div>
-        <Attribution className="mt-4" />
+        <Attribution className="mt-4" logo />
       </section>
 
       {/* hero */}
@@ -246,6 +248,8 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
 
       <CapTable data={data} />
 
+      <HoldersPriceChart mint={r.mint} />
+
       {/* entities */}
       <section>
         <div className="flex items-end justify-between">
@@ -253,6 +257,11 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
           <Attribution />
         </div>
         <p className="mt-1 text-sm text-mute">Linked wallets mean probable common control, not identity. Every link shows its evidence.</p>
+        {data.groupsUsed.length > 0 && (
+          <div className="mt-4">
+            <EntityMap holders={r.holders} entities={entities} groups={data.groupsUsed} />
+          </div>
+        )}
         {entities.length === 0 ? (
           <p className="mt-4 rounded-xl border border-line bg-panel p-6 text-mute">No linked wallets among the holders we could trace{high ? " at high confidence" : ""}.</p>
         ) : (
@@ -281,8 +290,8 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
                       <div key={g!.id} className="rounded-lg border border-line bg-panel2 p-3">
                         <p><span className="mr-2 rounded bg-line px-1.5 py-0.5 text-xs">{g!.signal}</span>{g!.evidence.text}</p>
                         <p className="mt-1 flex flex-wrap gap-2 text-xs">
-                          {g!.evidence.accounts.slice(0, 3).map((a) => <a key={a} href={solscanAcc(a)} target="_blank" rel="noopener" className="num text-ray underline">{short(a)}</a>)}
-                          {g!.evidence.txs.slice(0, 4).map((t) => <a key={t} href={solscanTx(t)} target="_blank" rel="noopener" className="num text-mute underline">tx {t.slice(0, 6)}</a>)}
+                          {g!.evidence.accounts.slice(0, 3).map((a, i) => <a key={`${a}-${i}`} href={solscanAcc(a)} target="_blank" rel="noopener" className="num text-ray underline">{short(a)}</a>)}
+                          {g!.evidence.txs.slice(0, 4).map((t, i) => <a key={`${t}-${i}`} href={solscanTx(t)} target="_blank" rel="noopener" className="num text-mute underline">tx {t.slice(0, 6)}</a>)}
                         </p>
                       </div>
                     ))}

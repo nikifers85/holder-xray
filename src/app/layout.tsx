@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="border-t border-line mt-16">
           <div className="mx-auto max-w-6xl px-4 py-6 flex flex-wrap items-center gap-4 text-xs text-mute">
-            <Attribution />
+            <Attribution logo />
             <span>On-chain evidence from Solana RPC. Links show probable common control, not identity.</span>
             <a className="ml-auto underline hover:text-text" href="https://github.com/nikifers85/holder-xray">Source (MIT)</a>
           </div>
