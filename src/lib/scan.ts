@@ -12,6 +12,9 @@ import type { FundingFact, Holder, HolderKind, LinkGroup, ScanFacts, TokenTransf
 // have), runs the engine, stores the report. Progress is reported step by step for the live UI.
 
 export const REPORT_VERSION = 1;
+/** Entity engine version. v1 = the engine at the T0 commit; confirmatory study tests always use v1. */
+export const ENGINE_VERSION = "v1";
+export const T0_ENGINE_COMMIT = "4b3983a";
 const RPC_TOP100_MAX_HOLDERS = 50_000;
 const TRACE_TOP_PERSONS = 40; // CoinGecko wallet transfers/trades per holder
 const MAX_BRIDGE_HOPS = 2;
@@ -48,6 +51,15 @@ export interface Report {
     notes: string[];
   };
   previousDay: string | null;
+  /** Raw evidence the engine used, so entities can be recomputed without calling any API. */
+  evidence?: {
+    transfers: TokenTransferFact[];
+    launchTrades: TradeFact[];
+    counterpartyKinds: ScanFacts["counterpartyKinds"];
+    source: "scan" | "cache-backfill";
+    check?: string;
+  };
+  engine?: { version: string; commit: string | null };
   behaviorInputs: { previous: ScanFacts["previous"]; walletTrades: TradeFact[] };
   durationMs: number;
 }
@@ -273,6 +285,8 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
       indexLagWarning, fundingMode: fundingAvailable ? "helius" : "unavailable", notes,
     },
     previousDay: previous?.day ?? null,
+    evidence: { transfers, launchTrades, counterpartyKinds, source: "scan" },
+    engine: { version: ENGINE_VERSION, commit: (process.env.RAILWAY_GIT_COMMIT_SHA || "").slice(0, 7) || null },
     behaviorInputs: { previous, walletTrades },
     durationMs: Date.now() - t0,
   };
@@ -292,8 +306,9 @@ export function factsFromReport(report: Report): ScanFacts {
   return {
     mint: report.mint, symbol: report.token.symbol, name: report.token.name, priceUsd: report.market.priceUsd,
     liquidityUsd: report.market.liquidityUsd, totalSupply: null, holderCount: report.market.holderCount,
-    cgTop10Pct: report.market.cgTop10Pct, holders: report.holders, transfers: [], launchTrades: [], launchTs: report.facts.launchTs,
-    walletTrades: report.behaviorInputs?.walletTrades || [], counterpartyKinds: {}, previous: report.behaviorInputs?.previous || null,
+    cgTop10Pct: report.market.cgTop10Pct, holders: report.holders, transfers: report.evidence?.transfers || [],
+    launchTrades: report.evidence?.launchTrades || [], launchTs: report.facts.launchTs,
+    walletTrades: report.behaviorInputs?.walletTrades || [], counterpartyKinds: report.evidence?.counterpartyKinds || {}, previous: report.behaviorInputs?.previous || null,
     now: report.generatedAt,
   };
 }
@@ -303,7 +318,7 @@ export function factsFromReport(report: Report): ScanFacts {
 const RELAY_WINDOW_S = 600;
 const RELAY_FORWARD_SHARE = 0.9;
 
-async function traceFunding(wallet: string): Promise<{ fact: FundingFact | null; note?: string }> {
+export async function traceFunding(wallet: string): Promise<{ fact: FundingFact | null; note?: string }> {
   const f = await firstFunding(wallet);
   if (f.status !== "found") return { fact: null, note: f.reason };
   const hops = [f.funder];

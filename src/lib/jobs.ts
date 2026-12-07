@@ -2,7 +2,7 @@ import { getDb, heliusCreditsToday, utcDay } from "./db";
 import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
 import { loadReport, scanToken } from "./scan";
 import { HELIUS_CREDITS, ownerBalance } from "./solana";
-import { baselineReport, collectH2, collectOutcomes, collectP48, pinBaseline } from "./analysis";
+import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, pinBaseline } from "./analysis";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
 // estimated spend reaches this cap (on-demand scans from users are not affected).
@@ -52,6 +52,10 @@ export async function tick() {
       }
       return `${n} tokens`;
     });
+    // Raw evidence for baselines scanned before reports stored it (cache only, no API calls).
+    const bf = backfillEvidence();
+    if (bf) log(`evidence backfilled for ${bf} reports`);
+    await retraceVersionErrors(log, () => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP);
     // Study outcomes (idempotent per token and horizon; nothing happens before a horizon is due).
     await collectOutcomes(log);
     await collectP48();
@@ -74,7 +78,10 @@ export async function tick() {
         log(`baseline scan ${m.mint} failed: ${(e as Error).message.slice(0, 120)}`);
       }
     }
-    await runJob("entity-balances", utcDay(), async () => entityBalances(mints.map((m) => m.mint)));
+    const nb = await entityBalances(mints.map((m) => m.mint));
+    if (!nb.startsWith("0 ")) log(`entity balances: ${nb}`);
+    // Audit data for token families (PREREG change 7-dic): the first funder one hop above each root.
+    await collectUpstream(mints.map((m) => m.mint), log, () => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, tickStart + BASELINE_BUDGET_MS + 4 * 60_000);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);
   } finally {
@@ -108,6 +115,8 @@ async function entityBalances(mints: string[]): Promise<string> {
     const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });
     const members = ev.entities.flatMap((e) => e.members).slice(0, 100);
     if (!members.length) continue;
+    const done = d.prepare("SELECT 1 FROM snapshots WHERE mint = ? AND day = ?").get(`${mint}:entities`, utcDay());
+    if (done) continue; // idempotent per token and day: a restart resumes where it stopped
     const balances: Record<string, number | null> = {};
     for (const a of members) {
       try {
@@ -119,5 +128,5 @@ async function entityBalances(mints: string[]): Promise<string> {
     d.prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES (?, ?, ?, ?) ON CONFLICT(mint, day) DO NOTHING").run(`${mint}:entities`, utcDay(), Date.now(), JSON.stringify({ balances, entities: ev.entities.map((e) => ({ id: e.id, members: e.members })) }));
     tokens++;
   }
-  return `${tokens} tokens with entities`;
+  return `${tokens} tokens`;
 }

@@ -90,3 +90,45 @@ top 40, extended to top 100 from Solana RPC when the token has <= 50,000 holders
   members' balances are known; the 48 h → 7 d return uses hourly closes at both ends. (4) The baseline
   report of each token is pinned the first time it exists, so later user rescans never change the
   exposure; a user's top-100 report is not used (a top-40 baseline scan runs instead).
+
+### 2026-12-07 ~12:00 UTC — after freeze, before any outcome data
+
+Written after an external review of the first 22–28 baseline scans and before any outcome exists (the
+first horizon, 1 day, is due 2026-12-08 11:53 UTC; no price after T0 has been read). **H1 and H2 and
+their tests are unchanged**; everything below is added.
+
+1. **Engine version.** The confirmatory tests use entity engine **v1**, the link rules at the T0 commit
+   `4b3983a` (unchanged since `762d47a`). Any later change to the link rules gets a new version; its
+   results are published separately as robustness, never in place of v1.
+2. **Data-collection fix (not a rule change).** First-funding lookups requested transactions with
+   `maxSupportedTransactionVersion: 0`; the RPC refuses wallets whose early history contains a version-1
+   transaction (error "Transaction version (1) is not supported"). Those lookups are retried with the
+   corrected request (version 1) and the wallet's first funding (a historical fact, dated before T0)
+   replaces the error. Affected at the time of writing: 23 wallets in 2 of 28 scanned tokens.
+3. **Stored evidence.** Each report now stores the raw facts the engine used (token transfers, launch-
+   window trades, counterparty kinds). Reports scanned before this change get them from the local HTTP
+   cache; for all 28 the v1 engine on the rebuilt facts reproduces the stored link groups exactly.
+4. **Coverage and unknown exposure.** Coverage of a token = top-40 person wallets whose first SOL funder
+   was found / top-40 person wallets. With coverage < 50 % the exposure is **unknown**, not 0. Every
+   registered test is published twice: as registered (all scanned tokens) and restricted to tokens with
+   coverage >= 50 %.
+5. **Secondary exposure E2, "linked wallet share"**: share of top-40 person wallets that belong to an
+   entity of >= 2 wallets (engine v1, evidence dated <= T0). **Flag "synthetic holder base"**: one entity
+   holds >= 20 of the top-40 person wallets.
+6. **H3 (secondary).** Tokens with the flag have (a) more deaths at 7 days (Fisher exact, one-sided) and
+   (b) a lower 7-day return (Mann–Whitney U, one-sided) than tokens without it. H3 has its own Holm
+   family of two tests, separate from H1–H2.
+7. **Token families.** A token's footprint = its top-40 person wallets, plus the funder, relays and root
+   of each wallet's first funding (dated <= T0), plus the first funder one hop above each root. Exchanges
+   on the seed list, high-activity hubs (>= 1,000 signatures within 3 days) and program addresses never
+   count. Two tokens are in the same family when their footprints share an address (connected
+   components). This uses wallets and funding paths rather than only engine entities, because the
+   review found tokens that share the same holder wallets while v1 links none of them. Mandatory
+   robustness for H1–H3: (a) one observation per family (median of its tokens; a binary outcome counts
+   as 1 when the family median is >= 0.5), and (b) a cluster bootstrap with families as clusters
+   (2,000 resamples, 95 % percentile intervals) of Spearman's rho, the H2 median difference and the H3
+   death-rate and median-return differences. The number of families and their sizes are published.
+8. **Launchpad table.** Only strata with N >= 20 scanned tokens get statistics and an order; the rest
+   are shown as "insufficient sample".
+9. **Audit.** docs/AUDIT-2026-12-07.md documents the baseline scans (funders, relays, families, false
+   negatives) without any post-T0 price data.

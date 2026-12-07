@@ -121,7 +121,7 @@ export async function firstFunding(wallet: string): Promise<Funding> {
   if (rpcMode() !== "helius") return { status: "unavailable", reason: "needs an RPC with getTransactionsForAddress (Helius)" };
   const res = await rpc<{ data: ParsedTx[] }>("getTransactionsForAddress", [
     wallet,
-    { transactionDetails: "full", encoding: "jsonParsed", maxSupportedTransactionVersion: 0, sortOrder: "asc", limit: 10 },
+    { transactionDetails: "full", encoding: "jsonParsed", maxSupportedTransactionVersion: 1, sortOrder: "asc", limit: 10 },
   ]);
   let out: Funding = { status: "unknown", reason: res.data.length ? "no SOL inflow in its first 10 transactions" : "no transactions" };
   for (const tx of res.data) {

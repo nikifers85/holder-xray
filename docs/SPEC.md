@@ -87,3 +87,63 @@ F3 — Calidad y entrega (12–13 dic):
 
 # 8. FORMA DE TRABAJAR
 Trabaja de forma autónoma. Párate solo ante un bloqueo real (falta una key, decisión de pago, acceso a una cuenta mía). Commit al cerrar cada bloque. Al terminar cada sesión, informe en español: hecho, pendiente, URL pública, llamadas de CoinGecko consumidas, riesgos y qué necesitas de mí.
+
+---
+
+# Addendum 7-dic
+
+Orden estricto: el bloque A tiene que estar commiteado y desplegado antes del 8-dic 11:00 UTC. Los primeros resultados salen a las 11:53 UTC y a partir de ahí no se toca el plan de análisis.
+
+Contexto (revisión externa de producción, 7-dic 11:20 UTC). De los 22 tokens escaneados, 21 son de pump.fun, con tickers repetidos (ACR ×5, NOAF ×3, GOTF ×3, UBF ×2, USOV ×2), y 18 tienen un top-10 ingenuo de ~0,5 % (wallets de ~0,05 % cada una). En 11 hay vínculos; en los dos que he abierto, casi todas las wallets analizadas son una sola entidad por S1 con fondeo el 9-nov (UBF 6Yn9…: 40 wallets, 40,17 %; UBF sinp…: 39 wallets, 1,95 %). Otros 9 con la misma estructura dan hidden = 0. La métrica principal (puntos de hidden concentration) casi no registra estos casos, y los tokens de una misma familia no son observaciones independientes.
+
+## A. Antes de los primeros resultados (hoy)
+
+A1. Auditoría de los escaneos base ya hechos → docs/AUDIT-2026-12-07.md. Sin mirar ningún dato de precio posterior a T0.
+- Por cada entidad: quién es el fondeador (¿servicio, exchange, bot?), cuántas wallets fondeó y cuándo, cómo son los relays, y si los fondeadores de distintos tokens comparten origen un salto más arriba.
+- Por cada token con hidden = 0 y reparto igual: por qué no hubo vínculo (fondeador desconocido, marcado como servicio por fan-out, relay fuera de la ventana de 10 min, tope de créditos).
+- Explicación alternativa: ¿es un airdrop a wallets que ya existían? Mira antigüedad y actividad previa de una muestra.
+- Balances: ¿son idénticos? ¿Cuántos holders tiene el token y cómo llegó a esas wallets (compras de lanzamiento o transferencias)? Usa UBF 6Yn92EP2RUysmYU8Rh1CRXuJ7nhn2rhn4sstxsH5pump como caso de prueba de S2 y S3: 40 wallets con 1,0 % exacto deberían disparar alguna de las dos. Si no lo hacen, averigua si es un fallo del pipeline o un límite de los datos y documéntalo.
+- Conclusión: precisión estimada de los vínculos, falsos negativos detectados y sus causas.
+
+A2. Datos que faltan en cada informe, sin cambiar el motor de T0: desglose de cobertura por wallet (trazada / fondeador desconocido / fondeada por servicio / no persona), versión del motor (hash del commit de T0) y evidencia cruda guardada para recalcular entidades sin volver a llamar a ninguna API. Si los escaneos ya hechos no guardaron algo, complétalo desde caché.
+
+A3. Enmienda al PREREG, fechada, con el título "after freeze, before any outcome data". No cambia H1 ni H2 tal como están registradas. Añade:
+- Exposición desconocida: cobertura del token = wallets de persona trazadas / wallets de persona del top 40. Con cobertura < 50 % la exposición es "unknown", no 0. Los tests registrados se publican de dos formas: como estaban y restringidos a cobertura ≥ 50 %.
+- Exposición secundaria E2, "linked wallet share": proporción de wallets de persona del top 40 que pertenecen a entidades de ≥ 2 wallets. Flag "synthetic holder base": una sola entidad con ≥ 20 de las wallets de persona del top 40.
+- H3 (secundaria): los tokens con el flag tienen más muertes a 7 días (Fisher unilateral) y peor retorno a 7 días (Mann-Whitney unilateral). Familia Holm propia, separada de H1 y H2.
+- Familias de tokens: dos tokens son de la misma familia si sus entidades comparten wallets, fondeadores o relays, directos o un salto más arriba. Robustez obligatoria de H1–H3: una observación por familia (mediana) y bootstrap por clúster de familia. Se publican el nº de familias y su tamaño.
+- Tabla por launchpad: solo se ordenan estratos con N ≥ 20 escaneados; el resto aparece como "insufficient sample".
+- Motor: los tests confirmatorios usan el motor del commit de T0. Cualquier mejora posterior lleva versión nueva y sus resultados se publican aparte como robustez.
+
+A4. Jobs a prueba de despliegues: cada deploy mata el proceso (esta mañana hubo 5 reinicios en 12 minutos). Los jobs deben ser idempotentes, retomar al arrancar y recuperar un snapshot diario o un cálculo de resultados perdido. No despliegues mientras corre el snapshot diario ni en la hora anterior y posterior a las 11:53 UTC.
+
+## B. Producto (8–11 dic), en este orden
+
+B1. Segundo eje del producto, junto al Real top-10: holders independientes. En /t/{mint}, primer bloque en dos columnas:
+- "What a checker sees": top-10 % y nº de holders tal como los da CoinGecko, y lo que concluiría cualquier checker.
+- "What X-Ray sees": Real top-10, linked wallet share del top 40 y, si aplica, el aviso "Synthetic holder base: N of the top 40 wallets are one entity".
+Texto neutral y evidencia a un clic.
+
+B2. Deep X-ray para tokens con el flag: lista completa de holders por RPC (solo si el token tiene ≤ 20.000 holders), muestra aleatoria con semilla fija de wallets fuera del top 40, traza de su fondeo y estimación, con intervalo de confianza, de qué parte de los holders y del supply está bajo la misma entidad. Se muestra como "estimated", separado de la cota inferior probada, y nunca entra en la exposición del estudio. Comprueba el plan de Helius: si es de pago, muestra de 100 wallets y sube HELIUS_DAILY_CREDIT_CAP para terminar hoy los escaneos base con el mismo método; si es gratuito, muestra de 60 wallets y solo para los 30 tokens más relevantes.
+
+B3. Operadores: página /operator/{id} con todos los tokens de la cohorte donde aparece la misma familia, y en cada /t/{mint} la línea "This entity also appears in N other tokens". En la home, bloque "Serial operators" con el nº de familias y cuántos de los 250 tokens cubren.
+
+B4. Los datos de CoinGecko tienen que mover el producto; hoy los vínculos salen solo de RPC:
+- PnL por holder (include_pnl_details) agregado por entidad: precio medio de entrada, PnL no realizado, compras y ventas; overhang.
+- Precio, liquidez, FDV, volumen y holders en el informe y en la API JSON.
+- S2, S3 y S4 funcionando y con tests contra el caso real de A1.
+- "Entities on the move" con los saldos diarios.
+
+B5. /t/{mint} renderizado en servidor cuando el informe está en caché: hoy el HTML llega vacío y los datos cargan después.
+
+B6. Arreglos:
+- /report: texto de H1, H2 y H3 visible; histograma con 7 valores y 6 etiquetas; tokens sin escanear como "pending scan", no "unknown"; secciones de cobertura y de familias; titular con cuántos de los 250 tienen "synthetic holder base".
+- Home: tickers repetidos distinguibles (nombre, mint corto, launchpad, liquidez), fecha de actualización y ranking por linked wallet share además de por hidden concentration.
+- /method: umbrales exactos de S2 ("several") y S3, origen de la lista de exchanges, regla de fan-out y una sección de validación que enlace la auditoría.
+- API JSON: campo method con URL absoluta, dirección del fondeador sin duplicar y porcentajes redondeados.
+
+## C. Calendario corregido
+- F3 se hace el 12–13 dic con los resultados a 5 días y plantillas listas para los de 7.
+- 14-dic desde las 12:00 UTC: tests de 7 días y actualización de /report, README, capturas y vídeo con las cifras finales. Entrega ese día antes de las 20:00 UTC. El 15 queda de margen.
+
+Informe final en español como siempre, y además: precisión estimada de la auditoría, nº de familias encontradas, cobertura media, créditos de Helius y llamadas de CoinGecko consumidos.

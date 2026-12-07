@@ -1,14 +1,16 @@
 // The pre-registered study (docs/PREREG.md): exposure at T0, outcomes at 1/3/5/7 days, H1 and H2.
 // Data collection runs in jobs.ts; computeStudy() is pure over what is stored, so /report updates itself.
-import { getDb } from "./db";
+import { getDb, kvGet } from "./db";
 import { cg } from "./coingecko";
-import { ownerBalance } from "./solana";
-import { factsFromReport, loadReport, type Report } from "./scan";
+import { addressProfile, firstFunding, ownerBalance } from "./solana";
+import { evidenceFromCache } from "./evidence";
+import { EXCHANGES } from "./services";
+import { factsFromReport, loadReport, traceFunding, type Report } from "./scan";
 import { buildLinkGroups } from "./engine/links";
 import { analyze } from "./engine/metrics";
 import type { ScanFacts } from "./engine/types";
 import { loadCohortFile, type CohortEntry } from "./study";
-import { bootstrapMedian, fisherGreater, holm, mannWhitneyLess, median, spearmanNegative } from "./stats";
+import { bootstrapMedian, fisherGreater, holm, mannWhitneyLess, median, rng, spearmanNegative } from "./stats";
 
 export const HORIZONS = [1, 3, 5, 7] as const;
 const H = 3600_000;
@@ -47,6 +49,95 @@ export function pinBaseline(mint: string): boolean {
 
 export function baselineReport(mint: string): Report | null {
   return getRow<Report>(`${mint}:baseline`, "t0");
+}
+
+/** Adds raw evidence (from the local cache) to pinned baselines and stored reports that lack it. */
+export function backfillEvidence(): number {
+  const d = getDb();
+  let n = 0;
+  const pinned = d.prepare("SELECT mint, json FROM snapshots WHERE mint LIKE '%:baseline' AND day = 't0'").all() as { mint: string; json: string }[];
+  for (const row of pinned) {
+    const r = JSON.parse(row.json) as Report;
+    if (r.evidence) continue;
+    r.evidence = evidenceFromCache(r);
+    d.prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = 't0'").run(JSON.stringify(r), row.mint);
+    n++;
+  }
+  const reps = d.prepare("SELECT mint, json FROM reports").all() as { mint: string; json: string }[];
+  for (const row of reps) {
+    const r = JSON.parse(row.json) as Report;
+    if (r.evidence) continue;
+    r.evidence = evidenceFromCache(r);
+    d.prepare("UPDATE reports SET json = ? WHERE mint = ?").run(JSON.stringify(r), row.mint);
+    n++;
+  }
+  return n;
+}
+
+/**
+ * Data-collection fix (7-dic): first-funding lookups that failed because the RPC request did not accept
+ * version-1 transactions are retried with the corrected request. Link rules (engine v1) are unchanged;
+ * the pinned baseline's groups are recomputed with the same v1 rules.
+ */
+export async function retraceVersionErrors(log: (s: string) => void, budgetOk: () => boolean): Promise<void> {
+  const d = getDb();
+  const pinned = d.prepare("SELECT mint, json FROM snapshots WHERE mint LIKE '%:baseline' AND day = 't0'").all() as { mint: string; json: string }[];
+  for (const row of pinned) {
+    const r = JSON.parse(row.json) as Report;
+    const bad = r.holders.filter((h) => h.kind === "person" && (h.fundingNote || "").includes("Transaction version"));
+    if (!bad.length) continue;
+    if (!budgetOk()) return;
+    let fixed = 0;
+    for (const h of bad) {
+      try {
+        const f = await traceFunding(h.address);
+        h.funding = f.fact;
+        h.fundingStatus = f.fact ? "found" : "unknown";
+        h.fundingNote = f.note ? f.note : undefined;
+        if (!h.fundingNote) delete h.fundingNote;
+        fixed++;
+      } catch (e) {
+        h.fundingNote = `RPC error after retry: ${(e as Error).message.slice(0, 60)}`;
+      }
+    }
+    r.groups = buildLinkGroups(factsFromReport(r));
+    if (r.evidence) r.evidence.check = `${r.evidence.check || ""}; retraced ${fixed} wallets (tx version fix)`;
+    d.prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = 't0'").run(JSON.stringify(r), row.mint);
+    const cur = loadReport(r.mint);
+    if (cur && cur.generatedAt === r.generatedAt) d.prepare("UPDATE reports SET json = ? WHERE mint = ?").run(JSON.stringify(r), r.mint);
+    log(`retraced ${fixed}/${bad.length} wallets in ${r.mint}`);
+  }
+}
+
+/**
+ * Family data (audit, 7-dic): for every wallet-kind funding root of a baseline's holders, its own first
+ * funder (one hop up) and that address's kind. Cached forever; one marker row per token when complete.
+ */
+export async function collectUpstream(mints: string[], log: (s: string) => void, budgetOk: () => boolean, deadline: number): Promise<void> {
+  let done = 0;
+  for (const mint of mints) {
+    if (getRow(`${mint}:upstream`, "v1")) continue;
+    const r = baselineReport(mint);
+    if (!r) continue;
+    const roots = [...new Set(r.holders.filter((h) => h.kind === "person" && h.funding?.rootKind === "wallet").map((h) => h.funding!.root))];
+    let complete = true;
+    for (const root of roots) {
+      if (!budgetOk() || Date.now() > deadline) {
+        complete = false;
+        break;
+      }
+      try {
+        const up = await firstFunding(root);
+        if (up.status === "found" && !EXCHANGES[up.funder]) await addressProfile(up.funder);
+      } catch {
+        /* recorded as unknown in the audit */
+      }
+    }
+    if (!complete) break;
+    putRow(`${mint}:upstream`, "v1", { roots: roots.length, at: Date.now() });
+    done++;
+  }
+  if (done) log(`upstream funders: ${done} tokens`);
 }
 
 // ---------- stored study rows (snapshots table, keyed "<mint>:<kind>") ----------
@@ -143,17 +234,124 @@ export async function collectH2(log: (s: string) => void): Promise<string> {
   return `${n} tokens`;
 }
 
+// ---------- per-token exposure, coverage and families ----------
+
+/** Per-wallet coverage of a report's top-40 analysis (A2): every holder falls in exactly one bucket. */
+export function walletCoverage(report: Report) {
+  const c = { persons: 0, traced: 0, fundedByService: 0, funderUnknown: 0, nonPerson: 0 };
+  for (const h of report.holders) {
+    if (h.kind !== "person") {
+      c.nonPerson++;
+      continue;
+    }
+    c.persons++;
+    if (h.fundingStatus !== "found" || !h.funding) c.funderUnknown++;
+    else if (h.funding.rootKind === "service") c.fundedByService++;
+    else c.traced++;
+  }
+  // Coverage (PREREG change 7-dic): person wallets whose first funder was found / person wallets.
+  return { ...c, coverage: c.persons ? (c.traced + c.fundedByService) / c.persons : 0 };
+}
+
+export const SYNTHETIC_MIN_WALLETS = 20;
+export const COVERAGE_MIN = 0.5;
+
+/** Secondary exposure E2 and the "synthetic holder base" flag, from the engine as of T0. */
+function e2(ex: ReturnType<typeof exposureAsOf>, report: Report) {
+  const persons = new Set(report.holders.filter((h) => h.kind === "person").map((h) => h.address));
+  const linked = new Set(ex.entities.filter((e) => e.members.length >= 2).flatMap((e) => e.members).filter((m) => persons.has(m)));
+  const maxEntity = Math.max(0, ...ex.entities.map((e) => e.members.filter((m) => persons.has(m)).length));
+  return { linkedShare: persons.size ? linked.size / persons.size : 0, maxEntityWallets: maxEntity, synthetic: maxEntity >= SYNTHETIC_MIN_WALLETS };
+}
+
+/**
+ * A token's footprint for families: its top-40 person wallets, the funder, relays and root of each
+ * (evidence dated <= T0), and the first funder one hop above each root (audit cache). Exchanges,
+ * high-activity hubs and program addresses never connect tokens.
+ */
+export function footprint(report: Report, t0Ms: number): Set<string> {
+  const out = new Set<string>();
+  const t0 = t0Ms / 1000;
+  const ok = (a: string) => {
+    if (EXCHANGES[a]) return false;
+    const k = kvGetKind(a);
+    return k !== "hub" && k !== "program" && k !== "program_owned";
+  };
+  for (const h of report.holders) {
+    if (h.kind !== "person") continue;
+    out.add(h.address);
+    const f = h.funding;
+    if (!f || f.rootKind !== "wallet" || (f.ts ?? 0) > t0) continue;
+    for (const a of f.hops) if (ok(a)) out.add(a);
+    if (ok(f.root)) out.add(f.root);
+    const up = kvGetFunding(f.root);
+    if (up && up.status === "found" && (up.ts ?? 0) <= t0 && ok(up.funder)) out.add(up.funder);
+  }
+  return out;
+}
+
+function kvGetKind(a: string): string | null {
+  return kvGet<{ kind: string }>("address_kind", a)?.kind ?? null;
+}
+function kvGetFunding(a: string): { status: string; funder: string; ts: number | null } | null {
+  return kvGet<{ status: string; funder: string; ts: number | null }>("wallet_funding", a);
+}
+
+/** Connected components of tokens sharing any footprint address. Returns mint -> family id ("F1", ...). */
+export function tokenFamilies(reports: Report[], t0Ms: number): Map<string, string> {
+  const parent = new Map<string, string>();
+  const find = (x: string): string => {
+    let r = x;
+    while (parent.get(r) !== r) r = parent.get(r)!;
+    let c = x;
+    while (parent.get(c) !== r) {
+      const n = parent.get(c)!;
+      parent.set(c, r);
+      c = n;
+    }
+    return r;
+  };
+  const owner = new Map<string, string>();
+  for (const r of reports) parent.set(r.mint, r.mint);
+  for (const r of reports) {
+    for (const a of footprint(r, t0Ms)) {
+      const o = owner.get(a);
+      if (!o) owner.set(a, r.mint);
+      else {
+        const ra = find(o), rb = find(r.mint);
+        if (ra !== rb) parent.set(ra, rb);
+      }
+    }
+  }
+  const roots = new Map<string, string[]>();
+  for (const r of reports) {
+    const k = find(r.mint);
+    roots.set(k, [...(roots.get(k) || []), r.mint]);
+  }
+  // Stable ids: largest family first, then by first mint.
+  const fams = [...roots.values()].sort((a, b) => b.length - a.length || a.sort()[0].localeCompare(b.sort()[0]));
+  const out = new Map<string, string>();
+  fams.forEach((ms, i) => ms.forEach((m) => out.set(m, `F${i + 1}`)));
+  return out;
+}
+
 // ---------- results ----------
 
-interface TokenRow {
+export interface TokenRow {
   mint: string;
   symbol: string;
+  name: string;
   group: "cohort" | "control";
   launchpad: string;
   scanned: boolean;
   naive: number | null;
   real: number | null;
   hidden: number | null;
+  coverage: number | null;
+  linkedShare: number | null;
+  maxEntityWallets: number | null;
+  synthetic: boolean | null;
+  family: string | null;
   bigSpread: boolean | null; // one entity >= 10 % of supply across >= 3 wallets
   ret: Record<string, number | null>;
   dead: Record<string, boolean | null>;
@@ -180,9 +378,14 @@ export function tokenRows(): TokenRow[] {
   const file = loadCohortFile();
   if (!file) return [];
   const t0 = Date.parse(file.t0);
-  return [...file.cohort, ...file.control].map((e: CohortEntry) => {
-    const r = baselineReport(e.mint);
+  const entries = [...file.cohort, ...file.control];
+  const reports = new Map(entries.map((e) => [e.mint, baselineReport(e.mint)] as const));
+  const fam = tokenFamilies([...reports.values()].filter((r): r is Report => !!r), t0);
+  return entries.map((e: CohortEntry) => {
+    const r = reports.get(e.mint) || null;
     const ex = r ? exposureAsOf(r, t0) : null;
+    const cov = r ? walletCoverage(r) : null;
+    const sec = r && ex ? e2(ex, r) : null;
     const ret: Record<string, number | null> = {};
     const dead: Record<string, boolean | null> = {};
     for (const h of HORIZONS) {
@@ -201,13 +404,15 @@ export function tokenRows(): TokenRow[] {
         return known && b0 > 0 && b1 <= 0.9 * b0;
       });
     }
-    // Return from T0+48h to T0+7d, both from hourly OHLCV closes stored with the 7-day outcome (price ratio).
     const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, "h7");
     const p48 = getRow<{ price: number | null }>(`${e.mint}:p48`, "t48");
     const ret48to7 = o7?.price.price && p48?.price ? o7.price.price / p48.price - 1 : null;
     return {
-      mint: e.mint, symbol: e.symbol, group: e.group, launchpad: e.launchpad, scanned: !!r,
+      mint: e.mint, symbol: e.symbol, name: e.name, group: e.group, launchpad: e.launchpad, scanned: !!r,
       naive: ex?.metrics.naiveTop10 ?? null, real: ex?.metrics.realTop10 ?? null, hidden: ex?.metrics.hiddenConcentration ?? null,
+      coverage: cov ? cov.coverage : null,
+      linkedShare: sec ? sec.linkedShare : null, maxEntityWallets: sec ? sec.maxEntityWallets : null, synthetic: sec ? sec.synthetic : null,
+      family: fam.get(e.mint) ?? null,
       bigSpread: ex ? ex.entities.some((x) => x.pct >= 10 && x.members.length >= 3) : null,
       ret, dead, h2Flag, ret48to7,
     };
@@ -230,64 +435,179 @@ export async function collectP48(): Promise<string> {
   return `${n} tokens`;
 }
 
+// ---------- tests ----------
+
+type Row = TokenRow;
+
+function quintiles(rows: Row[]): Map<string, number> {
+  const sorted = [...rows].sort((a, b) => a.hidden! - b.hidden! || a.naive! - b.naive!);
+  return new Map(sorted.map((r, i) => [r.mint, Math.min(4, Math.floor((i * 5) / Math.max(1, sorted.length))) + 1]));
+}
+
+/** H1 (Spearman + Fisher Q5 vs Q1) and H2 (Mann–Whitney) exactly as registered, on a subset. */
+function registeredTests(scanned: Row[]) {
+  const quint = quintiles(scanned);
+  const with7 = scanned.filter((r) => r.ret.d7 !== null);
+  const spear = spearmanNegative(with7.map((r) => r.hidden!), with7.map((r) => r.ret.d7!));
+  const q5 = scanned.filter((r) => quint.get(r.mint) === 5 && r.dead.d7 !== null);
+  const q1 = scanned.filter((r) => quint.get(r.mint) === 1 && r.dead.d7 !== null);
+  const fisher = q5.length && q1.length ? fisherGreater(q5.filter((r) => r.dead.d7).length, q5.length, q1.filter((r) => r.dead.d7).length, q1.length) : NaN;
+  const h2rows = scanned.filter((r) => r.h2Flag !== null && r.ret48to7 !== null);
+  const flagged = h2rows.filter((r) => r.h2Flag).map((r) => r.ret48to7!);
+  const notFlagged = h2rows.filter((r) => !r.h2Flag).map((r) => r.ret48to7!);
+  const mw = mannWhitneyLess(flagged, notFlagged);
+  const adj = holm([spear.p, fisher, mw.p]);
+  return {
+    n: scanned.length,
+    h1Spearman: { ...spear, pHolm: adj[0] },
+    h1Fisher: { p: fisher, pHolm: adj[1], q5: { deaths: q5.filter((r) => r.dead.d7).length, n: q5.length }, q1: { deaths: q1.filter((r) => r.dead.d7).length, n: q1.length } },
+    h2MannWhitney: { ...mw, pHolm: adj[2], medianFlagged: median(flagged), medianNotFlagged: median(notFlagged) },
+  };
+}
+
+/** H3 (secondary, own Holm family): synthetic holder base → more 7-day deaths, worse 7-day return. */
+function h3Tests(scanned: Row[]) {
+  const known = scanned.filter((r) => r.synthetic !== null && r.dead.d7 !== null);
+  const fl = known.filter((r) => r.synthetic);
+  const nf = known.filter((r) => !r.synthetic);
+  const fisher = fl.length && nf.length ? fisherGreater(fl.filter((r) => r.dead.d7).length, fl.length, nf.filter((r) => r.dead.d7).length, nf.length) : NaN;
+  const rf = fl.map((r) => r.ret.d7).filter((x): x is number => x !== null);
+  const rn = nf.map((r) => r.ret.d7).filter((x): x is number => x !== null);
+  const mw = mannWhitneyLess(rf, rn);
+  const adj = holm([fisher, mw.p]);
+  return {
+    fisher: { p: fisher, pHolm: adj[0], flagged: { deaths: fl.filter((r) => r.dead.d7).length, n: fl.length }, notFlagged: { deaths: nf.filter((r) => r.dead.d7).length, n: nf.length } },
+    mannWhitney: { ...mw, pHolm: adj[1], medianFlagged: median(rf), medianNotFlagged: median(rn) },
+  };
+}
+
+/** One observation per family: medians of members (a binary outcome counts as 1 when the median >= 0.5). */
+function familyRows(rows: Row[]): Row[] {
+  const by = new Map<string, Row[]>();
+  for (const r of rows) by.set(r.family || r.mint, [...(by.get(r.family || r.mint) || []), r]);
+  const med = (xs: (number | null)[]) => median(xs.filter((x): x is number => x !== null));
+  const medBool = (xs: (boolean | null)[]) => {
+    const k = xs.filter((x): x is boolean => x !== null);
+    return k.length ? median(k.map((x) => (x ? 1 : 0)))! >= 0.5 : null;
+  };
+  return [...by.entries()].map(([fam, rs]) => ({
+    ...rs[0],
+    mint: fam,
+    symbol: rs.map((r) => r.symbol).join(","),
+    hidden: med(rs.map((r) => r.hidden)),
+    naive: med(rs.map((r) => r.naive)),
+    linkedShare: med(rs.map((r) => r.linkedShare)),
+    synthetic: medBool(rs.map((r) => r.synthetic)),
+    h2Flag: medBool(rs.map((r) => r.h2Flag)),
+    ret48to7: med(rs.map((r) => r.ret48to7)),
+    ret: Object.fromEntries(HORIZONS.map((h) => [`d${h}`, med(rs.map((r) => r.ret[`d${h}`]))])),
+    dead: Object.fromEntries(HORIZONS.map((h) => [`d${h}`, medBool(rs.map((r) => r.dead[`d${h}`]))])),
+  }));
+}
+
+/** Cluster bootstrap (families resampled with replacement) of the H1–H3 effect sizes, 95 % percentile CI. */
+function clusterBootstrap(rows: Row[], reps = 2000, seed = 20261207) {
+  const fams = new Map<string, Row[]>();
+  for (const r of rows) fams.set(r.family || r.mint, [...(fams.get(r.family || r.mint) || []), r]);
+  const groups = [...fams.values()];
+  const rand = rng(seed);
+  const stats = { rho: [] as number[], h2diff: [] as number[], h3deathDiff: [] as number[], h3retDiff: [] as number[] };
+  const diffMed = (a: number[], b: number[]) => (a.length && b.length ? median(a)! - median(b)! : NaN);
+  for (let i = 0; i < reps; i++) {
+    const sample: Row[] = [];
+    for (let j = 0; j < groups.length; j++) sample.push(...groups[Math.floor(rand() * groups.length)]);
+    const w7 = sample.filter((r) => r.ret.d7 !== null && r.hidden !== null);
+    if (w7.length >= 4) stats.rho.push(spearmanNegative(w7.map((r) => r.hidden!), w7.map((r) => r.ret.d7!)).rho);
+    const h2 = sample.filter((r) => r.h2Flag !== null && r.ret48to7 !== null);
+    stats.h2diff.push(diffMed(h2.filter((r) => r.h2Flag).map((r) => r.ret48to7!), h2.filter((r) => !r.h2Flag).map((r) => r.ret48to7!)));
+    const k = sample.filter((r) => r.synthetic !== null && r.dead.d7 !== null);
+    const fl = k.filter((r) => r.synthetic), nf = k.filter((r) => !r.synthetic);
+    if (fl.length && nf.length) stats.h3deathDiff.push(fl.filter((r) => r.dead.d7).length / fl.length - nf.filter((r) => r.dead.d7).length / nf.length);
+    stats.h3retDiff.push(diffMed(fl.map((r) => r.ret.d7).filter((x): x is number => x !== null), nf.map((r) => r.ret.d7).filter((x): x is number => x !== null)));
+  }
+  const ci = (xs: number[]) => {
+    const v = xs.filter(Number.isFinite).sort((a, b) => a - b);
+    return v.length ? { lo: v[Math.floor(0.025 * v.length)], hi: v[Math.ceil(0.975 * v.length) - 1], n: v.length } : null;
+  };
+  return { families: groups.length, reps, rho: ci(stats.rho), h2MedianDiff: ci(stats.h2diff), h3DeathRateDiff: ci(stats.h3deathDiff), h3MedianReturnDiff: ci(stats.h3retDiff) };
+}
+
+export const LAUNCHPAD_MIN_N = 20;
+
 export function computeStudy() {
   const file = loadCohortFile();
   const rows = tokenRows();
   const cohort = rows.filter((r) => r.group === "cohort");
   const control = rows.filter((r) => r.group === "control");
   const scanned = cohort.filter((r) => r.hidden !== null);
+  const covered = scanned.filter((r) => (r.coverage ?? 0) >= COVERAGE_MIN);
   const hiddenVals = scanned.map((r) => r.hidden!);
-
-  // Quintiles on ranks of hidden concentration, ties broken by naive top-10 (PREREG §4).
+  const quint = quintiles(scanned);
   const sorted = [...scanned].sort((a, b) => a.hidden! - b.hidden! || a.naive! - b.naive!);
-  const q = (i: number) => Math.min(4, Math.floor((i * 5) / Math.max(1, sorted.length)));
-  const quintile = new Map(sorted.map((r, i) => [r.mint, q(i) + 1]));
 
   const byHorizon = HORIZONS.map((h) => {
     const k = `d${h}`;
-    const quint = [1, 2, 3, 4, 5].map((qq) => {
-      const rs = sorted.filter((r) => quintile.get(r.mint) === qq);
+    const quintRows = [1, 2, 3, 4, 5].map((qq) => {
+      const rs = sorted.filter((r) => quint.get(r.mint) === qq);
       const rets = rs.map((r) => r.ret[k]).filter((x): x is number => x !== null);
       const deadKnown = rs.filter((r) => r.dead[k] !== null);
       return { quintile: qq, n: rs.length, hiddenRange: rs.length ? [rs[0].hidden!, rs[rs.length - 1].hidden!] : null, medianReturn: bootstrapMedian(rets), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
     });
+    const bySyn = [true, false].map((flag) => {
+      const rs = scanned.filter((r) => r.synthetic === flag);
+      const deadKnown = rs.filter((r) => r.dead[k] !== null);
+      return { synthetic: flag, n: rs.length, medianReturn: bootstrapMedian(rs.map((r) => r.ret[k]).filter((x): x is number => x !== null)), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
+    });
     const ctl = control.map((r) => r.ret[k]).filter((x): x is number => x !== null);
-    return { h, ready: rows.some((r) => r.dead[k] !== null), quintiles: quint, control: { medianReturn: bootstrapMedian(ctl), deaths: control.filter((r) => r.dead[k]).length, n: control.filter((r) => r.dead[k] !== null).length } };
+    return { h, ready: rows.some((r) => r.dead[k] !== null), quintiles: quintRows, synthetic: bySyn, control: { medianReturn: bootstrapMedian(ctl), deaths: control.filter((r) => r.dead[k]).length, n: control.filter((r) => r.dead[k] !== null).length } };
   });
 
-  // H1 tests at 7 days.
-  const with7 = scanned.filter((r) => r.ret.d7 !== null);
-  const spear = spearmanNegative(with7.map((r) => r.hidden!), with7.map((r) => r.ret.d7!));
-  const q5 = sorted.filter((r) => quintile.get(r.mint) === 5 && r.dead.d7 !== null);
-  const q1 = sorted.filter((r) => quintile.get(r.mint) === 1 && r.dead.d7 !== null);
-  const fisher = q5.length && q1.length ? fisherGreater(q5.filter((r) => r.dead.d7).length, q5.length, q1.filter((r) => r.dead.d7).length, q1.length) : NaN;
-  // H2.
-  const h2rows = scanned.filter((r) => r.h2Flag !== null && r.ret48to7 !== null);
-  const flagged = h2rows.filter((r) => r.h2Flag).map((r) => r.ret48to7!);
-  const notFlagged = h2rows.filter((r) => !r.h2Flag).map((r) => r.ret48to7!);
-  const mw = mannWhitneyLess(flagged, notFlagged);
-  const adj = holm([spear.p, fisher, mw.p]);
-
-  const pads = [...new Set(scanned.map((r) => r.launchpad))].map((p) => {
+  const pads = [...new Set(cohort.map((r) => r.launchpad))].map((p) => {
+    const all = cohort.filter((r) => r.launchpad === p);
     const rs = scanned.filter((r) => r.launchpad === p);
-    return { launchpad: p, n: rs.length, medianHidden: median(rs.map((r) => r.hidden!)), pctBigSpread: rs.length ? (100 * rs.filter((r) => r.bigSpread).length) / rs.length : null };
-  }).sort((a, b) => b.n - a.n);
+    const enough = rs.length >= LAUNCHPAD_MIN_N;
+    return {
+      launchpad: p, inCohort: all.length, n: rs.length, enough,
+      medianHidden: enough ? median(rs.map((r) => r.hidden!)) : null,
+      medianLinkedShare: enough ? median(rs.map((r) => r.linkedShare!)) : null,
+      pctSynthetic: enough ? (100 * rs.filter((r) => r.synthetic).length) / rs.length : null,
+      pctBigSpread: enough ? (100 * rs.filter((r) => r.bigSpread).length) / rs.length : null,
+    };
+  }).sort((a, b) => Number(b.enough) - Number(a.enough) || b.n - a.n);
+
+  const famRows = familyRows(scanned);
+  const famSizes = new Map<string, number>();
+  for (const r of scanned) if (r.family) famSizes.set(r.family, (famSizes.get(r.family) || 0) + 1);
+  const sizes = [...famSizes.values()].sort((a, b) => b - a);
 
   return {
     t0: file?.t0 ?? null,
-    n: { cohort: cohort.length, control: control.length, scanned: scanned.length },
+    engine: { version: "v1", commit: "4b3983a" },
+    n: { cohort: cohort.length, control: control.length, scanned: scanned.length, covered: covered.length },
     headline: {
       medianHidden: bootstrapMedian(hiddenVals),
       pctWithHidden: scanned.length ? (100 * scanned.filter((r) => r.hidden! > 0).length) / scanned.length : null,
       pctBigSpread: scanned.length ? (100 * scanned.filter((r) => r.bigSpread).length) / scanned.length : null,
+      synthetic: scanned.filter((r) => r.synthetic).length,
+      medianLinkedShare: median(scanned.map((r) => r.linkedShare!)),
+      meanCoverage: scanned.length ? scanned.reduce((s, r) => s + (r.coverage ?? 0), 0) / scanned.length : null,
     },
     distribution: hiddenVals,
     launchpads: pads,
+    families: {
+      count: famSizes.size,
+      multiTokenFamilies: sizes.filter((x) => x >= 2).length,
+      tokensInMultiTokenFamilies: sizes.filter((x) => x >= 2).reduce((a, b) => a + b, 0),
+      sizes,
+    },
     horizons: byHorizon,
-    tests: {
-      h1Spearman: { ...spear, pHolm: adj[0] },
-      h1Fisher: { p: fisher, pHolm: adj[1], q5: { deaths: q5.filter((r) => r.dead.d7).length, n: q5.length }, q1: { deaths: q1.filter((r) => r.dead.d7).length, n: q1.length } },
-      h2MannWhitney: { ...mw, pHolm: adj[2], medianFlagged: median(flagged), medianNotFlagged: median(notFlagged) },
+    tests: registeredTests(scanned),
+    testsCoverage50: registeredTests(covered),
+    h3: h3Tests(scanned),
+    h3Coverage50: h3Tests(covered),
+    robustness: {
+      familyLevel: { registered: registeredTests(famRows), h3: h3Tests(famRows), n: famRows.length },
+      clusterBootstrap: clusterBootstrap(scanned),
     },
     rows,
   };

@@ -18,8 +18,6 @@ export default function ReportPage() {
   const s = c ? cachedStudy() : null;
   const t0 = c ? Date.parse(c.t0) : 0;
   const due = (h: number) => new Date(t0 + h * 86400_000 + 3600_000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-  const byPad: Record<string, number> = {};
-  for (const e of c?.cohort || []) byPad[e.launchpad] = (byPad[e.launchpad] || 0) + 1;
 
   // Histogram of hidden concentration (pts), fixed bins.
   const bins = [0, 0.01, 1, 2, 5, 10, 20, Infinity];
@@ -78,21 +76,39 @@ export default function ReportPage() {
           </section>
 
           <section>
+            <h2 className="text-2xl font-semibold">Synthetic holder bases, coverage and families</h2>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              <Card label="Synthetic holder base (one entity ≥ 20 of the top-40 wallets)" value={`${s.headline.synthetic} of ${s.n.scanned} scanned`} note={`${s.n.cohort} in the cohort`} />
+              <Card label="Median linked wallet share (top 40)" value={s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`} />
+              <Card label="Mean coverage (first funder found)" value={s.headline.meanCoverage === null ? "unknown" : `${(s.headline.meanCoverage * 100).toFixed(0)}%`} note={`${s.n.covered} tokens with coverage ≥ 50%`} />
+            </div>
+            <p className="mt-3 text-sm text-mute">
+              Token families: tokens whose top holders share wallets, funders or relays (one hop up included). {s.families.count} families among {s.n.scanned} scanned tokens;{" "}
+              {s.families.multiTokenFamilies} families span {s.families.tokensInMultiTokenFamilies} tokens. Sizes: {s.families.sizes.filter((x) => x >= 2).join(", ") || "none yet"}.
+              Tokens of one family are not independent observations: every test is repeated with one observation per family.
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-2xl font-semibold">By launchpad</h2>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">N scanned</th><th className="text-right">In cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">One entity ≥ 10% across ≥ 3 wallets</th></tr></thead>
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">Scanned / in cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">Median linked share</th><th className="text-right">Synthetic holder base</th></tr></thead>
                 <tbody>
-                  {Object.entries(byPad).sort((a, b) => b[1] - a[1]).map(([pad, total]) => {
-                    const r = s.launchpads.find((x) => x.launchpad === pad);
-                    return (
-                      <tr key={pad} className="num border-t border-line">
-                        <td className="py-1.5 font-sans">{pad}</td><td className="text-right">{r?.n ?? 0}</td><td className="text-right">{total}</td>
-                        <td className="text-right">{r?.medianHidden === null || !r ? "—" : `+${r.medianHidden.toFixed(2)}`}</td>
-                        <td className="text-right">{r?.pctBigSpread === null || !r ? "—" : `${r.pctBigSpread.toFixed(0)}%`}</td>
-                      </tr>
-                    );
-                  })}
+                  {s.launchpads.map((r) => (
+                    <tr key={r.launchpad} className="num border-t border-line">
+                      <td className="py-1.5 font-sans">{r.launchpad}</td><td className="text-right">{r.n} / {r.inCohort}</td>
+                      {r.enough ? (
+                        <>
+                          <td className="text-right">+{r.medianHidden!.toFixed(2)}</td>
+                          <td className="text-right">{(r.medianLinkedShare! * 100).toFixed(0)}%</td>
+                          <td className="text-right">{r.pctSynthetic!.toFixed(0)}%</td>
+                        </>
+                      ) : (
+                        <td colSpan={3} className="text-right font-sans text-mute">insufficient sample (N &lt; 20)</td>
+                      )}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -174,7 +190,11 @@ export default function ReportPage() {
                       <tr key={r.mint} className="num border-t border-line">
                         <td className="py-1 font-sans"><Link className="underline hover:text-ray" href={`/t/${r.mint}`}>{r.symbol}</Link></td>
                         <td className="font-sans text-mute">{r.group}</td><td className="font-sans text-mute">{r.launchpad}</td>
-                        <td className="text-right">{f1(r.naive)}</td><td className="text-right">{f1(r.real)}</td><td className="text-right text-hidden">{r.hidden === null ? "—" : `+${r.hidden.toFixed(2)}`}</td>
+                        {r.scanned ? (
+                          <><td className="text-right">{f1(r.naive)}</td><td className="text-right">{f1(r.real)}</td><td className="text-right text-hidden">{`+${r.hidden!.toFixed(2)}`}</td></>
+                        ) : (
+                          <td colSpan={3} className="text-right font-sans text-mute">pending scan</td>
+                        )}
                         {HORIZONS.map((h) => <td key={h} className="text-right">{r.dead[`d${h}`] ? "dead" : pctRet(r.ret[`d${h}`])}</td>)}
                       </tr>
                     ))}
