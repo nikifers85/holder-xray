@@ -28,6 +28,10 @@ interface ApiReport {
   groupsUsed: LinkGroup[];
   metrics: Metrics;
   summary: { sentences: string[] };
+  axis: {
+    personWallets: number; linkedWallets: number; linkedShare: number; largestEntityWallets: number; independentAtMost: number; synthetic: boolean;
+    coverage: { persons: number; traced: number; fundedByService: number; funderUnknown: number; nonPerson: number; coverage: number };
+  };
 }
 
 const STEP_LABEL: Record<string, string> = {
@@ -43,9 +47,9 @@ const STEP_LABEL: Record<string, string> = {
   done: "Done",
 };
 
-export function ReportView({ mint }: { mint: string }) {
-  const [data, setData] = useState<ApiReport | null>(null);
-  const [state, setState] = useState<"loading" | "scanning" | "ready" | "error" | "limited">("loading");
+export function ReportView({ mint, initial = null }: { mint: string; initial?: ApiReport | null }) {
+  const [data, setData] = useState<ApiReport | null>(initial);
+  const [state, setState] = useState<"loading" | "scanning" | "ready" | "error" | "limited">(initial ? "ready" : "loading");
   const [steps, setSteps] = useState<{ step: string; detail: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [high, setHigh] = useState(false);
@@ -95,6 +99,7 @@ export function ReportView({ mint }: { mint: string }) {
   }, [mint, load]);
 
   useEffect(() => {
+    if (initial) return; // server-rendered from the cached report
     let cancelled = false;
     (async () => {
       try {
@@ -204,6 +209,8 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
         </div>
       </section>
 
+      <CheckerVsXray data={data} />
+
       {/* market */}
       <section className="rounded-2xl border border-line bg-panel p-5">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -255,7 +262,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
       <HoldersPriceChart mint={r.mint} />
 
       {/* entities */}
-      <section>
+      <section id="entities">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-semibold">Entities</h2>
           <Attribution />
@@ -444,5 +451,50 @@ function Toggle({ on, set, label }: { on: boolean; set: (b: boolean) => void; la
       </span>
       {label}
     </button>
+  );
+}
+
+function CheckerVsXray({ data }: { data: ApiReport }) {
+  const { report: r, metrics: m, axis: a } = data;
+  const cg = r.market.cgTop10Pct;
+  const checker =
+    cg === null
+      ? "No top-10 figure is available."
+      : cg < 20
+        ? `The top 10 wallets hold ${cg.toFixed(1)}%. A holder checker would call this widely distributed.`
+        : cg < 50
+          ? `The top 10 wallets hold ${cg.toFixed(1)}%. A holder checker would call this moderately concentrated.`
+          : `The top 10 wallets hold ${cg.toFixed(1)}%. A holder checker would call this concentrated.`;
+  return (
+    <section className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-2xl border border-line bg-panel p-6">
+        <p className="text-sm uppercase tracking-[0.18em] text-mute">What a checker sees</p>
+        <div className="mt-3 flex flex-wrap gap-8">
+          <div><p className="text-xs text-mute">Top 10 (CoinGecko)</p><p className="num text-3xl">{pct(cg)}</p></div>
+          <div><p className="text-xs text-mute">Holders (CoinGecko)</p><p className="num text-3xl">{r.market.holderCount?.toLocaleString("en-US") ?? "unknown"}</p></div>
+        </div>
+        <p className="mt-3 text-sm text-mute">{checker}</p>
+        <Attribution className="mt-3" />
+      </div>
+      <div className={`rounded-2xl border p-6 ${a.synthetic ? "border-(--color-hidden)/60 bg-hidden/5" : "border-ray-dim bg-panel"}`}>
+        <p className="text-sm uppercase tracking-[0.18em] text-ray">What X-Ray sees</p>
+        <div className="mt-3 flex flex-wrap gap-8">
+          <div><p className="text-xs text-mute">Real top 10</p><p className="num text-3xl text-ray">{pct(m.realTop10)}</p></div>
+          <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{(a.linkedShare * 100).toFixed(0)}%</p></div>
+        </div>
+        <p className="mt-3 text-sm text-mute">
+          {a.linkedWallets} of the {a.personWallets} largest person wallets belong to groups linked by on-chain evidence, so the top {a.personWallets} wallets are at most{" "}
+          {a.independentAtMost} independent {a.independentAtMost === 1 ? "holder" : "holders"}. Linked means probable common control, not identity.
+          {a.linkedWallets === 0 && " No link found is not proof of independence: some coordination patterns are outside the rules (see Method)."}
+        </p>
+        {a.synthetic && (
+          <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-sm">
+            <span className="font-semibold text-hidden">Synthetic holder base:</span> {a.largestEntityWallets} of the top {a.personWallets} wallets are one entity.{" "}
+            <a href="#entities" className="underline hover:text-ray">See the evidence</a>
+          </p>
+        )}
+        <p className="mt-3 text-xs text-mute">First funder found for {a.coverage.traced + a.coverage.fundedByService} of {a.coverage.persons} person wallets ({(a.coverage.coverage * 100).toFixed(0)}% coverage).</p>
+      </div>
+    </section>
   );
 }

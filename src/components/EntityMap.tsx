@@ -9,6 +9,8 @@ import { pct, short, solscanAcc, solscanTx } from "@/lib/format";
 
 const W = 960;
 const H = 560;
+// Coordinates are rounded so server and browser trigonometry render identical SVG (hydration).
+const round2 = (v: number) => Math.round(v * 100) / 100;
 const SIGNAL_COLOR: Record<string, string> = { S1: "#5ef2d6", S2: "#8b9cff", S3: "#ffb547", S4: "#56657d" };
 
 interface Node {
@@ -120,7 +122,7 @@ function layout(holders: Holder[], entities: Entity[], groups: LinkGroup[]) {
     e.members.forEach((m, j) => {
       const a = (j / n) * Math.PI * 2;
       const h = byAddr.get(m);
-      nodes.set(m, { id: m, x: cx + Math.cos(a) * ring, y: cy + Math.sin(a) * ring, r: radius(h?.pct ?? 0) * (n > 30 ? 0.6 : 1), holder: h, entity: e.id });
+      nodes.set(m, { id: m, x: round2(cx + Math.cos(a) * ring), y: round2(cy + Math.sin(a) * ring), r: radius(h?.pct ?? 0) * (n > 30 ? 0.6 : 1), holder: h, entity: e.id });
     });
   });
   // Unlinked people in a row at the bottom (only those touched by a weak link, plus the largest).

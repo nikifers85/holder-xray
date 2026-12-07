@@ -1,5 +1,6 @@
-import { evaluate, loadReport } from "@/lib/scan";
+import { loadReport } from "@/lib/scan";
 import { json, validMint } from "@/lib/http";
+import { reportPayload } from "@/lib/payload";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   const report = loadReport(mint);
   if (!report) return json({ error: "not scanned yet" }, 404);
   const u = new URL(req.url);
-  const opts = { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1" };
-  const ev = evaluate(report, opts);
-  const { behaviorInputs: _omit, ...publicReport } = report;
-  void _omit;
-  return json({ report: publicReport, options: opts, ...ev });
+  return json(reportPayload(report, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1" }));
 }
