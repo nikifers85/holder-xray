@@ -92,14 +92,32 @@ export function ReportView({ mint }: { mint: string }) {
   }, [mint, load]);
 
   useEffect(() => {
-    load().then((ok) => { if (!ok) scan(); }).catch((e) => { setError(e.message); setState("error"); });
+    let cancelled = false;
+    (async () => {
+      try {
+        const ok = await load();
+        if (!ok && !cancelled) await scan();
+      } catch (e) {
+        if (!cancelled) {
+          setError((e as Error).message);
+          setState("error");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mint]);
 
-  useEffect(() => {
-    if (state === "ready") load(high, np).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [high, np]);
+  const setHighAndLoad = (b: boolean) => {
+    setHigh(b);
+    load(b, np).catch(() => {});
+  };
+  const setNpAndLoad = (b: boolean) => {
+    setNp(b);
+    load(high, b).catch(() => {});
+  };
 
   if (state === "loading") return <Skeleton />;
   if (state === "scanning") return <Progress steps={steps} mint={mint} />;
@@ -113,7 +131,7 @@ export function ReportView({ mint }: { mint: string }) {
       </div>
     );
 
-  return <Loaded data={data} high={high} np={np} setHigh={setHigh} setNp={setNp} rescan={() => scan(true)} />;
+  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} />;
 }
 
 function Skeleton() {
