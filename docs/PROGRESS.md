@@ -2,7 +2,7 @@
 
 Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cada sesión.
 
-## Estado (7-dic-2026, ~11:15 UTC)
+## Estado (7-dic-2026, ~11:55 UTC)
 - Producción: https://web-production-233c3bc1.up.railway.app (Railway, proyecto `holder-xray`,
   servicio `web`, volumen `hx-data` en `/data`). Repo público: https://github.com/nikifers85/holder-xray
 - Railway: project e8bc90f4-5755-43a9-bc7c-95a8a42666da · env dd82b264-486f-4e1a-8d7b-c41a7aeeb5ea ·
@@ -34,11 +34,24 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   oficial de CoinGecko (recortado del brand kit sin modificar), OG image por token, Share on X, embed
   (/embed/{mint}), API JSON /api/v1/token/{mint} (30/min por IP), /bags (Wallet Standard o dirección).
 
+- **Addendum 7-dic (docs/SPEC.md), bloque A:** evidencia cruda guardada en cada informe + versión de motor
+  (v1 = 4b3983a); relleno desde caché (28/28 grupos reproducidos); arreglo "Transaction version (1)" con
+  re-trazado (27 wallets en 6 tokens); cobertura por wallet; E2 linked share, bandera synthetic, H3,
+  familias de tokens, robustez por familia + bootstrap por clúster, launchpads N ≥ 20; jobs idempotentes
+  por token; enmienda PREREG "after freeze, before any outcome data"; docs/AUDIT-2026-12-07.md
+  (precisión estimada 0,97; 11/28 tokens con falsos negativos; 17 familias sin el salto hacia arriba).
+- **Bloque B adelantado:** B1 bloque checker vs X-Ray; B2 Deep X-ray (/api/deep/{mint}, muestra 100,
+  estimado, fuera del estudio); B3 /operator/{id} + Serial operators; B4 entities on the move, mercado y PnL
+  por entidad en la API, tests S1–S4 sobre la forma del caso UBF; B5 /t/{mint} renderizado en servidor;
+  B6 /method con umbrales exactos y validación, API (URLs absolutas, sin duplicados, redondeo), /report
+  (H1–H3, tablas registradas/cobertura ≥ 50 %/familia/bootstrap, titular synthetic, histograma), home.
+
 ## Pendiente
-- Vigilar: escaneos base (~250 a ~1 min c/u, tope de créditos), snapshot del 8-dic, outcomes h1 (8-dic 11:53).
-- [F2] Home con "entities on the move" (necesita ≥ 2 días de saldos) y hallazgo en vivo; /method completo
-  (reglas S1–S4, relés, guard rails, API); OG para home y /report.
-- Verificar la hipótesis del reparto igual en USAR (~1.900 wallets × 521.864) antes de citarla.
+- Vigilar: escaneos base (tope de créditos), retrace/backfill/upstream tras el despliegue, snapshot del
+  8-dic, outcomes h1 (8-dic 11:53). No desplegar 10:53–12:53 UTC ni con el snapshot en marcha.
+- Tras el salto hacia arriba (upstream): número final de familias → /report y este fichero.
+- C: F3 12–13 dic (resultados a 5 d, plantillas a 7 d); 14-dic desde 12:00 UTC tests a 7 d, /report,
+  README, capturas, vídeo; envío antes de 14-dic 20:00 UTC.
 - [F3] VALIDATION.md (≥12 tokens), Playwright e2e, Lighthouse, prueba del juez, README, vídeo, SUBMISSION.md.
 
 ## Decisiones
