@@ -69,4 +69,11 @@ top 40, extended to top 100 from Solana RPC when the token has <= 50,000 holders
 
 ## Changes after registration
 
-(none)
+- **2026-12-07 ~10:15 UTC, before the cohort freeze and before any result.** (1) Study scans use
+  CoinGecko's top 40 holders for every token (not top 100): the Solana RPC key is shared with other
+  production services and a top-100 scan of ~330 tokens was estimated at ~530k RPC credits (measured top-40
+  cost: ~500 credits/token, docs/RECON.md). (2) H2 balances "at T0" are the amounts in the T0 top_holders
+  snapshot; members outside that list use the balance at their baseline scan. Daily on-chain balances of
+  every entity member are recorded from the first daily run after the baseline scan. (3) Baseline scans run
+  sequentially after T0 under a daily RPC credit cap, so some finish up to ~2 days after T0; evidence dated
+  after T0 is still excluded from the exposure.

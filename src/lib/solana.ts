@@ -52,6 +52,10 @@ function slot(): Promise<void> {
   return next;
 }
 
+// Helius credits per call (docs, Dec 2026): getTransactionsForAddress 10 (full: 10 per 100 txs),
+// DAS and getProgramAccounts 10, everything else 1. Used to estimate spend on the shared key.
+export const HELIUS_CREDITS: Record<string, number> = { getTransactionsForAddress: 10, getProgramAccounts: 10, getAsset: 10, getTokenAccounts: 10 };
+
 export async function rpc<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
   let attempt = 0;
   for (;;) {
@@ -145,6 +149,8 @@ export interface AddressProfile {
   sigs: number; // signatures seen in one page (max 1000)
   spanDays: number | null;
   owner: string | null;
+  /** Time of its first transaction, when its whole history fits in one page (< 1000 signatures). */
+  firstTs: number | null;
 }
 
 /**
@@ -156,7 +162,7 @@ export interface AddressProfile {
  */
 export async function addressProfile(address: string): Promise<AddressProfile> {
   const cached = kvGet<AddressProfile & { at: number }>("address_kind", address);
-  if (cached && (cached.kind !== "wallet" || Date.now() - cached.at < 3 * 864e5)) return cached;
+  if (cached && "firstTs" in cached && (cached.kind !== "wallet" || Date.now() - cached.at < 3 * 864e5)) return cached;
   let owner: string | null = null;
   let kind: AddressKind = "wallet";
   if (!isOnCurve(address)) kind = "program_owned";
@@ -175,7 +181,8 @@ export async function addressProfile(address: string): Promise<AddressProfile> {
     if (sigs.length >= 1000 && spanDays !== null && spanDays < 3) kind = "hub";
     else if (sigs.length <= 5) kind = "bridge";
   }
-  const out = { kind, sigs: sigs.length, spanDays, owner };
+  const firstTs = sigs.length && sigs.length < 1000 ? sigs[sigs.length - 1].blockTime ?? null : null;
+  const out = { kind, sigs: sigs.length, spanDays, owner, firstTs };
   kvSet("address_kind", address, { ...out, at: Date.now() });
   return out;
 }

@@ -107,3 +107,11 @@ caso de libro de la tesis "wallets aren't people" (lenguaje: "linked wallets", "
   solo no las habría detectado → la lista semilla es necesaria además del fan-out.
 - La raíz del caso USAR (is6MTR…, 5.947 SOL al puente BQWV…) es una hot wallet de OKX: el fondeo se corta
   en BQWV…, que es quien reparte → BQWV… es la raíz del grupo, no OKX.
+
+## Coste medido de un escaneo (7-dic ~10:10 UTC)
+- Escaneo de estudio (top 40): ~85 llamadas de CoinGecko, ~500 créditos de Helius (40 getTransactionsForAddress
+  × 10 + ~80 de 1 crédito), 15–30 s. Top 100: ~1.600 créditos, 30–80 s.
+- La caché permanente de fondeadores ahorra mucho entre tokens del mismo operador: USFF costó 24 créditos
+  porque 38/40 de sus holders ya estaban fondeados en la caché por DOF (DOF, USFF y USAR lanzados con 7 min de
+  diferencia el 5-dic ~00:47–00:54 UTC).
+- Cohorte (~330 tokens) ≈ 165k créditos como máximo; tope diario de fondo `HELIUS_DAILY_CREDIT_CAP` = 80k.

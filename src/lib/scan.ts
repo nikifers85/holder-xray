@@ -52,7 +52,8 @@ export interface Report {
   durationMs: number;
 }
 
-export async function scanToken(mint: string, progress: Progress = () => {}): Promise<Report> {
+export async function scanToken(mint: string, progress: Progress = () => {}, opts: { maxHolders?: 40 | 100 } = {}): Promise<Report> {
+  const maxHolders = opts.maxHolders ?? 100;
   const t0 = Date.now();
   const notes: string[] = [];
 
@@ -95,7 +96,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}): Pr
 
   const holderCount = ia.holders?.count ?? null;
   let topSource = "CoinGecko top_holders (top 40)";
-  if (rpcMode() === "helius" && totalSupply && holderCount !== null && holderCount <= RPC_TOP100_MAX_HOLDERS) {
+  if (maxHolders > 40 && rpcMode() === "helius" && totalSupply && holderCount !== null && holderCount <= RPC_TOP100_MAX_HOLDERS) {
     progress("holders", "Extending to top 100 from chain (getProgramAccounts)");
     try {
       const chainTop = await topHoldersFromChain(mint, ta.decimals, 100);
@@ -116,6 +117,8 @@ export async function scanToken(mint: string, progress: Progress = () => {}): Pr
     } catch (e) {
       notes.push(`Could not extend beyond the top 40 from chain: ${(e as Error).message}`);
     }
+  } else if (maxHolders === 40) {
+    notes.push("Study scan: CoinGecko's top 40 holders (the on-demand scan extends to 100).");
   } else if (holderCount !== null && holderCount > RPC_TOP100_MAX_HOLDERS) {
     notes.push(`Token has ${holderCount.toLocaleString("en-US")} holders: analysis covers CoinGecko's top 40.`);
   } else if (rpcMode() !== "helius") {
@@ -317,7 +320,10 @@ async function traceFunding(wallet: string): Promise<{ fact: FundingFact | null;
       rootNote = `${ex} (exchange)`;
       break;
     }
-    if (hop < MAX_BRIDGE_HOPS) {
+    const prof0 = await addressProfile(root);
+    // Cheap pre-check (1 credit): a relay's whole history starts right before it funded the holder.
+    const maybeRelay = prof0.firstTs !== null && rootTs !== null && rootTs - prof0.firstTs >= 0 && rootTs - prof0.firstTs <= RELAY_WINDOW_S;
+    if (hop < MAX_BRIDGE_HOPS && maybeRelay) {
       const up = await firstFunding(root);
       const isRelay =
         up.status === "found" && up.ts !== null && rootTs !== null &&

@@ -118,3 +118,9 @@ export function kvSet(table: "wallet_funding" | "address_kind", key: string, val
     )
     .run(key, JSON.stringify(value), Date.now());
 }
+
+/** Estimated Helius credits spent today (per-method weights; 1 credit by default). */
+export function heliusCreditsToday(weights: Record<string, number>): number {
+  const rows = getDb().prepare("SELECT endpoint, calls FROM api_calls WHERE provider = 'helius' AND day = ?").all(utcDay()) as { endpoint: string; calls: number }[];
+  return rows.reduce((s, r) => s + Number(r.calls) * (weights[r.endpoint] ?? 1), 0);
+}

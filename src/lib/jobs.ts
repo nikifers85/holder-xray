@@ -1,0 +1,114 @@
+import { getDb, heliusCreditsToday, utcDay } from "./db";
+import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
+import { loadReport, scanToken } from "./scan";
+import { HELIUS_CREDITS, ownerBalance } from "./solana";
+
+// The Helius key is shared with other production bots: background work stops for the day once the
+// estimated spend reaches this cap (on-demand scans from users are not affected).
+const HELIUS_DAILY_CAP = Number(process.env.HELIUS_DAILY_CREDIT_CAP || 80_000);
+
+// Background jobs, run inside the web process (one Railway service + one volume):
+//  - freeze: once, when FREEZE_COHORT=1 and no cohort exists yet;
+//  - daily snapshot of every cohort/control token (market numbers + top 40 holders);
+//  - baseline entity scan of every token that has no report yet;
+//  - daily on-chain balances of the members of every multi-wallet entity (for H2).
+// Each step is idempotent and keyed by UTC day, so a restart simply resumes.
+
+let running = false;
+const TICK_MS = 10 * 60_000;
+
+export function startJobs() {
+  if (process.env.DISABLE_JOBS === "1") return;
+  const g = globalThis as unknown as { __hxJobs?: boolean };
+  if (g.__hxJobs) return;
+  g.__hxJobs = true;
+  setTimeout(tick, 15_000);
+  setInterval(tick, TICK_MS);
+}
+
+function log(s: string) {
+  console.log(`[jobs] ${new Date().toISOString()} ${s}`);
+}
+
+export async function tick() {
+  if (running) return;
+  running = true;
+  try {
+    if (!loadCohortFile()) {
+      if (process.env.FREEZE_COHORT === "1") {
+        await runJob("freeze", "all", () => freezeCohort(log).then((f) => `${f.cohort.length} + ${f.control.length}`));
+      }
+      return;
+    }
+    loadCohortIntoDb();
+    const mints = cohortMints();
+    await runJob("snapshot", utcDay(), async () => {
+      let n = 0;
+      for (const m of mints) {
+        await takeSnapshot(m.mint);
+        n++;
+      }
+      return `${n} tokens`;
+    });
+    // Baseline scans: one token per loop iteration so snapshots are never starved.
+    for (const m of mints) {
+      if (loadReport(m.mint)) continue;
+      const spent = heliusCreditsToday(HELIUS_CREDITS);
+      if (spent >= HELIUS_DAILY_CAP) {
+        log(`baseline scans paused: ~${spent} Helius credits today (cap ${HELIUS_DAILY_CAP})`);
+        break;
+      }
+      try {
+        await scanToken(m.mint, () => {}, { maxHolders: 40 });
+        log(`baseline scan ${m.mint} ok`);
+      } catch (e) {
+        log(`baseline scan ${m.mint} failed: ${(e as Error).message.slice(0, 120)}`);
+      }
+    }
+    await runJob("entity-balances", utcDay(), async () => entityBalances(mints.map((m) => m.mint)));
+  } catch (e) {
+    log(`tick error: ${(e as Error).message}`);
+  } finally {
+    running = false;
+  }
+}
+
+async function runJob(job: string, day: string, fn: () => Promise<string>) {
+  const d = getDb();
+  const row = d.prepare("SELECT status FROM job_runs WHERE job = ? AND day = ?").get(job, day) as { status: string } | undefined;
+  if (row?.status === "done") return;
+  d.prepare("INSERT INTO job_runs (job, day, started_at, status) VALUES (?, ?, ?, 'running') ON CONFLICT(job, day) DO UPDATE SET started_at = excluded.started_at, status = 'running'").run(job, day, Date.now());
+  try {
+    const detail = await fn();
+    d.prepare("UPDATE job_runs SET status = 'done', finished_at = ?, detail = ? WHERE job = ? AND day = ?").run(Date.now(), detail, job, day);
+    log(`${job} ${day} done: ${detail}`);
+  } catch (e) {
+    d.prepare("UPDATE job_runs SET status = 'failed', finished_at = ?, detail = ? WHERE job = ? AND day = ?").run(Date.now(), (e as Error).message.slice(0, 300), job, day);
+    log(`${job} ${day} failed: ${(e as Error).message}`);
+  }
+}
+
+/** On-chain balance of every member of a multi-wallet entity in the baseline report (max 100/token). */
+async function entityBalances(mints: string[]): Promise<string> {
+  const { evaluate } = await import("./scan");
+  const d = getDb();
+  let tokens = 0;
+  for (const mint of mints) {
+    const r = loadReport(mint);
+    if (!r) continue;
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });
+    const members = ev.entities.flatMap((e) => e.members).slice(0, 100);
+    if (!members.length) continue;
+    const balances: Record<string, number | null> = {};
+    for (const a of members) {
+      try {
+        balances[a] = await ownerBalance(a, mint);
+      } catch {
+        balances[a] = null;
+      }
+    }
+    d.prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES (?, ?, ?, ?) ON CONFLICT(mint, day) DO NOTHING").run(`${mint}:entities`, utcDay(), Date.now(), JSON.stringify({ balances, entities: ev.entities.map((e) => ({ id: e.id, members: e.members })) }));
+    tokens++;
+  }
+  return `${tokens} tokens with entities`;
+}
