@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+test-results/
+playwright-report/
+.railway/
+.data/
+.next/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Block any commit that contains a secret.
+if command -v gitleaks >/dev/null 2>&1; then GL=gitleaks; elif [ -x "$HOME/bin/gitleaks.exe" ]; then GL="$HOME/bin/gitleaks.exe"; else echo "gitleaks not found: install it (https://github.com/gitleaks/gitleaks)"; exit 1; fi
+"$GL" git --pre-commit --staged --redact --no-banner || { echo "gitleaks found a possible secret: commit blocked"; exit 1; }
