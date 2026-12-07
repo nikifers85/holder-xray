@@ -2,6 +2,7 @@ import { getDb, heliusCreditsToday, utcDay } from "./db";
 import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
 import { loadReport, scanToken } from "./scan";
 import { HELIUS_CREDITS, ownerBalance } from "./solana";
+import { baselineReport, collectH2, collectOutcomes, collectP48, pinBaseline } from "./analysis";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
 // estimated spend reaches this cap (on-demand scans from users are not affected).
@@ -16,6 +17,7 @@ const HELIUS_DAILY_CAP = Number(process.env.HELIUS_DAILY_CREDIT_CAP || 80_000);
 
 let running = false;
 const TICK_MS = 10 * 60_000;
+const BASELINE_BUDGET_MS = 9 * 60_000;
 
 export function startJobs() {
   if (process.env.DISABLE_JOBS === "1") return;
@@ -50,9 +52,15 @@ export async function tick() {
       }
       return `${n} tokens`;
     });
-    // Baseline scans: one token per loop iteration so snapshots are never starved.
+    // Study outcomes (idempotent per token and horizon; nothing happens before a horizon is due).
+    await collectOutcomes(log);
+    await collectP48();
+    await collectH2(log);
+    // Baseline scans, with a time budget per tick so the daily jobs above are never starved.
+    const tickStart = Date.now();
     for (const m of mints) {
-      if (loadReport(m.mint)) continue;
+      if (pinBaseline(m.mint)) continue;
+      if (Date.now() - tickStart > BASELINE_BUDGET_MS) break;
       const spent = heliusCreditsToday(HELIUS_CREDITS);
       if (spent >= HELIUS_DAILY_CAP) {
         log(`baseline scans paused: ~${spent} Helius credits today (cap ${HELIUS_DAILY_CAP})`);
@@ -60,6 +68,7 @@ export async function tick() {
       }
       try {
         await scanToken(m.mint, () => {}, { maxHolders: 40 });
+        pinBaseline(m.mint);
         log(`baseline scan ${m.mint} ok`);
       } catch (e) {
         log(`baseline scan ${m.mint} failed: ${(e as Error).message.slice(0, 120)}`);
@@ -94,7 +103,7 @@ async function entityBalances(mints: string[]): Promise<string> {
   const d = getDb();
   let tokens = 0;
   for (const mint of mints) {
-    const r = loadReport(mint);
+    const r = baselineReport(mint);
     if (!r) continue;
     const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });
     const members = ev.entities.flatMap((e) => e.members).slice(0, 100);

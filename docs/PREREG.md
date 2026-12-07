@@ -81,3 +81,12 @@ top 40, extended to top 100 from Solana RPC when the token has <= 50,000 holders
   selection code that computed no outcome). Control group: symbols containing "USD" and coins whose
   CoinGecko categories mark them as LP tokens or yield-bearing are also excluded (index *membership* categories such as "GMCI Index" do not exclude) (the dry run admitted
   JLP, an LP basket, and PSTUSDC); the category list is read up to 300 coins deep to reach 30.
+- **2026-12-07 ~11:30 UTC, after the freeze, before any outcome exists** (implementation details that the
+  text above left open; no outcome data had been collected). (1) `price(T0)` is the CoinGecko hourly close
+  nearest T0 (the T0 snapshot price if OHLCV has none); `price(T0+h)` is the hourly close within 2 h of
+  T0+h, else the daily snapshot nearest T0+h. (2) Liquidity and 24 h volume for "death" come from the
+  daily snapshot nearest T0+h (within 18 h). (3) H2's 48 h balances are read on chain at T0+48 h for the
+  members of every multi-wallet entity of the exposure; an entity counts as selling only if all its
+  members' balances are known; the 48 h → 7 d return uses hourly closes at both ends. (4) The baseline
+  report of each token is pinned the first time it exists, so later user rescans never change the
+  exposure; a user's top-100 report is not used (a top-40 baseline scan runs instead).
