@@ -4,6 +4,7 @@ import { Attribution } from "@/components/Attribution";
 import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
 import { serialOperators } from "@/lib/operators";
+import { entityMoves } from "@/lib/moves";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default function Home() {
   for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
   const serial = serialOperators().slice(0, 6);
+  const moves = entityMoves(0.1).slice(0, 6);
   return (
     <div className="space-y-14">
       <section className="scanlines rounded-3xl border border-line bg-panel px-6 py-14 sm:px-12">
@@ -72,6 +74,34 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {rows.length > 0 && (
+        <section>
+          <h2 className="text-2xl font-semibold">Entities on the move</h2>
+          <p className="mt-1 text-sm text-mute">
+            Linked entities whose summed balance changed by 10% or more since their scan, from a daily on-chain balance read of every member wallet.
+          </p>
+          {moves.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-line bg-panel p-4 text-sm text-mute">No entity has moved 10% or more since its scan.</p>
+          ) : (
+            <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-panel p-4">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Token</th><th>Entity</th><th className="text-right">Wallets</th><th className="text-right">Held at scan</th><th className="text-right">Change</th><th className="text-right">Read on</th></tr></thead>
+                <tbody className="num">
+                  {moves.map((m) => (
+                    <tr key={`${m.mint}:${m.entityId}`} className="border-t border-line">
+                      <td className="py-1.5 font-sans"><Link className="underline hover:text-ray" href={`/t/${m.mint}#entities`}>{m.symbol}</Link> <span className="text-xs text-mute">{m.mint.slice(0, 6)}…</span></td>
+                      <td>{m.entityId}</td><td className="text-right">{m.wallets}</td><td className="text-right">{m.pctBefore.toFixed(2)}%</td>
+                      <td className={`text-right ${m.change < 0 ? "text-warn" : "text-ray"}`}>{m.change > 0 ? "+" : ""}{(m.change * 100).toFixed(1)}%</td>
+                      <td className="text-right text-xs text-mute">{m.day}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       {serial.length > 0 && (
         <section>

@@ -28,7 +28,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
       scannedAt: new Date(r.generatedAt).toISOString(),
       metrics: Object.fromEntries(Object.entries(ev.metrics).map(([k, v]) => [k, typeof v === "number" ? r2(v) : v && typeof v === "object" && "pct" in v ? { ...v, pct: r2((v as { pct: number }).pct) } : v])),
       axis: (({ coverage, ...a }) => ({ ...a, linkedShare: r2(a.linkedShare * 100), coveragePct: r2(coverage.coverage * 100), coverage: { ...coverage, coverage: undefined } }))(axis),
-      entities: ev.entities.map((e) => ({ id: e.id, pct: r2(e.pct), wallets: e.members.length, confidence: e.confidence, signals: e.signals, members: e.members, behavior: e.behavior ?? null })),
+      market: {
+        priceUsd: r.market.priceUsd, fdvUsd: r2(r.market.fdvUsd), marketCapUsd: r2(r.market.marketCapUsd), liquidityUsd: r2(r.market.liquidityUsd),
+        volume24hUsd: r2(r.market.volume24hUsd), holderCount: r.market.holderCount, coingeckoTop10Pct: r2(r.market.cgTop10Pct), asOf: new Date(r.generatedAt).toISOString(),
+      },
+      entities: ev.entities.map((e) => ({ id: e.id, pct: r2(e.pct), valueUsd: r2(e.valueUsd),
+        economics: { avgEntryUsd: e.economics.avgEntryUsd, multiple: r2(e.economics.multiple), unrealizedUsd: r2(e.economics.unrealizedUsd), realizedUsd: r2(e.economics.realizedUsd), buys: e.economics.buys, sells: e.economics.sells, pnlCoveragePct: r2(e.economics.pnlCoverage * 100) }, wallets: e.members.length, confidence: e.confidence, signals: e.signals, members: e.members, behavior: e.behavior ?? null })),
       links: ev.groupsUsed.map((g) => ({ id: g.id, signal: g.signal, confidence: g.confidence, members: g.members, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } })),
       summary: ev.summary.sentences,
       attribution: { text: "Data by Coingecko API", url: "https://www.coingecko.com/en/api/" },
