@@ -1,10 +1,13 @@
 import { evaluate, loadReport } from "@/lib/scan";
+import { holderAxis } from "@/lib/payload";
 import { clientId, json, validMint } from "@/lib/http";
 import { rateLimit } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
 const LIMIT = Number(process.env.API_PER_MIN || 30);
+const r2 = (v: number | null | undefined) => (typeof v === "number" ? Math.round(v * 100) / 100 : v ?? null);
+const base = (req: Request) => (process.env.PUBLIC_URL || new URL(req.url).origin).replace(/\/$/, "");
 
 // Public JSON API: derived metrics only (no raw CoinGecko responses). Serves the latest cached scan;
 // it never starts a scan (use the website for that).
@@ -17,17 +20,22 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   if (!r) return json({ error: "not scanned yet", scanUrl: `/t/${mint}` }, 404);
   const u = new URL(req.url);
   const ev = evaluate(r, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1" });
+  const axis = holderAxis(r, ev.entities);
   return json(
     {
       mint,
       symbol: r.token.symbol,
       scannedAt: new Date(r.generatedAt).toISOString(),
-      metrics: ev.metrics,
-      entities: ev.entities.map((e) => ({ id: e.id, pct: e.pct, wallets: e.members.length, confidence: e.confidence, signals: e.signals, members: e.members, behavior: e.behavior ?? null })),
-      links: ev.groupsUsed.map((g) => ({ id: g.id, signal: g.signal, confidence: g.confidence, members: g.members, evidence: g.evidence })),
+      metrics: Object.fromEntries(Object.entries(ev.metrics).map(([k, v]) => [k, typeof v === "number" ? r2(v) : v && typeof v === "object" && "pct" in v ? { ...v, pct: r2((v as { pct: number }).pct) } : v])),
+      axis: (({ coverage, ...a }) => ({ ...a, linkedShare: r2(a.linkedShare * 100), coveragePct: r2(coverage.coverage * 100), coverage: { ...coverage, coverage: undefined } }))(axis),
+      entities: ev.entities.map((e) => ({ id: e.id, pct: r2(e.pct), wallets: e.members.length, confidence: e.confidence, signals: e.signals, members: e.members, behavior: e.behavior ?? null })),
+      links: ev.groupsUsed.map((g) => ({ id: g.id, signal: g.signal, confidence: g.confidence, members: g.members, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } })),
       summary: ev.summary.sentences,
       attribution: { text: "Data by Coingecko API", url: "https://www.coingecko.com/en/api/" },
-      method: "/method",
+      units: { pct: "percent of total supply, 2 decimals", "axis.linkedShare": "percent of top-40 person wallets" },
+      engine: r.engine ?? { version: "v1", commit: null },
+      method: `${base(req)}/method`,
+      report: `${base(req)}/t/${mint}`,
     },
     200,
     { "cache-control": "public, max-age=60", "access-control-allow-origin": "*" },

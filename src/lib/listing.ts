@@ -1,5 +1,6 @@
 import { getDb } from "./db";
 import { evaluate, type Report } from "./scan";
+import { holderAxis } from "./payload";
 
 export interface ListedReport {
   mint: string;
@@ -10,6 +11,8 @@ export interface ListedReport {
   real: number;
   hidden: number;
   largestWallets: number;
+  linkedShare: number;
+  synthetic: boolean;
   generatedAt: number;
 }
 
@@ -24,10 +27,11 @@ export function listReports(): ListedReport[] {
     try {
       const rep = JSON.parse(r.json) as Report;
       const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false });
+      const ax = holderAxis(rep, ev.entities);
       out.push({
         mint: rep.mint, symbol: rep.token.symbol, name: rep.token.name, imageUrl: rep.token.imageUrl,
         naive: ev.metrics.naiveTop10, real: ev.metrics.realTop10, hidden: ev.metrics.hiddenConcentration,
-        largestWallets: ev.metrics.largestEntity?.wallets ?? 1, generatedAt: rep.generatedAt,
+        largestWallets: ev.metrics.largestEntity?.wallets ?? 1, linkedShare: ax.linkedShare, synthetic: ax.synthetic, generatedAt: rep.generatedAt,
       });
     } catch {
       /* skip unreadable rows */

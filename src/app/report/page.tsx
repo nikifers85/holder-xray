@@ -21,7 +21,7 @@ export default function ReportPage() {
 
   // Histogram of hidden concentration (pts), fixed bins.
   const bins = [0, 0.01, 1, 2, 5, 10, 20, Infinity];
-  const binLabel = ["0", "0–1", "1–2", "2–5", "5–10", "10–20", "≥ 20"];
+  const binLabel = ["< 0.01", "0.01–1", "1–2", "2–5", "5–10", "10–20", "≥ 20"];
   const hist = binLabel.map((_, i) => (s?.distribution || []).filter((v) => (i === 0 ? v < bins[1] : v >= bins[i] && v < bins[i + 1])).length);
   const maxH = Math.max(1, ...hist);
 
@@ -41,6 +41,19 @@ export default function ReportPage() {
         <p className="rounded-xl border border-line bg-panel p-6 text-mute">The cohort has not been frozen yet.</p>
       ) : (
         <>
+          {s.n.scanned > 0 && (
+            <section className="rounded-2xl border border-line bg-panel p-6">
+              <p className="text-sm uppercase tracking-[0.18em] text-hidden">Headline so far · exposure only, no outcomes</p>
+              <p className="mt-2 text-2xl font-semibold leading-snug">
+                In {s.headline.synthetic} of {s.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
+              </p>
+              <p className="mt-2 text-sm text-mute">
+                Median linked wallet share: {s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`} of the top-40 person wallets.
+                Baseline scans continue until all {s.n.cohort} cohort tokens are done; numbers change until then.
+              </p>
+            </section>
+          )}
+
           <section className="grid gap-4 sm:grid-cols-3">
             <Card label="Cohort frozen (T0)" value={`${c.t0.slice(0, 16).replace("T", " ")} UTC`} />
             <Card label="Tokens" value={`${c.cohort.length} + ${c.control.length} control`} />
@@ -62,11 +75,11 @@ export default function ReportPage() {
             {s.distribution.length > 0 && (
               <div className="mt-4 rounded-2xl border border-line bg-panel p-4">
                 <p className="text-sm font-semibold">Distribution (tokens per bin, pts)</p>
-                <div className="mt-3 flex h-40 items-end gap-2">
+                <div className="mt-3 flex h-40 gap-2">
                   {hist.map((n, i) => (
-                    <div key={binLabel[i]} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${binLabel[i]} pts: ${n} tokens`}>
+                    <div key={binLabel[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${binLabel[i]} pts: ${n} tokens`}>
                       <span className="num text-xs text-mute">{n}</span>
-                      <div className="w-full rounded-t bg-hidden" style={{ height: `${(n / maxH) * 100}%`, minHeight: n ? 2 : 0 }} />
+                      <div className="w-full rounded-t bg-hidden" style={{ height: `${(n / maxH) * 85}%`, minHeight: n ? 2 : 0 }} />
                     </div>
                   ))}
                 </div>
@@ -150,19 +163,28 @@ export default function ReportPage() {
 
           <section>
             <h2 className="text-2xl font-semibold">Pre-registered tests</h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-mute">
+              <li><b className="text-text">H1</b>: tokens with more hidden concentration at T0 have a lower 7-day return (Spearman, one-sided) and more deaths at 7 days (top vs bottom quintile, Fisher exact, one-sided).</li>
+              <li><b className="text-text">H2</b>: tokens where a multi-wallet entity&apos;s summed balance fell by ≥ 10% between T0 and T0 + 48 h have a lower return from 48 h to 7 days (Mann–Whitney U, one-sided).</li>
+              <li><b className="text-text">H3</b> (secondary, added 7 Dec before any outcome data): tokens with a synthetic holder base have more deaths (Fisher) and a lower 7-day return (Mann–Whitney) at 7 days. Own Holm family.</li>
+            </ul>
             {!s.horizons.find((h) => h.h === 7)?.ready ? (
-              <p className="mt-2 rounded-xl border border-line bg-panel p-4 text-sm text-mute">The tests use the 7-day outcome: available after {due(HORIZONS[HORIZONS.length - 1])}. Nothing is computed early.</p>
+              <p className="mt-3 rounded-xl border border-line bg-panel p-4 text-sm text-mute">The tests use the 7-day outcome: available after {due(HORIZONS[HORIZONS.length - 1])}. Nothing is computed early.</p>
             ) : (
-              <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-mute"><tr><th className="py-1">Test</th><th className="text-right">N</th><th className="text-right">Statistic</th><th className="text-right">p (one-sided)</th><th className="text-right">p (Holm)</th></tr></thead>
-                  <tbody className="num">
-                    <tr className="border-t border-line"><td className="py-1.5 font-sans">H1 · Spearman, hidden vs 7-day return (expect negative)</td><td className="text-right">{s.tests.h1Spearman.n}</td><td className="text-right">ρ = {f1(s.tests.h1Spearman.rho)}</td><td className="text-right">{pv(s.tests.h1Spearman.p)}</td><td className="text-right">{pv(s.tests.h1Spearman.pHolm)}</td></tr>
-                    <tr className="border-t border-line"><td className="py-1.5 font-sans">H1 · Fisher, deaths Q5 vs Q1</td><td className="text-right">{s.tests.h1Fisher.q5.n} + {s.tests.h1Fisher.q1.n}</td><td className="text-right">{s.tests.h1Fisher.q5.deaths}/{s.tests.h1Fisher.q5.n} vs {s.tests.h1Fisher.q1.deaths}/{s.tests.h1Fisher.q1.n}</td><td className="text-right">{pv(s.tests.h1Fisher.p)}</td><td className="text-right">{pv(s.tests.h1Fisher.pHolm)}</td></tr>
-                    <tr className="border-t border-line"><td className="py-1.5 font-sans">H2 · Mann–Whitney, return 48 h→7 d, entity sold ≥ 10% vs not</td><td className="text-right">{s.tests.h2MannWhitney.nA} + {s.tests.h2MannWhitney.nB}</td><td className="text-right">medians {pctRet(s.tests.h2MannWhitney.medianFlagged)} vs {pctRet(s.tests.h2MannWhitney.medianNotFlagged)}</td><td className="text-right">{pv(s.tests.h2MannWhitney.p)}</td><td className="text-right">{pv(s.tests.h2MannWhitney.pHolm)}</td></tr>
-                  </tbody>
-                </table>
-                <p className="mt-2 text-xs text-mute">α = 0.05 after Holm correction across the three tests. A correlation is not a cause.</p>
+              <div className="mt-3 space-y-4">
+                <TestTable title="As registered (all scanned cohort tokens)" t={s.tests} h3={s.h3} />
+                <TestTable title={`Restricted to coverage ≥ 50% (${s.n.covered} tokens)`} t={s.testsCoverage50} h3={s.h3Coverage50} />
+                <TestTable title={`Robustness: one observation per token family (${s.robustness.familyLevel.n} families)`} t={s.robustness.familyLevel.registered} h3={s.robustness.familyLevel.h3} />
+                <div className="rounded-2xl border border-line bg-panel p-4 text-sm">
+                  <p className="font-semibold">Robustness: cluster bootstrap over families ({s.robustness.clusterBootstrap.reps.toLocaleString("en-US")} resamples, 95% intervals)</p>
+                  <ul className="num mt-2 space-y-1 text-mute">
+                    <li>H1 Spearman ρ: {ci(s.robustness.clusterBootstrap.rho)}</li>
+                    <li>H2 difference of medians (flagged − not): {ci(s.robustness.clusterBootstrap.h2MedianDiff, true)}</li>
+                    <li>H3 death-rate difference (synthetic − not): {ci(s.robustness.clusterBootstrap.h3DeathRateDiff, true)}</li>
+                    <li>H3 difference of median 7-day returns: {ci(s.robustness.clusterBootstrap.h3MedianReturnDiff, true)}</li>
+                  </ul>
+                </div>
+                <p className="text-xs text-mute">α = 0.05 after Holm correction: H1–H2 (three tests) and H3 (two tests) are separate families. Confirmatory tests use engine v1 (commit {s.engine.commit}). A correlation is not a cause.</p>
               </div>
             )}
           </section>
@@ -216,6 +238,34 @@ function Card({ label, value, note }: { label: string; value: string; note?: str
       <p className="text-sm text-mute">{label}</p>
       <p className="num mt-1 text-xl">{value}</p>
       {note && <p className="mt-1 text-xs text-mute">{note}</p>}
+    </div>
+  );
+}
+
+type Tests = ReturnType<typeof cachedStudy>["tests"];
+type H3 = ReturnType<typeof cachedStudy>["h3"];
+type Ci = { lo: number; hi: number; n: number } | null;
+
+function ci(c: Ci, asPct = false) {
+  if (!c) return "not enough data";
+  const f = (v: number) => (asPct ? `${(v * 100).toFixed(1)}%` : v.toFixed(2));
+  return `${f(c.lo)} to ${f(c.hi)}`;
+}
+
+function TestTable({ title, t, h3 }: { title: string; t: Tests; h3: H3 }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+      <p className="text-sm font-semibold">{title}</p>
+      <table className="mt-2 w-full text-sm">
+        <thead className="text-left text-xs text-mute"><tr><th className="py-1">Test</th><th className="text-right">N</th><th className="text-right">Statistic</th><th className="text-right">p (one-sided)</th><th className="text-right">p (Holm)</th></tr></thead>
+        <tbody className="num">
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">H1 · Spearman, hidden vs 7-day return</td><td className="text-right">{t.h1Spearman.n}</td><td className="text-right">ρ = {f1(t.h1Spearman.rho)}</td><td className="text-right">{pv(t.h1Spearman.p)}</td><td className="text-right">{pv(t.h1Spearman.pHolm)}</td></tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">H1 · Fisher, deaths top vs bottom quintile</td><td className="text-right">{t.h1Fisher.q5.n} + {t.h1Fisher.q1.n}</td><td className="text-right">{t.h1Fisher.q5.deaths}/{t.h1Fisher.q5.n} vs {t.h1Fisher.q1.deaths}/{t.h1Fisher.q1.n}</td><td className="text-right">{pv(t.h1Fisher.p)}</td><td className="text-right">{pv(t.h1Fisher.pHolm)}</td></tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">H2 · Mann–Whitney, return 48 h→7 d</td><td className="text-right">{t.h2MannWhitney.nA} + {t.h2MannWhitney.nB}</td><td className="text-right">medians {pctRet(t.h2MannWhitney.medianFlagged)} vs {pctRet(t.h2MannWhitney.medianNotFlagged)}</td><td className="text-right">{pv(t.h2MannWhitney.p)}</td><td className="text-right">{pv(t.h2MannWhitney.pHolm)}</td></tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">H3 · Fisher, deaths synthetic vs not</td><td className="text-right">{h3.fisher.flagged.n} + {h3.fisher.notFlagged.n}</td><td className="text-right">{h3.fisher.flagged.deaths}/{h3.fisher.flagged.n} vs {h3.fisher.notFlagged.deaths}/{h3.fisher.notFlagged.n}</td><td className="text-right">{pv(h3.fisher.p)}</td><td className="text-right">{pv(h3.fisher.pHolm)}</td></tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">H3 · Mann–Whitney, 7-day return synthetic vs not</td><td className="text-right">{h3.mannWhitney.nA} + {h3.mannWhitney.nB}</td><td className="text-right">medians {pctRet(h3.mannWhitney.medianFlagged)} vs {pctRet(h3.mannWhitney.medianNotFlagged)}</td><td className="text-right">{pv(h3.mannWhitney.p)}</td><td className="text-right">{pv(h3.mannWhitney.pHolm)}</td></tr>
+        </tbody>
+      </table>
     </div>
   );
 }

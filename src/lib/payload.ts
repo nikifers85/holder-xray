@@ -29,6 +29,7 @@ export function reportPayload(report: Report, opts: ReportOpts) {
   const { behaviorInputs: _b, evidence: _e, ...publicReport } = report;
   void _b;
   void _e;
-  return { report: publicReport, options: opts, ...ev, axis: holderAxis(report, ev.entities) };
+  const groupsUsed = ev.groupsUsed.map((g) => ({ ...g, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } }));
+  return { report: publicReport, options: opts, ...ev, groupsUsed, axis: holderAxis(report, ev.entities) };
 }
 export type ReportPayload = ReturnType<typeof reportPayload>;

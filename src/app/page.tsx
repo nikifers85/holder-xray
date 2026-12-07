@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { Search } from "@/components/Search";
 import { Attribution } from "@/components/Attribution";
-import { listReports } from "@/lib/listing";
+import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
   const rows = listReports().sort((a, b) => b.hidden - a.hidden);
-  const top = rows.filter((r) => r.hidden > 0).slice(0, 12);
+  const top = rows.filter((r) => r.hidden > 0).slice(0, 9);
+  const linked = [...rows].filter((r) => r.linkedShare > 0).sort((a, b) => b.linkedShare - a.linkedShare || b.hidden - a.hidden).slice(0, 9);
+  const updated = rows.length ? Math.max(...rows.map((r) => r.generatedAt)) : null;
+  // Tickers repeat across tokens (copycats): show the mint so two "ACR" cards are distinguishable.
+  const symCount = new Map<string, number>();
+  for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
   return (
     <div className="space-y-14">
@@ -27,10 +32,27 @@ export default function Home() {
         </div>
         {rows.length > 0 && (
           <p className="mt-6 text-sm text-mute">
-            {rows.length} tokens scanned so far · {rows.filter((r) => r.hidden > 0).length} with concentration the wallet view hides.
+            {rows.length} tokens scanned so far · {rows.filter((r) => r.hidden > 0).length} with concentration the wallet view hides ·{" "}
+            {rows.filter((r) => r.synthetic).length} with a synthetic holder base. Last scan {utc(updated)}.
           </p>
         )}
       </section>
+
+      {linked.length > 0 && (
+        <section>
+          <div className="flex items-end justify-between">
+            <h2 className="text-2xl font-semibold">Fewest independent holders</h2>
+            <Attribution />
+          </div>
+          <p className="mt-1 text-sm text-mute">
+            Ranked by linked wallet share: the share of the 40 largest person wallets that belong to a group linked by on-chain evidence. Linked means
+            probable common control, not identity.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {linked.map((r) => <TokenCard key={r.mint} r={r} dup={(symCount.get(r.symbol.toUpperCase()) || 0) > 1} />)}
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="flex items-end justify-between">
@@ -44,20 +66,7 @@ export default function Home() {
           <p className="mt-6 rounded-xl border border-line bg-panel p-6 text-mute">No scans with hidden concentration yet. Paste a mint above to run the first one.</p>
         ) : (
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {top.map((r) => (
-              <Link key={r.mint} href={`/t/${r.mint}`} className="rounded-xl border border-line bg-panel p-4 hover:border-ray-dim">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-semibold">{r.symbol}</span>
-                  <span className="truncate text-xs text-mute">{r.name}</span>
-                </div>
-                <div className="mt-3 flex items-end gap-4 num">
-                  <div><div className="text-xs text-mute">naive</div><div className="text-lg">{r.naive.toFixed(1)}%</div></div>
-                  <div className="text-mute">→</div>
-                  <div><div className="text-xs text-mute">real</div><div className="text-lg text-ray">{r.real.toFixed(1)}%</div></div>
-                  <div className="ml-auto text-right"><div className="text-xs text-mute">hidden</div><div className="text-lg text-hidden">+{r.hidden.toFixed(1)}</div></div>
-                </div>
-              </Link>
-            ))}
+            {top.map((r) => <TokenCard key={r.mint} r={r} dup={(symCount.get(r.symbol.toUpperCase()) || 0) > 1} />)}
           </div>
         )}
       </section>
@@ -72,5 +81,31 @@ export default function Home() {
         </p>
       </section>
     </div>
+  );
+}
+
+function utc(ms: number | null) {
+  return ms ? new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "unknown";
+}
+
+function TokenCard({ r, dup }: { r: ListedReport; dup: boolean }) {
+  return (
+    <Link href={`/t/${r.mint}`} className="rounded-xl border border-line bg-panel p-4 hover:border-ray-dim">
+      <div className="flex items-baseline gap-2">
+        <span className="font-semibold">{r.symbol}</span>
+        <span className="truncate text-xs text-mute">{r.name}</span>
+        {r.synthetic && <span className="ml-auto shrink-0 rounded border border-line px-1.5 text-[10px] uppercase tracking-wider text-hidden">synthetic</span>}
+      </div>
+      <p className={`num mt-0.5 text-[11px] ${dup ? "text-text/80" : "text-mute"}`}>
+        {r.mint.slice(0, 6)}…{r.mint.slice(-4)}
+      </p>
+      <div className="mt-3 flex items-end gap-4 num">
+        <div><div className="text-xs text-mute">naive</div><div className="text-lg">{r.naive.toFixed(1)}%</div></div>
+        <div className="text-mute">→</div>
+        <div><div className="text-xs text-mute">real</div><div className="text-lg text-ray">{r.real.toFixed(1)}%</div></div>
+        <div className="ml-auto text-right"><div className="text-xs text-mute">linked</div><div className="text-lg text-hidden">{(r.linkedShare * 100).toFixed(0)}%</div></div>
+      </div>
+      <p className="mt-2 text-[11px] text-mute">Scanned {utc(r.generatedAt)} · hidden +{r.hidden.toFixed(1)} pts</p>
+    </Link>
   );
 }
