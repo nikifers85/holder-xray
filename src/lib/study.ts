@@ -129,23 +129,27 @@ export async function freezeCohort(log: (s: string) => void = console.log): Prom
   return file;
 }
 
-async function controlGroup(log: (s: string) => void): Promise<CohortEntry[]> {
-  const markets = await cgGet<{ id: string; symbol: string; name: string }[]>(
-    "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=120&page=1",
-    TTL.day,
-  );
+export async function controlGroup(log: (s: string) => void): Promise<CohortEntry[]> {
   const out: CohortEntry[] = [];
-  for (const c of markets.data) {
-    if (out.length >= 30) break;
-    const d = await cgGet<{ asset_platform_id: string | null; platforms: Record<string, string>; categories: string[] }>(
-      `/coins/${c.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
+  for (let page = 1; page <= 3 && out.length < 30; page++) {
+    const markets = await cgGet<{ id: string; symbol: string; name: string }[]>(
+      `/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=100&page=${page}`,
       TTL.day,
     );
-    const mint = d.data.platforms?.solana;
-    if (d.data.asset_platform_id !== "solana" || !mint) continue;
-    const cats = (d.data.categories || []).join("|").toLowerCase();
-    if (/stablecoin|wrapped|bridged|liquid staking|liquid-staking|tokenized/.test(cats)) continue;
-    out.push({ mint, symbol: c.symbol.toUpperCase(), name: c.name, group: "control", launchpad: "control", pool: null, dex: null, poolCreatedAt: null, t0: { priceUsd: null, fdvUsd: null, liquidityUsd: null, volume24hUsd: null } });
+    for (const c of markets.data) {
+      if (out.length >= 30) break;
+      if (/usd/i.test(c.symbol)) continue; // dollar-pegged
+      const d = await cgGet<{ asset_platform_id: string | null; platforms: Record<string, string>; categories: string[] }>(
+        `/coins/${c.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
+        TTL.day,
+      );
+      const mint = d.data.platforms?.solana;
+      if (d.data.asset_platform_id !== "solana" || !mint) continue;
+      const cats = (d.data.categories || []).join("|").toLowerCase();
+      if (/stablecoin|wrapped|bridged|liquid staking|liquid-staking|tokenized|lp tokens?|liquidity provider|yield-bearing/.test(cats)) continue;
+      if (/liquidity provider|lp token/i.test(c.name)) continue;
+      out.push({ mint, symbol: c.symbol.toUpperCase(), name: c.name, group: "control", launchpad: "control", pool: null, dex: null, poolCreatedAt: null, t0: { priceUsd: null, fdvUsd: null, liquidityUsd: null, volume24hUsd: null } });
+    }
   }
   log(`control group: ${out.length}`);
   return out;

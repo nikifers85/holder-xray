@@ -77,3 +77,7 @@ top 40, extended to top 100 from Solana RPC when the token has <= 50,000 holders
   every entity member are recorded from the first daily run after the baseline scan. (3) Baseline scans run
   sequentially after T0 under a daily RPC credit cap, so some finish up to ~2 days after T0; evidence dated
   after T0 is still excluded from the exposure.
+- **2026-12-07 ~10:50 UTC, before the cohort freeze and before any result** (after a dry run of the
+  selection code that computed no outcome). Control group: symbols containing "USD" and coins whose
+  CoinGecko categories mark them as LP tokens or yield-bearing are also excluded (index *membership* categories such as "GMCI Index" do not exclude) (the dry run admitted
+  JLP, an LP basket, and PSTUSDC); the category list is read up to 300 coins deep to reach 30.
