@@ -1,0 +1,65 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+const isMint = (s: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s.trim());
+
+export function Search({ autoFocus = false }: { autoFocus?: boolean }) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<{ mint: string; symbol: string; name: string; liquidityUsd: number | null }[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (isMint(q) || q.trim().length < 2) {
+      setResults([]);
+      return;
+    }
+    const t = setTimeout(async () => {
+      setBusy(true);
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}`).then((x) => x.json());
+        setResults(r.results || []);
+      } finally {
+        setBusy(false);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  return (
+    <form
+      className="relative"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (isMint(q)) router.push(`/t/${q.trim()}`);
+        else if (results[0]) router.push(`/t/${results[0].mint}`);
+      }}
+    >
+      <label htmlFor="q" className="sr-only">Token mint, ticker or name</label>
+      <input
+        id="q"
+        autoFocus={autoFocus}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Paste a Solana mint, or search a ticker / name"
+        className="w-full rounded-xl border border-line bg-panel px-4 py-3.5 pr-28 num text-sm placeholder:text-mute focus:border-ray outline-none"
+      />
+      <button className="absolute right-2 top-2 rounded-lg bg-ray px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">X-ray it</button>
+      {(results.length > 0 || busy) && (
+        <ul className="absolute z-10 mt-2 w-full rounded-xl border border-line bg-panel2 p-1 shadow-xl">
+          {busy && <li className="px-3 py-2 text-sm text-mute">Searching…</li>}
+          {results.map((r) => (
+            <li key={r.mint}>
+              <button type="button" onClick={() => router.push(`/t/${r.mint}`)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-line">
+                <span className="font-semibold">{r.symbol}</span>
+                <span className="truncate text-sm text-mute">{r.name}</span>
+                <span className="ml-auto num text-xs text-mute">{r.mint.slice(0, 4)}…{r.mint.slice(-4)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
+}
