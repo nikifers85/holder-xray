@@ -1,6 +1,7 @@
 // The report payload shared by the API (/api/report/{mint}) and the server-rendered page (/t/{mint}).
 import { evaluate, type Report } from "./scan";
 import { walletCoverage, SYNTHETIC_MIN_WALLETS } from "./analysis";
+import { operatorForEntity } from "./operators";
 
 export interface ReportOpts { highConfidenceOnly: boolean; includeNonPersons: boolean }
 
@@ -30,6 +31,13 @@ export function reportPayload(report: Report, opts: ReportOpts) {
   void _b;
   void _e;
   const groupsUsed = ev.groupsUsed.map((g) => ({ ...g, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } }));
-  return { report: publicReport, options: opts, ...ev, groupsUsed, axis: holderAxis(report, ev.entities) };
+  // Cross-token operator per entity, only with the default options (entity ids match the stored scan's).
+  const operators: Record<string, { id: string; otherTokens: number }> = {};
+  if (!opts.highConfidenceOnly && !opts.includeNonPersons)
+    for (const e of ev.entities) {
+      const op = operatorForEntity(report.mint, e.id);
+      if (op) operators[e.id] = { id: op.id, otherTokens: op.tokens - 1 };
+    }
+  return { report: publicReport, options: opts, ...ev, groupsUsed, axis: holderAxis(report, ev.entities), operators };
 }
 export type ReportPayload = ReturnType<typeof reportPayload>;

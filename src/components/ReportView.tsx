@@ -32,6 +32,7 @@ interface ApiReport {
     personWallets: number; linkedWallets: number; linkedShare: number; largestEntityWallets: number; independentAtMost: number; synthetic: boolean;
     coverage: { persons: number; traced: number; fundedByService: number; funderUnknown: number; nonPerson: number; coverage: number };
   };
+  operators?: Record<string, { id: string; otherTokens: number }>;
 }
 
 const STEP_LABEL: Record<string, string> = {
@@ -286,6 +287,11 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
                   <span className={`rounded px-2 py-0.5 text-xs ${e.confidence === "high" ? "bg-ray/15 text-ray" : "bg-hidden/15 text-hidden"}`}>{e.confidence} confidence</span>
                   <span className="text-sm text-mute">signals {e.signals.join(" + ")}</span>
                   <span className="text-sm">{e.behavior.state}</span>
+                  {data.operators?.[e.id] && data.operators[e.id].otherTokens > 0 && (
+                    <a href={`/operator/${data.operators[e.id].id}`} className="rounded border border-(--color-hidden)/50 px-2 py-0.5 text-xs text-hidden hover:underline">
+                      This entity also appears in {data.operators[e.id].otherTokens} other {data.operators[e.id].otherTokens === 1 ? "token" : "tokens"}
+                    </a>
+                  )}
                 </summary>
                 <div className="mt-4 grid gap-4 text-sm lg:grid-cols-3">
                   <div className="space-y-1">

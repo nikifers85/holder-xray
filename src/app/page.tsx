@@ -3,6 +3,7 @@ import { Search } from "@/components/Search";
 import { Attribution } from "@/components/Attribution";
 import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
+import { serialOperators } from "@/lib/operators";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default function Home() {
   const symCount = new Map<string, number>();
   for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
+  const serial = serialOperators().slice(0, 6);
   return (
     <div className="space-y-14">
       <section className="scanlines rounded-3xl border border-line bg-panel px-6 py-14 sm:px-12">
@@ -70,6 +72,22 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {serial.length > 0 && (
+        <section>
+          <h2 className="text-2xl font-semibold">Serial operators</h2>
+          <p className="mt-1 text-sm text-mute">The same root funder or the same holder wallets behind linked entities in more than one token.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {serial.map((o) => (
+              <Link key={o.id} href={`/operator/${o.id}`} className="rounded-xl border border-line bg-panel p-4 hover:border-ray-dim">
+                <p className="num text-sm">{o.id.slice(0, 6)}…{o.id.slice(-4)}</p>
+                <p className="mt-2 text-lg"><span className="num text-hidden">{o.tokens}</span> tokens · <span className="num">{o.wallets}</span> wallets</p>
+                <p className="mt-1 truncate text-xs text-mute">{[...new Set(o.entities.map((e) => e.symbol))].join(", ")}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-line bg-panel p-6">
         <h2 className="text-xl font-semibold">The study: who really owns Solana&apos;s launchpad tokens</h2>
