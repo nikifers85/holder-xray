@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Attribution } from "./Attribution";
 import { EntityMap } from "./EntityMap";
 import { HoldersPriceChart } from "./HoldersPriceChart";
+import { ShareBar } from "./ShareBar";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
 import type { Entity, Holder, LinkGroup } from "@/lib/engine/types";
 import type { Metrics } from "@/lib/engine/metrics";
@@ -226,6 +227,9 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
         <div className="mt-8 flex flex-wrap gap-4 text-sm">
           <Toggle on={high} set={setHigh} label="High confidence only" />
           <Toggle on={np} set={setNp} label="Include pools, exchanges & programs" />
+          <div className="sm:ml-auto">
+            <ShareBar mint={r.mint} symbol={r.token.symbol} naive={m.naiveTop10} real={m.realTop10} hidden={m.hiddenConcentration} />
+          </div>
         </div>
         <Attribution className="mt-4" />
       </section>
