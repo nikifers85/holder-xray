@@ -1,0 +1,72 @@
+# Pre-registration — "Who really owns Solana's launchpad tokens — December 2026"
+
+Committed before the cohort is frozen and before any study result is computed. Changes after this commit
+are listed at the bottom with their date and reason; nothing above that list is edited.
+
+## 1. Cohort
+
+- **T0**: the moment `scripts/freeze-cohort.ts` runs (recorded in `data/cohort.json`), no later than
+  2026-12-08 23:59 UTC.
+- **Universe**: CoinGecko `/onchain/pools/megafilter` on `solana`, pools created in the last 720 h,
+  `reserve_in_usd >= 10,000`, `h24_volume_usd >= 10,000`, `tx_count_min = 200` (24 h). Thresholds were
+  lowered from 25k/25k because the measured universe at 25k/25k was 133 plausible tokens (docs/RECON.md).
+- **Exclusions (mechanical, decided now)**: pools whose liquidity exceeds 60 % of the token's FDV
+  (implausible prices); base tokens that are SOL, wrapped SOL, USDC or USDT; tokens whose oldest CoinGecko
+  pool is older than 30 days. One entry per mint (its deepest pool).
+- **Size**: all tokens that pass (expected 250–300). If more than 300 pass, the 300 with the highest T0
+  liquidity are kept. Fewer than 250 are accepted as is and reported.
+- **Strata (launchpad)**: from the mint suffix and CoinGecko DEX ids: `pump.fun` (suffix `pump` or a
+  `pump-fun` pool), `LetsBonk/LaunchLab`, `Bags`, `Meteora DBC`, `Moonshot`, `boop.fun`, `other`.
+- **Control group**: the 30 largest Solana-native tokens by market cap in CoinGecko's
+  `solana-ecosystem` category that have a Solana mint, excluding stablecoins, wrapped/bridged assets and
+  liquid-staking tokens. Same daily data; reported separately, never pooled with the cohort.
+- **No token leaves the cohort** after T0 (delisted or dead tokens stay, with their last known values).
+
+## 2. Exposure: hidden concentration at T0
+
+For each token, the Holder X-Ray engine (version in the commit of T0) on its top holders (CoinGecko
+top 40, extended to top 100 from Solana RPC when the token has <= 50,000 holders):
+
+- `naive_top10` = % of supply in the 10 largest *person* wallets (pools, exchanges, programs and burn
+  addresses excluded).
+- `real_top10` = % of supply in the 10 largest *entities* (linked wallets merged; links of high or medium
+  confidence, rules in /method).
+- `hidden_concentration` = `real_top10 − naive_top10` (percentage points, a lower bound).
+- Only evidence dated at or before T0 is used (token transfers after T0 are ignored).
+
+## 3. Outcomes
+
+- `price` = CoinGecko token price in USD (token OHLCV hourly close nearest to the horizon; daily snapshot
+  as fallback).
+- `return_h` = price(T0 + h) / price(T0) − 1 for h = 1, 3, 5, 7 days. **Primary horizon: 7 days.**
+- **Death at h** (any of): liquidity < 5,000 USD, 24 h volume < 1,000 USD, or price <= 10 % of the T0
+  price. A token missing from CoinGecko at h counts as dead.
+
+## 4. Hypotheses and tests
+
+- **H1**: higher hidden concentration → lower median 7-day return and more deaths at 7 days.
+  - Test 1 (primary): Spearman rank correlation between `hidden_concentration` and `return_7d`,
+    one-sided (negative).
+  - Test 2: death rate in the top vs bottom quintile of `hidden_concentration`, Fisher exact test,
+    one-sided. Tokens with `hidden_concentration = 0` are a tie block; quintiles are formed on ranks with
+    ties broken by `naive_top10`.
+- **H2**: tokens where entities are selling in the first 48 h → lower return afterwards.
+  - Flag: at least one multi-wallet entity (from the T0 scan) whose summed balance falls >= 10 % between T0
+    and T0 + 48 h (balances read on chain for the entity's members).
+  - Outcome: return from T0 + 48 h to T0 + 7 d. Test: Mann–Whitney U, flagged vs not flagged, one-sided.
+- α = 0.05. Holm correction across the three tests above. Medians reported with 95 % bootstrap
+  intervals (10,000 resamples, percentile method). Every table shows N.
+- Descriptive (not tested): by launchpad, median hidden concentration and % of tokens with one entity
+  holding >= 10 % of supply spread across >= 3 wallets.
+
+## 5. Reporting commitments
+
+- Results are published whatever they show, including no effect.
+- The /report page shows the headline number, the per-launchpad table, the distribution, results at
+  1/3/5/7 days by quintile with N, medians and bootstrap intervals, and limitations.
+- Known limitations stated up front: survivorship (tokens alive at T0 only), a 7-day horizon, sample size,
+  top-40/100 visibility (hidden concentration is a lower bound), CoinGecko top_holders is a beta index.
+
+## Changes after registration
+
+(none)
