@@ -104,7 +104,7 @@ their tests are unchanged**; everything below is added.
    `maxSupportedTransactionVersion: 0`; the RPC refuses wallets whose early history contains a version-1
    transaction (error "Transaction version (1) is not supported"). Those lookups are retried with the
    corrected request (version 1) and the wallet's first funding (a historical fact, dated before T0)
-   replaces the error. Affected at the time of writing: 23 wallets in 2 of 28 scanned tokens.
+   replaces the error. Affected at the time of writing: 27 wallets in 6 of 28 scanned tokens (21 of them in one token).
 3. **Stored evidence.** Each report now stores the raw facts the engine used (token transfers, launch-
    window trades, counterparty kinds). Reports scanned before this change get them from the local HTTP
    cache; for all 28 the v1 engine on the rebuilt facts reproduces the stored link groups exactly.
