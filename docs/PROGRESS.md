@@ -2,7 +2,7 @@
 
 Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cada sesión.
 
-## Estado (8-dic-2026, ~22:10 UTC)
+## Estado (8-dic-2026, ~22:00 UTC)
 - Producción: https://web-production-233c3bc1.up.railway.app (Railway, proyecto `holder-xray`,
   servicio `web`, volumen `hx-data` en `/data`). Repo público: https://github.com/nikifers85/holder-xray
 - Railway: project e8bc90f4-5755-43a9-bc7c-95a8a42666da · env dd82b264-486f-4e1a-8d7b-c41a7aeeb5ea ·

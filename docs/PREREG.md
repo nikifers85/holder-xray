@@ -182,7 +182,7 @@ merges. v1.2 is the product engine and is frozen until after the submission.
   robustness, each with its date and what was known when it was defined.
 - Family robustness and every threshold of the registered plan are unchanged.
 
-### 2026-12-08 ~22:30 UTC — issuer allocation entries in the service registry
+### 2026-12-08 ~21:45 UTC — issuer allocation entries in the service registry
 
 After the manual review of the control group (docs/AUDIT-v1.2.md, "Control group review"), five funding and
 distribution wallets of PRIZE and OZA entered the registry as `issuer` (holders funded through them are

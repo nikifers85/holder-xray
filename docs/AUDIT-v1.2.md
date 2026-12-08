@@ -55,7 +55,7 @@ operator's S1 links still show as smaller entities.
 
 Operators (exploratory, v1.2): 4 operators covering 15 tokens.
 
-## Control group review (2026-12-08, ~22:30 UTC)
+## Control group review (2026-12-08, ~21:45 UTC)
 
 The 30 control tokens (established tokens, not tested) under v1 had 2 synthetic bases (OZA, PRIZE) and a
 median linked share of 0.26. What the linked groups are (`exposureAsOf`, T0 evidence):
