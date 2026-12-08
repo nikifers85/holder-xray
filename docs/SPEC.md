@@ -147,3 +147,48 @@ B6. Arreglos:
 - 14-dic desde las 12:00 UTC: tests de 7 días y actualización de /report, README, capturas y vídeo con las cifras finales. Entrega ese día antes de las 20:00 UTC. El 15 queda de margen.
 
 Informe final en español como siempre, y además: precisión estimada de la auditoría, nº de familias encontradas, cobertura media, créditos de Helius y llamadas de CoinGecko consumidos.
+
+---
+
+## Addendum 8-dic
+
+Carpeta de trabajo: C:\Users\rodri_ho8p87p\Desktop\PROYECTOS CLAUDE\long-tail-hackathon
+
+Lee docs/SPEC.md y docs/PROGRESS.md y añade este prompt a SPEC.md como "Addendum 8-dic". No dependas de esperas programadas dentro de la sesión: si hay que esperar a una hora, trabaja en local mientras tanto y despliega al final.
+
+Contexto (revisión externa de producción, 8-dic a mediodía UTC):
+- 6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF es el hot wallet de Kraken (etiqueta pública de Solscan). La portada lo lista en "Serial operators" (19 tokens, 69 wallets) y /operator/6LY1… le atribuye entidades en WIF, Bonk, JUP, TRUMP, ORCA, PYTH, RAY y en ANTx (xStock, 25 wallets, 99,93 %), que además cuenta entre las 42 bases sintéticas.
+- 27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX (22 tokens) parece una wallet de trading muy activa, no un operador de tokens.
+- "Entities on the move" muestra seis filas y todas son −100,0 %.
+- En /t/sinp3F… (UBF), Deep X-ray está en "Not available: checking…" y el PnL de la entidad es "unknown".
+- 23zMzpgotJwhh7RTNZ82HnEsxhdxESgwtTLgjcnnEPd8 (qrBTC, Blip, QI, JOB, CBUCKS; 32–39 wallets enlazadas en cada uno) sí parece un operador real. Úsalo como caso de prueba junto a la familia de pump.fun (ACR, UBF, USFF, ABR, USOV, NOAF, USAR, GOTF, UOX, DOF, WOFI).
+
+### 0. Push pendiente
+Si ya pasaron las 12:53 UTC, haz push de 09d26e7 y 3c97cbc. Comprueba que el horizonte de 1 día se calculó a las 11:53 UTC; si no, recupéralo y explica por qué falló.
+
+### 1. Hotfix de producción (primer despliegue de hoy)
+- Quita de la portada "Serial operators" y "Entities on the move", y haz que /operator/* devuelva una página "under review".
+- Rankings de la portada: solo tokens de la cohorte (los 30 de control nunca) y solo entidades unidas por relays o por ≥ 2 señales.
+- /report: bajo el titular de 42, una línea visible con la precisión 0,78 de S1 en el motor registrado, que la cifra incluye vínculos a través de wallets de exchange y que la cifra corregida está en camino.
+- Verifica el −100 % de las seis filas contra la cadena (saldo actual de cada wallet, cuentas de token cerradas) y contra top_holders de hoy. Regla general: un saldo que no se pudo leer es "unknown", nunca 0. Esto alimenta el flag de H2, que se lee mañana a las 10:53 UTC: tiene que estar verificado y con test antes.
+
+### 2. Motor v1.1 (hoy)
+Se diseña solo con propiedades de fondeadores y wallets. No consultes ninguna tabla de precios ni de resultados.
+- Registro de servicios (data/services.json): etiqueta todos los fondeadores, relays y fondeadores raíz que aparezcan en ≥ 3 tokens o fondeen ≥ 20 wallets. Fuentes: etiquetas públicas (Solscan, labels de CoinGecko en top_holders, identidad de Helius si el plan lo permite) y heurística de servicio (antigüedad, nº de transacciones, fan-out global) con umbrales fijados a partir de las categorías de la auditoría.
+- Un servicio nunca une wallets, en ningún salto. Las wallets que pertenecen a un exchange o emisor etiquetado son "no persona".
+- S1 por fondeo directo solo fusiona si el fondeador no es servicio, las wallets fondeadas eran nuevas (ese fondeo fue su primera actividad) y los fondeos caen en una ventana de 24 h. Si no, es vínculo débil: se dibuja y no fusiona. S1 por relays queda igual.
+- Wallets presentes en el top 40 de muchos tokens: etiqueta "multi-token trader". Pueden formar entidad dentro de un token si hay evidencia, pero nunca conectan tokens entre sí.
+- Operador (exploratorio): tokens cuyas bases sintéticas comparten fondeadores, relays, distribuidores o wallets miembro que no sean servicios ni multi-token traders.
+- Recalcula todo desde la evidencia guardada, sin llamadas nuevas, y sella cada informe con engine v1.1. Los informes v1 de T0 no se tocan.
+- Reaudita v1.1 con el mismo método más una muestra manual de 30 vínculos por tipo, incluidos S2 y S3 si existen. Objetivo ≥ 0,9. Publica lo que salga.
+- Nota fechada en el PREREG: qué cambia v1.1 y por qué (ejemplo de Kraken); que se definió sin consultar resultados aunque los precios de 1 día ya existían en la base de datos; que los tests confirmatorios siguen en v1; que H1–H3 se publicarán también con v1.1 como robustez; que la robustez por familia registrada queda como está; y que la agrupación por operador es exploratoria.
+
+### 3. Producto sobre v1.1
+- /t/{mint}, rankings, portada y /operator usan v1.1 y lo indican. /report muestra v1 (registrado) y v1.1 lado a lado: bases sintéticas, linked share, tabla por launchpad y grupo de control. El titular usa v1.1 y cita la cifra de v1.
+- "Serial operators" vuelve solo con operadores v1.1, cada uno con su evidencia (relays, horas, wallets compartidas) y enlaces a Solscan.
+- Deep X-ray funcionando y precalculado para todas las bases sintéticas v1.1: nunca "checking…" en una página en caché. Comprueba el plan de Helius con un endpoint solo de pago (funded-by devuelve 403 en el gratuito). De pago: muestra de 100 wallets. Gratuito: 60 wallets y solo las 30 bases más grandes.
+- Señales de CoinGecko: dime cuántos vínculos de los 250 salen de S1, S2, S3 y S4. Prueba S2 y S3 sobre UBF 6Yn92E… y sinp3F…. Si las wallets no tienen compras en DEX según include_pnl_details, enséñalo como evidencia ("no DEX buys recorded: tokens arrived by transfer") y busca el remitente con wallet transfers. Si el endpoint no lo ve, dilo en /method.
+- En /t/{mint}: desglose de cobertura (trazada / desconocida / servicio / no persona), versión del motor y una nota que explique por qué el top-10 de CoinGecko (0,6 %) y el naive (0,5 %) difieren.
+- /method: precisión por tipo de vínculo de v1 y v1.1, cómo se midió, registro de servicios y definiciones de linked wallet share, base sintética, Deep X-ray y operador.
+
+Informe final en español: precisión de v1.1 por tipo de vínculo, bases sintéticas v1 frente a v1.1 (cuáles cayeron y por qué), nº de operadores v1.1 y tokens que cubren, vínculos por señal, resultado de la verificación del −100 %, créditos de Helius y llamadas de CoinGecko.
