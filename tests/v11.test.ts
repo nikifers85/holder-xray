@@ -91,3 +91,13 @@ describe("engine v1.2", () => {
     expect(out[0].members).toEqual(["W0", "W1"]);
   });
 });
+
+describe("issuer allocation registry entries", () => {
+  it("holders funded through an issuer allocation wallet are non-person and never linked", () => {
+    const ISS = "Hq4Wa3Kzp1M43UqaADNJsP39dSGVPetJyqoENtVAM6if";
+    const f = facts([0, 1, 2].map((i) => holder(i, { funder: ISS, root: ISS, hops: [ISS] })));
+    const fx = factsV11(f);
+    expect(fx.holders.every((h) => h.kind === "service")).toBe(true);
+    expect(buildEntities(fx, groupsV12(f, buildLinkGroups(f)), { highConfidenceOnly: false, includeNonPersons: false, corroborate: corroborateV12 }).entities).toHaveLength(0);
+  });
+});

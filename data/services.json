@@ -1,5 +1,5 @@
 {
- "version": "v1.1",
+ "version": "v1.2",
  "builtAt": "2026-12-08T12:06:23.249Z",
  "basis": "stored reports of the 280 study tokens and user scans up to 2026-12-08 11:40 UTC",
  "rules": {
@@ -10,7 +10,8 @@
   "minSigs": 1000,
   "fanOutTokens": 10,
   "maxWalletsPerToken": 2,
-  "traderTokens": 10
+  "traderTokens": 10,
+  "issuer": "Issuer allocation wallets found by the manual control-group review: holders funded through them, and they themselves, are non-person (issuer allocation); they never join wallets."
  },
  "services": [
   {
@@ -2007,6 +2008,36 @@
    "tokens": 3,
    "wallets": 2,
    "ageDays": 591
+  },
+  {
+   "address": "Hq4Wa3Kzp1M43UqaADNJsP39dSGVPetJyqoENtVAM6if",
+   "label": "Probable issuer allocation wallet (PRIZE): funded 0.3 SOL each to the 32 wallets holding 99% of PRIZE (round tranches of 10%, 3%, 2% of supply), 13 Feb and 18 Mar 2026; none has a DEX buy",
+   "category": "issuer",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+  },
+  {
+   "address": "GDtCDf2dD2vpKjSKSyqnJAmEFoKhGYfaC9iwTx1GzBwZ",
+   "label": "Probable issuer allocation wallet (OZA): holds 9% of OZA and funded five other wallets holding exactly 9% each; no DEX buys",
+   "category": "issuer",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+  },
+  {
+   "address": "AFdyMti4RBv6jLz9o8dBoTHzdYPR2icrN2ppcwx5q5T1",
+   "label": "Probable issuer allocation funder (OZA): funded wallets holding 9%, 8.73% and 3.12% of OZA in round amounts; no DEX buys",
+   "category": "issuer",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+  },
+  {
+   "address": "7qNMQYoEqbATCkF7Jb2VENF4sCSnxQ8quqDd19VrXsoJ",
+   "label": "Probable issuer allocation funder (OZA): funded GDtCDf2d and a wallet holding 5% of OZA",
+   "category": "issuer",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+  },
+  {
+   "address": "4CuCCAgu5Zve2UXNCMMspnYLhvQ6aR3c5PruBvs1YekS",
+   "label": "Probable issuer distribution wallet (OZA): holds 4.38% and sent OZA to 47 of the top holders; no DEX buys",
+   "category": "issuer",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
   }
  ],
  "multiTokenTraders": [

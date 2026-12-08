@@ -1,4 +1,5 @@
 // The report payload shared by the API (/api/report/{mint}) and the server-rendered page (/t/{mint}).
+import { sinceScan } from "./since";
 import { evaluate, type Report } from "./scan";
 import { walletCoverage, SYNTHETIC_MIN_WALLETS } from "./analysis";
 import { operatorForMint } from "./operators";
@@ -56,7 +57,17 @@ export function reportPayload(report: Report, optsIn: ReportOpts) {
       senderIsOwnFunder: e.members.filter((m) => { const f = by.get(m)?.funding; return !!f && tin(m).some((t) => f.hops.includes(t.counterparty)); }).length,
     };
   }
-  return { report: publicReport, options: opts, ...ev, groupsUsed, arrivals, axis: holderAxis(report, ev.entities), coverageEngine: coverageBreakdown(report, opts.engine!), operators };
+  // Corroboration from CoinGecko data the link rules do not use: identical balances (within +-1 % of the
+  // entity's modal balance) next to the token-sender-is-own-funder count in arrivals.
+  const corroboration: Record<string, { sameBalance: number; balance: number }> = {};
+  for (const e of ev.entities) {
+    const xs = e.members.map((m) => by.get(m)?.amount || 0).filter((x) => x > 0);
+    let best = 0, at = 0;
+    for (const b of xs) { const c = xs.filter((x) => Math.abs(x - b) <= 0.01 * b).length; if (c > best) { best = c; at = b; } }
+    corroboration[e.id] = { sameBalance: best, balance: at };
+  }
+  const since = opts.engine !== "v1" ? sinceScan(report, ev.entities) : null;
+  return { report: publicReport, options: opts, ...ev, groupsUsed, arrivals, corroboration, since, axis: holderAxis(report, ev.entities), coverageEngine: coverageBreakdown(report, opts.engine!), operators };
 }
 
 /**

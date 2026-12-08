@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Attribution } from "@/components/Attribution";
 import { getDb } from "@/lib/db";
-import { cachedStudy, HORIZONS } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy, HORIZONS } from "@/lib/analysis";
 import { loadCohortFile } from "@/lib/study";
 import { median } from "@/lib/stats";
 
@@ -18,6 +18,8 @@ export default function ReportPage() {
   const days = d.prepare("SELECT day, COUNT(*) AS n FROM snapshots WHERE mint NOT LIKE '%:%' GROUP BY day ORDER BY day").all() as { day: string; n: number }[];
   const s = c ? cachedStudy("v1") : null;
   const s11 = c ? cachedStudy("v1.1") : null;
+  const s12 = c ? cachedStudy("v1.2") : null;
+  const ex = c ? cachedExploratory() : null;
   const t0 = c ? Date.parse(c.t0) : 0;
   const due = (h: number) => new Date(t0 + h * 86400_000 + 3600_000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
@@ -26,7 +28,7 @@ export default function ReportPage() {
   const binLabel = ["< 0.01", "0.01–1", "1–2", "2–5", "5–10", "10–20", "≥ 20"];
   const hist = binLabel.map((_, i) => (s?.distribution || []).filter((v) => (i === 0 ? v < bins[1] : v >= bins[i] && v < bins[i + 1])).length);
   const maxH = Math.max(1, ...hist);
-  const pad11 = (p: string) => s11?.launchpads.find((x) => x.launchpad === p) ?? null;
+  const pad11 = (p: string) => s12?.launchpads.find((x) => x.launchpad === p) ?? null;
 
   return (
     <div className="space-y-10">
@@ -40,7 +42,7 @@ export default function ReportPage() {
         </p>
       </header>
 
-      {!c || !s || !s11 ? (
+      {!c || !s || !s11 || !s12 || !ex ? (
         <p className="rounded-xl border border-line bg-panel p-6 text-mute">The cohort has not been frozen yet.</p>
       ) : (
         <>
@@ -48,18 +50,18 @@ export default function ReportPage() {
             <section className="rounded-2xl border border-line bg-panel p-6">
               <p className="text-sm uppercase tracking-[0.18em] text-hidden">Headline so far · exposure only, no outcomes</p>
               <p className="mt-2 text-2xl font-semibold leading-snug">
-                In {s11.headline.synthetic} of {s11.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
+                In {s12.headline.synthetic} of {s12.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
               </p>
-              <p className="mt-2 text-sm text-mute">
-                Engine v1.1. The registered engine (v1) gives {s.headline.synthetic} of {s.n.scanned}. Median linked wallet share:{" "}
-                {s11.headline.medianLinkedShare === null ? "unknown" : `${(s11.headline.medianLinkedShare * 100).toFixed(0)}%`} of the top-40 person wallets (v1:{" "}
-                {s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`}).
+              <p className="mt-2 text-[15px] text-mute">
+                Engine v1.2 (product engine). Registered engine v1: {s.headline.synthetic} of {s.n.scanned}; v1.1: {s11.headline.synthetic}. Median linked wallet
+                share of the top-40 person wallets: v1.2 {sh(s12.headline.medianLinkedShare)}, v1.1 {sh(s11.headline.medianLinkedShare)}, v1 {sh(s.headline.medianLinkedShare)}.
               </p>
-              <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-sm">
-                Precision check (manual sample of 30 links per type, engine v1.1): same first funder through relays 30/30; one funder creating new
-                wallets within 24 h 30/30; direct token transfer between holders 21/30; common token sender 18/30; launch-block buyers 2/30. In v1,
-                78% of first-funder links were corroborated, including links made through exchange wallets. The registered tests stay on v1; v1.1 is
-                published next to it as robustness.{" "}
+              <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]">
+                Engine v1.2 merges wallets only through links whose manual precision is 0.9 or more: same first funder through relays (30/30), one
+                funder creating new wallets within 24 h (30/30), and two independent signals on the same wallets (29/30). Direct token transfers
+                (21/30), a common token sender (18/30) and launch-block buyers (2/30) alone are shown as weak links and never merge. v1.2 was defined on
+                8 Dec, after the 1-day table below was public; the registered tests stay on v1.{" "}
+                <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-v1.2.md">Audit v1.2</a> ·{" "}
                 <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-v1.1.md">Audit v1.1</a>
               </p>
             </section>
@@ -72,7 +74,7 @@ export default function ReportPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold">Hidden concentration at T0</h2>
+            <h2 className="text-2xl font-semibold">Hidden concentration at T0 <EngineTag v="v1" /></h2>
             <p className="mt-1 text-sm text-mute">Real top-10 minus naive top-10, in percentage points of supply. A lower bound: only CoinGecko&apos;s top 40 holders are analysed. N = {s.n.scanned} scanned cohort tokens{s.n.scanned < s.n.cohort ? " so far" : ""}.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <Card
@@ -100,7 +102,7 @@ export default function ReportPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold">Synthetic holder bases, coverage and families</h2>
+            <h2 className="text-2xl font-semibold">Synthetic holder bases, coverage and families <EngineTag v="v1" /></h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
               <Card label="Synthetic holder base (one entity ≥ 20 of the top-40 wallets)" value={`${s.headline.synthetic} of ${s.n.scanned} scanned`} note={`${s.n.cohort} in the cohort`} />
               <Card label="Median linked wallet share (top 40)" value={s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`} />
@@ -114,23 +116,24 @@ export default function ReportPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold">Engine v1 (registered) and v1.1 side by side</h2>
-            <p className="mt-1 text-sm text-mute">
-              v1.1 (8 Dec): exchanges and high-volume services never link wallets, direct funding links only new wallets funded within 24 h, wallets
-              in the top 40 of many tokens never connect tokens. Same stored evidence, no new data. <Link className="underline" href="/method#engine">Method</Link>
+            <h2 className="text-2xl font-semibold">Engines v1 (registered), v1.1 and v1.2 side by side</h2>
+            <p className="mt-1 text-[15px] text-mute">
+              v1.1 (8 Dec): exchanges, high-volume services and issuer allocation wallets never link wallets; direct funding links only new wallets
+              funded within 24 h; wallets in the top 40 of many tokens never connect tokens. v1.2 (8 Dec, after the 1-day table): only links with
+              audited precision ≥ 0.9 merge. Same stored evidence, no new data. <Link className="underline" href="/method#engine">Method</Link>
             </p>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Measure (exposure at T0)</th><th className="text-right">v1 (registered)</th><th className="text-right">v1.1</th></tr></thead>
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Measure (exposure at T0)</th><th className="text-right">v1 (registered)</th><th className="text-right">v1.1</th><th className="text-right">v1.2</th></tr></thead>
                 <tbody>
                   {[
-                    ["Synthetic holder bases, cohort", `${s.headline.synthetic} / ${s.n.scanned}`, `${s11.headline.synthetic} / ${s11.n.scanned}`],
-                    ["Median linked wallet share, cohort", sh(s.headline.medianLinkedShare), sh(s11.headline.medianLinkedShare)],
-                    ["Median hidden concentration, cohort (pts)", f2(s.headline.medianHidden.median), f2(s11.headline.medianHidden.median)],
-                    ["Synthetic holder bases, control group", ctl(s.rows), ctl(s11.rows)],
-                    ["Median linked wallet share, control group", sh(ctlShare(s.rows)), sh(ctlShare(s11.rows))],
-                  ].map(([k, a, b]) => (
-                    <tr key={k} className="num border-t border-line"><td className="py-1.5 font-sans">{k}</td><td className="text-right">{a}</td><td className="text-right">{b}</td></tr>
+                    ["Synthetic holder bases, cohort", `${s.headline.synthetic} / ${s.n.scanned}`, `${s11.headline.synthetic} / ${s11.n.scanned}`, `${s12.headline.synthetic} / ${s12.n.scanned}`],
+                    ["Median linked wallet share, cohort", sh(s.headline.medianLinkedShare), sh(s11.headline.medianLinkedShare), sh(s12.headline.medianLinkedShare)],
+                    ["Median hidden concentration, cohort (pts)", f2(s.headline.medianHidden.median), f2(s11.headline.medianHidden.median), f2(s12.headline.medianHidden.median)],
+                    ["Synthetic holder bases, control group", ctl(s.rows), ctl(s11.rows), ctl(s12.rows)],
+                    ["Median linked wallet share, control group", sh(ctlShare(s.rows)), sh(ctlShare(s11.rows)), sh(ctlShare(s12.rows))],
+                  ].map(([k, a, b, d]) => (
+                    <tr key={k} className="num border-t border-line"><td className="py-1.5 font-sans">{k}</td><td className="text-right">{a}</td><td className="text-right">{b}</td><td className="text-right">{d}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -139,9 +142,10 @@ export default function ReportPage() {
 
           <section>
             <h2 className="text-2xl font-semibold">By launchpad</h2>
+            <p className="mt-1 text-[15px] text-mute">Hidden concentration: engine v1 (registered). Linked share and synthetic bases: v1 / v1.2.</p>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">Scanned / in cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">Median linked share v1 / v1.1</th><th className="text-right">Synthetic holder base v1 / v1.1</th></tr></thead>
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">Scanned / in cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">Median linked share v1 / v1.2</th><th className="text-right">Synthetic holder base v1 / v1.2</th></tr></thead>
                 <tbody>
                   {s.launchpads.map((r) => (
                     <tr key={r.launchpad} className="num border-t border-line">
@@ -163,7 +167,7 @@ export default function ReportPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold">What happened next, by quintile of hidden concentration</h2>
+            <h2 className="text-2xl font-semibold">What happened next, by quintile of hidden concentration <EngineTag v="v1" /></h2>
             <p className="mt-1 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Q5 = most hidden concentration.</p>
             <div className="mt-3 space-y-4">
               {s.horizons.map((hz) => (
@@ -196,8 +200,19 @@ export default function ReportPage() {
             </div>
           </section>
 
+          <ControlReview rows12={s12.rows} rows1={s.rows} />
+
           <section>
-            <h2 className="text-2xl font-semibold">Pre-registered tests</h2>
+            <h2 className="text-2xl font-semibold">Final table: pre-registered hypotheses</h2>
+            <p className="mt-1 text-[15px] text-mute">
+              Holm-adjusted p-values (one-sided, as registered). The registered engine is v1; v1.2 is robustness, defined after the 1-day table was public.
+              Published as registered whatever they show.
+            </p>
+            <FinalTable s={s} s12={s12} ready={!!s.horizons.find((h) => h.h === 7)?.ready} due={due(7)} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold">Pre-registered tests in detail</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-mute">
               <li><b className="text-text">H1</b>: tokens with more hidden concentration at T0 have a lower 7-day return (Spearman, one-sided) and more deaths at 7 days (top vs bottom quintile, Fisher exact, one-sided).</li>
               <li><b className="text-text">H2</b>: tokens where a multi-wallet entity&apos;s summed balance fell by ≥ 10% between T0 and T0 + 48 h have a lower return from 48 h to 7 days (Mann–Whitney U, one-sided).</li>
@@ -220,10 +235,13 @@ export default function ReportPage() {
                   </ul>
                 </div>
                 <TestTable title="Robustness: engine v1.1 (PREREG change of 8 Dec), all scanned cohort tokens" t={s11.tests} h3={s11.h3} />
+                <TestTable title="Robustness: engine v1.2 (8 Dec, defined after the 1-day table was public), all scanned cohort tokens" t={s12.tests} h3={s12.h3} />
                 <p className="text-xs text-mute">α = 0.05 after Holm correction: H1–H2 (three tests) and H3 (two tests) are separate families. Confirmatory tests use engine v1 (commit {s.engine.commit}). A correlation is not a cause.</p>
               </div>
             )}
           </section>
+
+          <Exploratory ex={ex} due={due(7)} />
 
           <section className="rounded-2xl border border-line bg-panel p-5 text-sm text-mute">
             <h2 className="text-lg font-semibold text-text">Limitations</h2>
@@ -309,5 +327,141 @@ function TestTable({ title, t, h3 }: { title: string; t: Tests; h3: H3 }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function EngineTag({ v }: { v: "v1" | "v1.1" | "v1.2" }) {
+  return (
+    <span className="ml-2 align-middle rounded border border-line px-2 py-0.5 text-xs font-normal uppercase tracking-wider text-mute">
+      engine {v}{v === "v1" ? " · registered" : ""}
+    </span>
+  );
+}
+
+type StudyT = ReturnType<typeof cachedStudy>;
+
+function FinalTable({ s, s12, ready, due }: { s: StudyT; s12: StudyT; ready: boolean; due: string }) {
+  const rows: [string, (x: StudyT) => number][] = [
+    ["H1 · Spearman: more hidden concentration, lower 7-day return", (x) => x.tests.h1Spearman.pHolm],
+    ["H1 · Fisher: more deaths in the top quintile than in the bottom", (x) => x.tests.h1Fisher.pHolm],
+    ["H2 · Mann–Whitney: entity balance −10% by 48 h, lower return 48 h→7 d", (x) => x.tests.h2MannWhitney.pHolm],
+    ["H3 · Fisher: more deaths with a synthetic holder base", (x) => x.h3.fisher.pHolm],
+    ["H3 · Mann–Whitney: lower 7-day return with a synthetic holder base", (x) => x.h3.mannWhitney.pHolm],
+  ];
+  return (
+    <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+      <table className="w-full text-[15px]">
+        <thead className="text-left text-sm text-mute"><tr><th className="py-1">Hypothesis · test</th><th className="text-right">Registered engine (v1)</th><th className="text-right">v1.2</th></tr></thead>
+        <tbody className="num">
+          {rows.map(([k, f]) => (
+            <tr key={k} className="border-t border-line">
+              <td className="py-2 font-sans">{k}</td>
+              <td className="text-right">{ready ? `p = ${pv(f(s))}` : <span className="font-sans text-mute">after {due}</span>}</td>
+              <td className="text-right">{ready ? `p = ${pv(f(s12))}` : <span className="font-sans text-mute">after {due}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-sm text-mute">α = 0.05 after Holm (H1–H2 one family of three tests, H3 its own family of two). A correlation is not a cause.</p>
+    </div>
+  );
+}
+
+type Ex = ReturnType<typeof cachedExploratory>;
+function DeathCell({ d }: { d: { deaths: number; known: number } }) {
+  return <>{d.known ? `${d.deaths}/${d.known}` : "—"}</>;
+}
+function ExTable({ title, groups, statLabel, fmt }: { title: string; groups: Ex["e1"]["deciles"]; statLabel?: string; fmt?: (x: number) => string }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+      <p className="font-semibold">{title}</p>
+      <table className="mt-2 w-full text-[15px]">
+        <thead className="text-left text-sm text-mute">
+          <tr><th className="py-1">Group</th><th className="text-right">N</th>{statLabel && <th className="text-right">{statLabel}</th>}<th className="text-right">Deaths 1 d</th><th className="text-right">3 d</th><th className="text-right">5 d</th><th className="text-right">7 d</th></tr>
+        </thead>
+        <tbody className="num">
+          {groups.map((g) => (
+            <tr key={g.label} className="border-t border-line">
+              <td className="py-1.5 font-sans">{g.label}</td><td className="text-right">{g.n}</td>
+              {statLabel && <td className="text-right">{g.stat === null ? "—" : fmt ? fmt(g.stat) : g.stat.toFixed(1)}</td>}
+              <td className="text-right"><DeathCell d={g.d1} /></td><td className="text-right"><DeathCell d={g.d3} /></td><td className="text-right"><DeathCell d={g.d5} /></td><td className="text-right"><DeathCell d={g.d7} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Exploratory({ ex, due }: { ex: Ex; due: string }) {
+  return (
+    <section>
+      <h2 className="text-2xl font-semibold">Exploratory analyses</h2>
+      <p className="mt-1 max-w-3xl text-[15px] text-mute">
+        Written on 8 Dec <b className="text-text">after the 1-day results were seen</b> (deaths at 1 day: Q1 34/50 against Q5 7/50, the opposite direction to
+        H1) and before the 3-, 5- and 7-day outcomes. Thresholds and tests were fixed that day and nothing is added later (
+        <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/EXPLORATORY.md">EXPLORATORY.md</a>). Two-sided tests at
+        7 days, Holm over the 8 tests. They do not replace the registered tests above. N = {ex.n} cohort tokens.
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+        <table className="w-full text-[15px]">
+          <thead className="text-left text-sm text-mute"><tr><th className="py-1">Test</th><th className="text-right">p (two-sided)</th><th className="text-right">p (Holm)</th></tr></thead>
+          <tbody className="num">
+            {ex.tests.map((t) => (
+              <tr key={t.id} className="border-t border-line">
+                <td className="py-1.5 font-sans"><b>{t.id}</b> · {t.label}</td>
+                <td className="text-right">{ex.ready ? pv(t.p) : <span className="font-sans text-mute">after {due}</span>}</td>
+                <td className="text-right">{ex.ready ? pv(t.pHolm) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <ExTable title="E1 · Deaths by decile of naive top-10 (D10 = most concentrated)" groups={ex.e1.deciles} statLabel="Median naive top-10 %" />
+        <div className="space-y-4">
+          <ExTable title={`E2 · "Uniform balances": ≥ 20 of the top-40 person wallets within ±1% of one balance (CoinGecko at T0)`} groups={ex.e2.groups} />
+          <ExTable title="E3 · Deaths by tercile of top-40 wallets with no DEX buys (CoinGecko PnL)" groups={ex.e3.terciles} statLabel="Median share" fmt={(x) => `${(x * 100).toFixed(0)}%`} />
+          <ExTable title="E4 · Synthetic holder bases under engine v1.2" groups={ex.e4.groups} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Control group (established tokens): what their linked groups are, and the manual review of 8 Dec. */
+function ControlReview({ rows12, rows1 }: { rows12: StudyT["rows"]; rows1: StudyT["rows"] }) {
+  const c12 = rows12.filter((r) => r.group === "control" && r.scanned);
+  const c1 = rows1.filter((r) => r.group === "control" && r.scanned);
+  const linked12 = c12.filter((r) => (r.linkedShare ?? 0) > 0);
+  return (
+    <section>
+      <h2 className="text-2xl font-semibold">Control group: what its linked wallets are</h2>
+      <p className="mt-1 max-w-3xl text-[15px] text-mute">
+        {c12.length} established tokens (PUMP, JUP, BONK, WIF, TRUMP…). In the registered engine, {c1.filter((r) => r.synthetic).length} had a synthetic holder
+        base and the median linked wallet share was {sh(ctlShare(rows1))}; under v1.2, {c12.filter((r) => r.synthetic).length} and {sh(ctlShare(rows12))} ({linked12.length} tokens with any linked wallets).
+        Manual review on 8 Dec (docs/AUDIT-v1.2.md):
+      </p>
+      <ul className="mt-3 max-w-4xl list-disc space-y-2 pl-5 text-[15px] leading-relaxed">
+        <li>
+          <b>Unlabelled exchange wallets.</b> In v1 the same three funding roots (<span className="num">F7RkX6Y1…</span>, <span className="num">9cNE6KBg…</span>,{" "}
+          <span className="num">FWznbcNX…</span>) joined wallets of PUMP, JUP, RAY, ZBCN, USELESS and Fartcoin through a common token sender: the profile of an
+          exchange&apos;s withdrawal wallets. These were S2-only links; they no longer merge in v1.2.
+        </li>
+        <li>
+          <b>Issuer treasuries and allocations.</b> Wormhole (14 wallets of ~60.5M W each, funded with 0.01 SOL by one wallet on 19–20 Mar 2024),
+          Seeker (10 wallets of 50.0M SKR, 15 Jan 2026), DoubleZero (two sets of 4 wallets with round allocations), INF8 (round tranches of 50M,
+          20M, 10M) and Zebec (a 20% treasury wallet and its sub-wallets). One owner, correctly linked, but the owner is the project itself.
+        </li>
+        <li>
+          <b>PRIZE</b> (synthetic in v1 and v1.2 before the review): 32 wallets holding 99% of the supply in round tranches (10%, 3%, 2%), each funded
+          with 0.3 SOL by <span className="num">Hq4Wa3Kz…</span> on 13 Feb or 18 Mar 2026, none with a DEX buy. <b>OZA</b> (synthetic in v1): wallets
+          holding exactly 9.00% each, funded by three related wallets, plus a distributor that sent OZA to 47 top holders. Both are probable
+          issuer allocations, not a crowd of buyers: their five funding and distribution wallets entered the service registry as{" "}
+          <i>issuer allocation</i> (holders funded through them are non-person). Registered engine v1 is unchanged.
+        </li>
+      </ul>
+      <Attribution className="mt-3" />
+    </section>
   );
 }

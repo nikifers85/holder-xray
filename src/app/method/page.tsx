@@ -45,10 +45,18 @@ export default function Method() {
         slower exchange wallets that the hub rule alone would miss, which is why the list is needed on top of it. The check script and its output are in the
         repository (<a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/RECON.md">RECON.md</a>).
       </p>
-      <h2 id="engine" className="text-2xl font-semibold">2b. Engine v1.1 (8 December)</h2>
+      <h2 id="engine" className="text-2xl font-semibold">2b. Engines v1.1 and v1.2 (8 December)</h2>
       <p>
-        Token pages, rankings, operators and the home page use engine v1.1. The study&apos;s registered tests stay on v1; v1.1 results are published next
-        to them as robustness. v1.1 was written after an external review found that v1 treated an exchange hot wallet (Kraken) as the common funder of
+        Token pages, rankings, operators and the home page use <b>engine v1.2</b>, the last engine before the submission (no link rule changes after it).
+        v1.2 is v1.1 plus one rule: <b>a signal merges wallets on its own only if its audited precision is 0.9 or more</b>. That keeps S1 (same first
+        funder through relays, 30/30; one funder creating new wallets within 24 h, 30/30). S2 (direct transfer 21/30, common sender 18/30) and S3
+        (launch-block buyers 2/30; never for a wallet that trades many tokens) alone become weak links, drawn on the map but never merged. Two
+        independent signals on the same wallets still merge: their own audit gave 29/30. S3 and S4 are both same-block trading, so together they do not
+        count as two signals. v1.2 was defined after the 1-day study table was public; it comes only from the link audit (
+        <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-v1.2.md">AUDIT-v1.2.md</a>).
+      </p>
+      <p>
+        The study&apos;s registered tests stay on v1; v1.1 and v1.2 results are published next to them as robustness. v1.1 was written after an external review found that v1 treated an exchange hot wallet (Kraken) as the common funder of
         unrelated holders, because v1 keeps a busy address as a link when the SOL reached the holders through relays. It was defined from funder and wallet
         properties only, without looking at any price or outcome. Changes:
       </p>
@@ -76,6 +84,8 @@ export default function Method() {
         30 days before the cohort was frozen, and it funds holders across 10 or more tokens or fewer than 2 holders per token on average. The thresholds
         come from the audit: the distributors behind wallet farms were 27–62 days old and funded about 40 wallets in 1–3 tokens; exchange-like addresses
         were months or years old and funded 1–2 holders in dozens of tokens. A long-lived distributor that funds many wallets in few tokens is not labelled.
+        A third category, <i>issuer allocation</i> (5 addresses), comes from the manual review of the control group: wallets that funded or distributed
+        round tranches of a project&apos;s own supply (PRIZE, OZA). Holders funded through them count as non-person, like an exchange.
         The registry is public: <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/data/services.json">data/services.json</a>.
       </p>
       <h3 id="operators" className="text-xl font-semibold">Operators (exploratory)</h3>
@@ -83,6 +93,15 @@ export default function Method() {
         An operator groups tokens whose synthetic holder bases share a funder, a relay wallet, a wallet that sent them the token, or a holder wallet,
         provided that address is neither in the service registry nor a multi-token trader. Each operator page lists the shared addresses, their role and
         the tokens they touch, with Solscan links. It is descriptive and not part of the pre-registered study.
+      </p>
+      <h3 id="since" className="text-xl font-semibold">Since this scan</h3>
+      <p>
+        For study tokens, the token page compares the scan with the latest daily snapshot (price, liquidity and holder count from CoinGecko, read once a
+        day) and shows each entity&apos;s balance then and now (read on-chain once a day, or from CoinGecko&apos;s top holders). When an entity&apos;s wallets lose
+        10% or more, a background job reads their CoinGecko wallet trades and transfers after the scan and splits the outflow: sold on a DEX (a recorded
+        trade, or a transfer straight into one of the token&apos;s pools), moved between its own wallets, sent back to its own funders or relays, sent to
+        other holders funded through the same funders or relays, sent to other wallets, or not explained by recorded trades and transfers. A transfer is
+        never counted as a sale.
       </p>
       <h3 className="text-xl font-semibold">How tokens reached the linked wallets</h3>
       <p>

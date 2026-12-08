@@ -15,7 +15,7 @@ import type { Holder, LinkGroup, ScanFacts } from "./types";
 export const ENGINE_V11 = "v1.1";
 
 export interface Registry {
-  services: { address: string; label: string; category: "exchange" | "service"; source: string }[];
+  services: { address: string; label: string; category: "exchange" | "service" | "issuer"; source: string }[];
   multiTokenTraders: { address: string; tokens: number }[];
   rules: Record<string, unknown>;
 }
@@ -61,6 +61,9 @@ export function factsV11(facts: ScanFacts): ScanFacts {
     let out: Holder = h;
     if (s && h.kind === "person") out = { ...out, kind: s.category === "exchange" ? "exchange" : "service", kindReason: `${s.label} (service registry v1.1)` };
     const f = out.funding;
+    // Issuer allocation (registry, control-group review 8-dic): the wallet is not an independent holder.
+    const iss = f?.hops.map((x) => r.services.get(x)).find((x) => x?.category === "issuer");
+    if (iss && out.kind === "person") out = { ...out, kind: "service", kindReason: `${iss.label} (service registry)` };
     if (f && f.rootKind === "wallet") {
       const svc = f.hops.find((x) => r.services.has(x));
       if (svc) out = { ...out, funding: { ...f, rootKind: "service", rootNote: `${r.services.get(svc)!.label} (service registry v1.1)` } };

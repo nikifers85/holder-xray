@@ -86,6 +86,12 @@ export async function tick() {
     // Deep X-ray precompute (v1.1 synthetic bases), one token per tick, never in the daily study window
     // (10:53-12:53 UTC) and only under the daily RPC cap.
     const mins = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
+    if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) {
+      const { classifyExits } = await import("./exits");
+      const { deepTargets } = await import("./deep");
+      const first = deepTargets(100);
+      await classifyExits([...first, ...mints.map((m) => m.mint).filter((m) => !first.includes(m))], log, Date.now() + 4 * 60_000);
+    }
     if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, log);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);

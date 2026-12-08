@@ -623,7 +623,7 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
 
   return {
     t0: file?.t0 ?? null,
-    engine: engineVersion === "v1" ? { version: "v1", commit: "4b3983a", role: "registered" } : { version: "v1.1", commit: null, role: "robustness (PREREG 8-dic)" },
+    engine: engineVersion === "v1" ? { version: "v1", commit: "4b3983a", role: "registered" } : { version: engineVersion, commit: null, role: engineVersion === "v1.2" ? "robustness and product engine (PREREG 8-dic, after the 1-day table)" : "robustness (PREREG 8-dic)" },
     n: { cohort: cohort.length, control: control.length, scanned: scanned.length, covered: covered.length },
     headline: {
       medianHidden: bootstrapMedian(hiddenVals),

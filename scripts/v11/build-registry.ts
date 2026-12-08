@@ -19,9 +19,12 @@ type Cand = { address: string; tokens: number; wallets: number; exchange: string
 const cand = JSON.parse(fs.readFileSync(candF, "utf8")) as Cand[];
 const ages = JSON.parse(fs.readFileSync(agesF, "utf8")) as Record<string, number | null>;
 const multi = JSON.parse(fs.readFileSync(multiF, "utf8")) as { address: string; tokens: number }[];
-const services: { address: string; label: string; category: "exchange" | "service"; source: string; tokens?: number; wallets?: number; ageDays?: number | null }[] = [];
+const services: { address: string; label: string; category: "exchange" | "service" | "issuer"; source: string; tokens?: number; wallets?: number; ageDays?: number | null }[] = [];
 for (const [a, l] of Object.entries(EXCHANGES)) services.push({ address: a, label: l, category: "exchange", source: "seed list of public explorer tags (docs/RECON.md)" });
 for (const [a, t] of Object.entries(PUBLIC_TAGS)) services.push({ address: a, label: t.label, category: "exchange", source: t.source });
+// Manual entries (issuer allocations from the control-group review, 8-dic) are kept on rebuild.
+const prev = fs.existsSync("data/services.json") ? (JSON.parse(fs.readFileSync("data/services.json", "utf8")) as { services: typeof services }).services : [];
+for (const s of prev) if (s.category === "issuer") services.push(s);
 const listed = new Set(services.map((s) => s.address));
 for (const c of cand) {
   if (listed.has(c.address) || !c.profile || c.profile.sigs < RULES.minSigs) continue;

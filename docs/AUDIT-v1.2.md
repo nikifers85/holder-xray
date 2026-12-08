@@ -54,3 +54,24 @@ plausible, but S2 common sender as a whole audits at 0.60, so under the rule it 
 operator's S1 links still show as smaller entities.
 
 Operators (exploratory, v1.2): 4 operators covering 15 tokens.
+
+## Control group review (2026-12-08, ~22:30 UTC)
+
+The 30 control tokens (established tokens, not tested) under v1 had 2 synthetic bases (OZA, PRIZE) and a
+median linked share of 0.26. What the linked groups are (`exposureAsOf`, T0 evidence):
+
+- **Unlabelled exchange wallets**: the same three roots (`F7RkX6Y1…`, `9cNE6KBg…`, `FWznbcNX…`) joined
+  wallets of PUMP, JUP, RAY, ZBCN, USELESS and Fartcoin through a common token sender (S2 only). Gone in v1.2.
+- **Issuer treasuries and allocations**, correctly linked but owned by the project: Wormhole (14 wallets of
+  ~60.5M W, funded 0.01 SOL by `EcH12jxh…` on 19–20 Mar 2024), Seeker (10 wallets of 50.0M SKR, `7ECBkiSP…`,
+  15 Jan 2026), DoubleZero (two sets of 4 wallets, round amounts), INF8 (tranches of 50M/20M/10M), Zebec
+  (a 20% treasury wallet and its sub-wallets).
+- **PRIZE** (`9DPToU…`): 32 wallets with 99% of the supply in round tranches (10%, 3%, 2%), each funded with
+  0.3 SOL by `Hq4Wa3Kz…` on 13 Feb or 18 Mar 2026, no DEX buy. **OZA** (`BNpRag…`): wallets with exactly
+  9.00% each funded by `GDtCDf2d…`, `AFdyMti4…`, `7qNMQYoE…`, and `4CuCCAgu…` that sent OZA to 47 top holders.
+  Both are probable issuer allocations. As ordered (Addendum 8-dic (2) §5) these five addresses entered
+  `data/services.json` as category `issuer`: holders funded through them are non-person, and they never link.
+
+Effect: control synthetic bases v1.1 2 → 0, v1.2 1 → 0; cohort unchanged (v1.1 41, v1.2 30). Engine v1 and the
+registered tests are unchanged. Because the registry is shared, the v1.1 control figures published earlier on
+8 Dec (2 synthetic) now read 0.

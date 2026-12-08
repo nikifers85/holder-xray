@@ -8,6 +8,7 @@ import { ShareBar } from "./ShareBar";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
 import type { Entity, Holder, LinkGroup } from "@/lib/engine/types";
 import type { Metrics } from "@/lib/engine/metrics";
+import type { SinceScan } from "@/lib/since";
 
 interface ApiReport {
   report: {
@@ -37,7 +38,12 @@ interface ApiReport {
   engine?: "v1" | "v1.1" | "v1.2";
   arrivals?: Record<string, { wallets: number; noDexBuys: number; byTransfer: number; senders: number; senderIsOwnFunder: number }>;
   coverageEngine?: { total: number; traced: number; unknown: number; service: number; nonPerson: number };
+  corroboration?: Record<string, { sameBalance: number; balance: number }>;
+  since?: SinceScan | null;
 }
+
+const utc = (t: number) => new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+const compact = (n: number) => n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
 
 const STEP_LABEL: Record<string, string> = {
   market: "Market data",
@@ -203,11 +209,11 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
           <img src={r.token.imageUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full border border-line" />
         )}
         <div>
-          <h1 className="text-3xl font-semibold">{r.token.symbol} <span className="text-lg font-normal text-mute">{r.token.name}</span></h1>
+          <h1 className="text-3xl font-semibold">{r.token.symbol}{r.token.name.trim().toLowerCase() !== r.token.symbol.trim().toLowerCase() && <span className="ml-2 text-lg font-normal text-mute">{r.token.name}</span>}</h1>
           <p className="num text-xs text-mute break-all">{r.mint}{r.token.launchpad ? ` · ${r.token.launchpad}` : ""}</p>
         </div>
         <div className="ml-auto text-right text-xs text-mute">
-          <p>Scanned {ago(r.generatedAt)} in {Math.round(r.durationMs / 1000)} s</p>
+          <p>Scanned {utc(r.generatedAt)} ({ago(r.generatedAt)}) in {Math.round(r.durationMs / 1000)} s</p>
           <button onClick={rescan} className="mt-1 underline hover:text-text">Rescan</button>
           {" · "}
           <a href={`/api/report/${r.mint}/csv`} className="underline hover:text-text">Export CSV</a>
@@ -216,22 +222,34 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
 
       <CheckerVsXray data={data} />
 
+      <SinceThisScan data={data} />
+
       {/* market */}
       <section className="rounded-2xl border border-line bg-panel p-5">
+        {data.since?.now && (
+          <p className="mb-3 text-sm text-mute">
+            Now = CoinGecko snapshot of {utc(data.since.now.at)}; at scan = {utc(r.generatedAt)}.
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label="Price" value={usd(r.market.priceUsd, 6)} />
-          <Stat label="FDV" value={usd(r.market.fdvUsd)} />
-          <Stat label="Liquidity" value={usd(r.market.liquidityUsd)} />
-          <Stat label="Volume 24h" value={usd(r.market.volume24hUsd)} />
-          <Stat label="Holders" value={r.market.holderCount?.toLocaleString("en-US") ?? "unknown"} />
-          <Stat label="CoinGecko top 10" value={pct(r.market.cgTop10Pct)} hint="CoinGecko's own top-10 figure (all holders, pools included)" />
+          <Stat label="Price" value={usd(data.since?.now ? data.since.now.priceUsd : r.market.priceUsd, 6)} sub={data.since?.now ? `at scan ${usd(r.market.priceUsd, 6)}` : `at scan, ${utc(r.generatedAt)}`} />
+          <Stat label="FDV" value={usd(data.since?.now ? data.since.now.fdvUsd : r.market.fdvUsd)} sub={data.since?.now ? `at scan ${usd(r.market.fdvUsd)}` : undefined} />
+          <Stat label="Liquidity" value={usd(data.since?.now ? data.since.now.liquidityUsd : r.market.liquidityUsd)} sub={data.since?.now ? `at scan ${usd(r.market.liquidityUsd)}` : undefined} />
+          <Stat label="Volume 24h" value={usd(r.market.volume24hUsd)} sub="at scan" />
+          <Stat label="Holders" value={(data.since?.now ? data.since.now.holderCount : r.market.holderCount)?.toLocaleString("en-US") ?? "not reported"} sub={data.since?.now ? `at scan ${r.market.holderCount?.toLocaleString("en-US") ?? "not reported"}` : undefined} />
+          <Stat label="CoinGecko top 10" value={pct(r.market.cgTop10Pct)} sub="at scan" hint="CoinGecko's own top-10 figure (all holders, pools included)" />
         </div>
         <Attribution className="mt-4" logo />
       </section>
 
       {/* hero */}
       <section className="scanlines rounded-3xl border border-line bg-panel p-6 sm:p-10">
-        <div className="grid gap-8 md:grid-cols-3 md:items-end">
+        {data.axis.synthetic && (
+          <p className="mb-6 text-[15px] text-mute">
+            Supply view. On a synthetic holder base the wallet count above is the main finding; these supply figures are secondary.
+          </p>
+        )}
+        <div className={`grid gap-8 md:grid-cols-3 md:items-end ${data.axis.synthetic ? "opacity-90 [&_p.num]:text-3xl" : ""}`}>
           <Big label="Naive top-10" value={pct(m.naiveTop10)} note="The 10 largest wallets, as a wallet list shows them (pools, exchanges and programs excluded)." />
           <Big label="Real top-10" value={pct(m.realTop10)} tone="ray" note="The 10 largest entities after merging wallets linked by on-chain evidence." />
           <Big label="Hidden concentration" value={`${m.hiddenConcentration > 0 ? "≥ +" : "+"}${m.hiddenConcentration.toFixed(1)} pts`} tone="hidden" note="At least this much of the supply is more concentrated than the wallet view suggests. A lower bound: we only see the top holders." />
@@ -257,7 +275,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
         <Card title="Largest entity" value={m.largestEntity ? `${pct(m.largestEntity.pct)} · ${m.largestEntity.wallets} wallets` : "none linked"} text="The biggest group of linked wallets and the share of supply it holds together." />
         <Card title="Supply in linked wallets" value={`${pct(m.linkedPct)} · ${m.linkedWallets} wallets`} text="Supply held by wallets that belong to a multi-wallet entity." />
         <Card title="Supply in new wallets" value={m.newWalletPct === null ? "not available" : `${pct(m.newWalletPct)} · ${m.newWallets} wallets`} text="Wallets that received their first SOL in the last 7 days." />
-        <Card title="Overhang" value={m.overhang === null ? "unknown" : `${m.overhang.toFixed(2)}× liquidity`} text={`Value held by holders sitting on ≥ 3× their average entry (CoinGecko PnL), divided by pool liquidity${m.overhangUsd !== null ? ` (${usd(m.overhangUsd)})` : ""}.`} />
+        <Card title="Overhang" value={m.overhang === null ? (r.holders.some((h) => h.kind === "person" && h.pnl?.buys) ? "unknown" : "no DEX buys recorded") : `${m.overhang.toFixed(2)}× liquidity`} text={`Value held by holders sitting on ≥ 3× their average entry (CoinGecko PnL), divided by pool liquidity${m.overhangUsd !== null ? ` (${usd(m.overhangUsd)})` : ""}.`} />
         <Card title="Coverage" value={`${m.traced} / ${m.personsAnalyzed} traced`} text={`${m.holdersAnalyzed} holders analysed, covering ${pct(m.analyzedPct)} of supply. Wallets we could not trace stay unlinked.`} />
         <Card title="Not people" value={pct(m.nonPersonPct)} text="Pools, exchanges, programs, lockers and burn addresses, kept out of the float." />
       </section>
@@ -290,7 +308,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
                   <span className="text-sm text-mute">{e.members.length} wallets</span>
                   <span className={`rounded px-2 py-0.5 text-xs ${e.confidence === "high" ? "bg-ray/15 text-ray" : "bg-hidden/15 text-hidden"}`}>{e.confidence} confidence</span>
                   <span className="text-sm text-mute">signals {e.signals.join(" + ")}</span>
-                  <span className="text-sm">{e.behavior.state}</span>
+                  {e.behavior.state !== "unknown" && <span className="text-sm">{e.behavior.state}</span>}
                   {data.operators?.[e.id] && data.operators[e.id].otherTokens > 0 && (
                     <a href={`/operator/${data.operators[e.id].id}`} className="rounded border border-(--color-hidden)/50 px-2 py-0.5 text-xs text-hidden hover:underline">
                       This entity also appears in {data.operators[e.id].otherTokens} other {data.operators[e.id].otherTokens === 1 ? "token" : "tokens"}
@@ -299,12 +317,19 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
                 </summary>
                 <div className="mt-4 grid gap-4 text-sm lg:grid-cols-3">
                   <div className="space-y-1">
+                    {data.arrivals?.[e.id] && data.arrivals[e.id].noDexBuys === data.arrivals[e.id].wallets ? (
+                      <p>
+                        CoinGecko records no DEX buys for any of these {e.members.length} wallets
+                        {data.arrivals[e.id].byTransfer > 0 ? `: ${data.arrivals[e.id].byTransfer} received the token by transfer from ${data.arrivals[e.id].senders} ${data.arrivals[e.id].senders === 1 ? "sender" : "different senders"}` : ""}.
+                      </p>
+                    ) : (<>
                     <p className="text-mute">Economics (CoinGecko PnL)</p>
                     <p>Average entry: <span className="num">{usd(e.economics.avgEntryUsd, 6)}</span>{e.economics.multiple ? ` · ${e.economics.multiple.toFixed(2)}× now` : ""}</p>
                     <p>Unrealized PnL: <span className="num">{usd(e.economics.unrealizedUsd)}</span> · realized <span className="num">{usd(e.economics.realizedUsd)}</span></p>
-                    <p>Buys / sells: <span className="num">{e.economics.buys ?? "unknown"} / {e.economics.sells ?? "unknown"}</span></p>
+                    <p>Buys / sells: <span className="num">{e.economics.buys ?? "none recorded"} / {e.economics.sells ?? "none recorded"}</span></p>
                     <p className="text-xs text-mute">PnL known for {(e.economics.pnlCoverage * 100).toFixed(0)}% of its tokens. Behavior: {e.behavior.basis}.</p>
-                    {data.arrivals?.[e.id] && data.arrivals[e.id].noDexBuys > 0 && (
+                    </>)}
+                    {data.arrivals?.[e.id] && data.arrivals[e.id].noDexBuys > 0 && data.arrivals[e.id].noDexBuys < data.arrivals[e.id].wallets && (
                       <p className="text-xs">
                         {data.arrivals[e.id].noDexBuys} of {data.arrivals[e.id].wallets} wallets: no DEX buys recorded
                         {data.arrivals[e.id].byTransfer > 0 ? `; ${data.arrivals[e.id].byTransfer} received the token by transfer from ${data.arrivals[e.id].senders} different ${data.arrivals[e.id].senders === 1 ? "sender" : "senders"}` : ""}
@@ -314,6 +339,19 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
                   </div>
                   <div className="lg:col-span-2 space-y-2">
                     <p className="text-mute">Evidence</p>
+                    {e.signals.includes("S1") && ((data.corroboration?.[e.id]?.sameBalance ?? 0) >= 3 || (data.arrivals?.[e.id]?.senderIsOwnFunder ?? 0) > 0) && (
+                      <div className="rounded-lg border border-ray-dim bg-panel2 p-3">
+                        <p><span className="mr-2 rounded bg-ray/15 px-1.5 py-0.5 text-xs text-ray">Corroborates S1</span>CoinGecko data the link rules do not use:</p>
+                        <ul className="mt-1 list-disc pl-5 text-text/90">
+                          {(data.corroboration?.[e.id]?.sameBalance ?? 0) >= 3 && (
+                            <li>{data.corroboration![e.id].sameBalance} of {e.members.length} wallets held the same balance at scan ({compact(data.corroboration![e.id].balance)} tokens, within ±1%).</li>
+                          )}
+                          {(data.arrivals?.[e.id]?.senderIsOwnFunder ?? 0) > 0 && (
+                            <li>For {data.arrivals![e.id].senderIsOwnFunder} of {e.members.length} wallets, the wallet that sent the token is on the wallet&apos;s own first-SOL path (its funder or relay).</li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
                     {e.groups.map((id) => groupsById.get(id)).filter(Boolean).slice(0, 6).map((g) => (
                       <div key={g!.id} className="rounded-lg border border-line bg-panel2 p-3">
                         <p><span className="mr-2 rounded bg-line px-1.5 py-0.5 text-xs">{g!.signal}</span>{g!.evidence.text}</p>
@@ -364,11 +402,11 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
                         {short(h.funding.root)}{h.funding.rootKind === "service" ? " (service)" : ""}
                       </a>
                     ) : (
-                      <span className="text-mute" title={h.fundingNote}>{h.kind !== "person" ? "" : h.fundingStatus === "unavailable" ? "not available" : "unknown"}</span>
+                      <span className="text-mute" title={h.fundingNote}>{h.kind !== "person" ? "" : h.fundingStatus === "unavailable" ? "not available" : "not found"}</span>
                     )}
                   </td>
-                  <td className="px-3 py-1.5 num text-right">{h.pnl?.avgBuyUsd ? usd(h.pnl.avgBuyUsd, 6) : <span className="text-mute">unknown</span>}</td>
-                  <td className="px-3 py-1.5 num text-right">{h.pnl && h.pnl.buys !== null ? `${h.pnl.buys}/${h.pnl.sells}` : <span className="text-mute">unknown</span>}</td>
+                  <td className="px-3 py-1.5 num text-right">{h.pnl?.avgBuyUsd ? usd(h.pnl.avgBuyUsd, 6) : <span className="text-mute">{h.kind !== "person" ? "" : h.source === "coingecko" ? "no DEX buys" : "not covered"}</span>}</td>
+                  <td className="px-3 py-1.5 num text-right">{h.pnl && h.pnl.buys ? `${h.pnl.buys}/${h.pnl.sells}` : <span className="text-mute">{h.kind !== "person" ? "" : h.source === "coingecko" ? (h.pnl?.sells ? `no DEX buys / ${h.pnl.sells}` : "no DEX buys") : "not covered"}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -432,13 +470,82 @@ function CapTable({ data }: { data: ApiReport }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint, sub }: { label: string; value: string; hint?: string; sub?: string }) {
   return (
     <div title={hint}>
-      <p className="text-xs text-mute">{label}</p>
+      <p className="text-sm text-mute">{label}</p>
       <p className="num text-lg">{value}</p>
+      {sub && <p className="num text-xs text-mute">{sub}</p>}
     </div>
   );
+}
+
+const chg = (a: number | null, b: number | null) => (a !== null && b !== null && a > 0 ? ((b - a) / a) * 100 : null);
+const chgText = (c: number | null) => (c === null ? "" : `${c >= 0 ? "+" : "−"}${Math.abs(c) >= 99.995 && c < 0 ? "100" : Math.abs(c) < 10 ? Math.abs(c).toFixed(1) : Math.abs(c).toFixed(0)}%`);
+
+/** What happened after the scan, from the daily snapshots (no new calls). */
+function SinceThisScan({ data }: { data: ApiReport }) {
+  const s = data.since;
+  if (!s?.now) return null;
+  const rows: [string, string, string, number | null][] = [
+    ["Price", usd(s.scan.priceUsd, 6), usd(s.now.priceUsd, 6), chg(s.scan.priceUsd, s.now.priceUsd)],
+    ["Liquidity", usd(s.scan.liquidityUsd), usd(s.now.liquidityUsd), chg(s.scan.liquidityUsd, s.now.liquidityUsd)],
+    ["Holders", s.scan.holderCount?.toLocaleString("en-US") ?? "not reported", s.now.holderCount?.toLocaleString("en-US") ?? "not reported", chg(s.scan.holderCount, s.now.holderCount)],
+  ];
+  const ents = [...s.entities].sort((a, b) => b.wallets - a.wallets).slice(0, 4);
+  return (
+    <section className="rounded-2xl border border-line bg-panel p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-xl font-semibold">Since this scan</h2>
+        <p className="text-sm text-mute">{utc(s.scan.at)} → {utc(s.now.at)}</p>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        {rows.map(([label, a, b, c]) => (
+          <div key={label} className="rounded-xl border border-line bg-panel2 p-4">
+            <p className="text-sm text-mute">{label}</p>
+            <p className="num mt-1 text-base">{a} <span className="text-mute">→</span> <span className="text-lg">{b}</span></p>
+            {c !== null && <p className={`num text-sm ${c < -50 ? "text-hidden" : "text-mute"}`}>{chgText(c)}</p>}
+          </div>
+        ))}
+      </div>
+      {ents.length > 0 && (
+        <ul className="mt-4 space-y-2 text-[15px] leading-relaxed">
+          {ents.map((e) => (
+            <li key={e.id}>
+              <span className="font-semibold text-ray">{e.id}</span> ({e.wallets} wallets):{" "}
+              {e.nowAmount === null ? (
+                <>held {compact(e.scanAmount)} tokens at scan; current balance known for {e.known} of {e.wallets} wallets.</>
+              ) : (
+                <>held {compact(e.scanAmount)} tokens at scan and {compact(e.nowAmount)} on {utc(e.nowAt!)}{e.changePct !== null && Math.abs(e.changePct) >= 0.5 ? ` (${chgText(e.changePct)})` : " (no change)"}.</>
+              )}{" "}
+              <ExitText e={e} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-mute">
+        Market and holder counts from CoinGecko daily snapshots; entity balances read on-chain once a day (or from CoinGecko top holders). Where the tokens
+        went comes from CoinGecko wallet trades and transfers after the scan: a transfer is never counted as a sale.
+      </p>
+      <Attribution className="mt-2" />
+    </section>
+  );
+}
+
+function ExitText({ e }: { e: SinceScan["entities"][number] }) {
+  const x = e.exits;
+  if (!x) return e.changePct !== null && e.changePct < -10 ? <span className="text-mute">Where the tokens went has not been classified yet.</span> : null;
+  const base = x.soldOnDex + x.toSameEntity + x.toOwnFundingPath + x.toLinkedHolders + x.toOtherWallets + x.unexplained || 1;
+  const p = (n: number) => `${((n / base) * 100).toFixed(n / base < 0.1 ? 1 : 0)}%`;
+  const parts: string[] = [];
+  if (x.soldOnDex > 0) parts.push(`${p(x.soldOnDex)} sold on a DEX${x.toPool > 0 ? ` (${p(x.toPool)} as transfers straight into the token's pool)` : ""}`);
+  if (x.toSameEntity > 0) parts.push(`${p(x.toSameEntity)} moved between its own wallets`);
+  if (x.toOwnFundingPath > 0) parts.push(`${p(x.toOwnFundingPath)} sent back to wallets on its own funding path`);
+  if (x.toLinkedHolders > 0) parts.push(`${p(x.toLinkedHolders)} transferred to other holders funded through the same funders or relays`);
+  if (x.toOtherWallets > 0) parts.push(`${p(x.toOtherWallets)} transferred to other wallets`);
+  if (x.unexplained > 0) parts.push(`${p(x.unexplained)} not explained by recorded trades or transfers`);
+  if (!parts.length) return <span className="text-mute">No sells or outgoing transfers recorded for its wallets after the scan.</span>;
+  return <span>Of the tokens that left its wallets after the scan ({compact(base)}): {parts.join("; ")}{x.walletsMoved && x.walletsChecked < x.walletsMoved ? ` (${x.walletsChecked} of the ${x.walletsMoved} wallets whose balance fell could be checked)` : ""}.</span>;
 }
 
 function Big({ label, value, note, tone }: { label: string; value: string; note: string; tone?: "ray" | "hidden" }) {
@@ -490,7 +597,7 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
         <p className="text-sm uppercase tracking-[0.18em] text-mute">What a checker sees</p>
         <div className="mt-3 flex flex-wrap gap-8">
           <div><p className="text-xs text-mute">Top 10 (CoinGecko)</p><p className="num text-3xl">{pct(cg)}</p></div>
-          <div><p className="text-xs text-mute">Holders (CoinGecko)</p><p className="num text-3xl">{r.market.holderCount?.toLocaleString("en-US") ?? "unknown"}</p></div>
+          <div><p className="text-xs text-mute">Holders (CoinGecko)</p><p className="num text-3xl">{r.market.holderCount?.toLocaleString("en-US") ?? "not reported"}</p></div>
         </div>
         <p className="mt-3 text-sm text-mute">{checker}</p>
         {cg !== null && Math.abs(cg - m.naiveTop10) >= 0.05 && (
@@ -504,10 +611,22 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
       </div>
       <div className={`rounded-2xl border p-6 ${a.synthetic ? "border-(--color-hidden)/60 bg-hidden/5" : "border-ray-dim bg-panel"}`}>
         <p className="text-sm uppercase tracking-[0.18em] text-ray">What X-Ray sees</p>
-        <div className="mt-3 flex flex-wrap gap-8">
-          <div><p className="text-xs text-mute">Real top 10</p><p className="num text-3xl text-ray">{pct(m.realTop10)}</p></div>
-          <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{(a.linkedShare * 100).toFixed(0)}%</p></div>
-        </div>
+        {a.synthetic ? (
+          <>
+            <p className="num mt-3 text-4xl font-semibold leading-tight text-hidden">
+              {a.largestEntityWallets} of {a.personWallets} top wallets: one entity
+            </p>
+            <div className="mt-3 flex flex-wrap gap-8">
+              <div><p className="text-sm text-mute">Linked wallet share (top 40)</p><p className="num text-2xl text-hidden">{(a.linkedShare * 100).toFixed(0)}%</p></div>
+              <div><p className="text-sm text-mute">Real top 10</p><p className="num text-2xl text-ray">{pct(m.realTop10)}</p></div>
+            </div>
+          </>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-8">
+            <div><p className="text-xs text-mute">Real top 10</p><p className="num text-3xl text-ray">{pct(m.realTop10)}</p></div>
+            <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{(a.linkedShare * 100).toFixed(0)}%</p></div>
+          </div>
+        )}
         <p className="mt-3 text-sm text-mute">
           {a.linkedWallets} of the {a.personWallets} largest person wallets belong to groups linked by on-chain evidence, so the top {a.personWallets} wallets are at most{" "}
           {a.independentAtMost} independent {a.independentAtMost === 1 ? "holder" : "holders"}. Linked means probable common control, not identity.
@@ -515,8 +634,15 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
         </p>
         {a.synthetic && (
           <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-sm">
-            <span className="font-semibold text-hidden">Synthetic holder base:</span> {a.largestEntityWallets} of the top {a.personWallets} wallets are one entity.{" "}
+            <span className="font-semibold text-hidden">Synthetic holder base</span> = one entity holds 20 or more of the 40 largest person wallets, so the holder
+            count overstates how many independent owners there are.{" "}
             <a href="#entities" className="underline hover:text-ray">See the evidence</a>
+            {Object.values(data.operators || {}).filter((o) => o.otherTokens > 0).slice(0, 1).map((o) => (
+              <span key={o.id}>
+                {" · "}
+                <a href={`/operator/${o.id}`} className="underline hover:text-ray">Same probable operator in {o.otherTokens} other {o.otherTokens === 1 ? "token" : "tokens"}</a>
+              </span>
+            ))}
           </p>
         )}
         <p className="mt-3 text-xs text-mute">First funder found for {a.coverage.traced + a.coverage.fundedByService} of {a.coverage.persons} person wallets ({(a.coverage.coverage * 100).toFixed(0)}% coverage).</p>
