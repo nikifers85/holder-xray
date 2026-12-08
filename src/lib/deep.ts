@@ -131,6 +131,9 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
   return res;
 }
 
+/** Precomputed first (Addendum 8-dic (2) §6): the two all-transfer synthetic bases shown as examples. */
+const DEEP_FIRST = ["sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump", "6Yn92EP2RUysmYU8Rh1CRXuJ7nhn2rhn4sstxsH5pump"];
+
 /** The v1.2 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
 let targets: { at: number; list: string[] } | null = null;
 export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
@@ -144,7 +147,8 @@ export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
     if (!ax.synthetic) continue;
     rows.push({ mint, wallets: ax.largestEntityWallets, pct: Math.max(0, ...ev.entities.map((e) => e.pct)) });
   }
-  targets = { at: Date.now(), list: rows.sort((a, b) => b.wallets - a.wallets || b.pct - a.pct).map((r) => r.mint) };
+  const first = (m: string) => (DEEP_FIRST.includes(m) ? DEEP_FIRST.indexOf(m) : DEEP_FIRST.length);
+  targets = { at: Date.now(), list: rows.sort((a, b) => first(a.mint) - first(b.mint) || b.wallets - a.wallets || b.pct - a.pct).map((r) => r.mint) };
   return targets.list.slice(0, limit);
 }
 
