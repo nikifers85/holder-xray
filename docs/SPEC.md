@@ -192,3 +192,47 @@ Se diseña solo con propiedades de fondeadores y wallets. No consultes ninguna t
 - /method: precisión por tipo de vínculo de v1 y v1.1, cómo se midió, registro de servicios y definiciones de linked wallet share, base sintética, Deep X-ray y operador.
 
 Informe final en español: precisión de v1.1 por tipo de vínculo, bases sintéticas v1 frente a v1.1 (cuáles cayeron y por qué), nº de operadores v1.1 y tokens que cubren, vínculos por señal, resultado de la verificación del −100 %, créditos de Helius y llamadas de CoinGecko.
+
+## Addendum 8-dic (2)
+
+## 1. Decisión sobre v1.2: sí, con esta regla, y congelado después
+- Regla: una señal solo fusiona wallets por sí sola si su precisión auditada es ≥ 0,9. Hoy eso es S1 (relays, y directo con wallets nuevas en 24 h). S2 y S3 solas pasan a vínculo débil: se dibujan y no fusionan. S3 nunca cuenta si alguna de las wallets es multi-token trader.
+- Dos señales independientes: audita 30 vínculos que fusionen sin S1. Si dan ≥ 0,9 siguen fusionando; si no, tampoco fusionan. S3 y S4 no cuentan como independientes entre sí.
+- Recalcula desde la evidencia guardada. v1.2 es el motor del producto y el último: no se cambia ninguna regla más hasta después de la entrega.
+- Nota en el PREREG con la verdad completa: v1.2 se definió el 8-dic cuando la tabla de resultados a 1 día ya estaba publicada en /report; la regla sale solo de la auditoría de precisión de enlaces; los tests confirmatorios siguen en v1; v1.1 y v1.2 se publican como robustez, cada una con su fecha y lo que se conocía al definirla.
+
+## 2. Plan de análisis exploratorio (commit hoy, antes del horizonte de 3 días)
+docs/EXPLORATORY.md, fechado, declarando que se escribe después de ver los resultados a 1 día (muertes Q1 34/50 frente a Q5 7/50, en sentido contrario a H1) y antes de los de 3, 5 y 7 días. Todo se publicará marcado como exploratorio, salga lo que salga:
+- E1. Muertes a 7 días por decil de naive top-10.
+- E2. Flag "uniform balances": ≥ 20 de las wallets de persona del top 40 con saldos dentro de ±1 % del saldo modal. Sale solo de top_holders de CoinGecko en T0, sin RPC. Muertes y retorno a 7 días con y sin flag.
+- E3. Proporción de wallets del top 40 sin compras en DEX según include_pnl_details, y muertes a 7 días por tercil.
+- E4. Supervivencia de las bases sintéticas con v1.2.
+Fija hoy umbrales y tests. No añadas análisis después.
+H1, H2 y H3 se publican tal como están registradas aunque fallen, arriba y con el mismo tamaño que lo exploratorio.
+
+## 3. Ficha de token
+- Bloque "Since this scan" justo debajo de checker / X-Ray, con datos de los snapshots diarios y sin llamadas nuevas: precio, liquidez y holders en el escaneo y ahora, y qué hizo cada entidad con su saldo. Caso real: sinp3F… pasó de 0,291 $ a 0,00000143 $ y de 2.011 a 52 holders en un día, y la cabecera sigue mostrando FDV 283 M$.
+- La barra de mercado enseña el valor actual y, al lado, el del escaneo con su fecha absoluta. Nada de "27 h ago" sin fecha.
+- Clasifica cada salida de entidad con wallet trades y wallet transfers de CoinGecko: vendido en DEX, transferido a otras wallets (¿fondeadas por los mismos relays?) o liquidez retirada. "Entities on the move" vuelve a la portada con esa clasificación. No digas "sold" si fue una transferencia.
+- Jerarquía: en una base sintética, el número grande es "39 of 39 top wallets: one entity" y el linked wallet share. "+1.4 pts" pasa a secundario.
+- Fuera los "unknown" en cadena. Si CoinGecko no registra compras, la ficha de la entidad lo dice en una sola frase y oculta las filas de PnL y overhang. En la tabla de holders, "no DEX buys" en vez de "unknown".
+- Evidencia nueva de CoinGecko en la ficha: saldos idénticos (E2) y "token sender = SOL relay" cuando coincidan, presentadas como corroboración de S1 con datos de CoinGecko.
+- Enlace al operador cuando el token pertenezca a uno. Leyenda de "synthetic".
+
+## 4. Portada
+- Primera pantalla: titular, buscador y un ejemplo real en vivo con el contraste checker / X-Ray / qué pasó después, más la cifra del estudio. Hoy solo hay titular y una línea pequeña.
+- Un solo ranking con pestañas en vez de dos listas casi iguales. Nombre y ticker sin repetir cuando son iguales.
+- Tipografía más grande y más contraste en el texto secundario.
+
+## 5. /report
+- Todas las cifras llevan su motor. Hoy el titular dice 41 (v1.1) y la tarjeta de debajo 42 sin decir que es v1.
+- Sección propia del grupo de control: qué son sus grupos enlazados (custodia, tesorerías, exchanges sin etiquetar) y revisión manual de los 2 controles marcados como sintéticos y de PRIZE. Si son wallets de exchange o del emisor, van al registro de servicios y se explica.
+- Tabla final prevista: filas H1–H3, columnas motor registrado / v1.2, y debajo el bloque exploratorio.
+
+## 6. Helius
+El plan es gratuito y esta key la comparten mis bots. Calcula cuántos créditos gastará holder-xray hasta el 22-dic con el precálculo de Deep X-ray y baja HELIUS_DAILY_CREDIT_CAP a lo necesario para no pasar de 350.000 en total en diciembre. Prioriza el Deep X-ray de sinp3F… y 6Yn92E….
+
+## 7. Verificación antes de publicar en X
+Confirma con CoinGecko el estado actual de sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump (precio, liquidez, holders) y la hora de fondeo de sus 39 wallets (primera y última). Dame esas cifras en el informe.
+
+Informe final en español, con capturas de Playwright de /, /t/sinp3F… y /report a 1440 px y a 390 px guardadas en docs/screens/. Incluye: bases sintéticas y nº de entidades con v1.1 frente a v1.2, precisión de los vínculos de dos señales, resultado de la revisión de los controles, cifras verificadas de sinp3F… y consumo.
