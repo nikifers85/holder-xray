@@ -10,7 +10,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   const { mint } = await ctx.params;
   const base = process.env.PUBLIC_URL || new URL(req.url).origin;
   const r = isSolanaAddress(mint) ? loadReport(mint) : null;
-  const m = r ? evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" }).metrics : null;
+  const m = r ? evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" }).metrics : null;
   const cell = (label: string, v: string, c: string) => `<div><div class="l">${label}</div><div class="v" style="color:${c}">${v}</div></div>`;
   const body = m
     ? `<div class="row">${cell("Naive top 10", `${m.naiveTop10.toFixed(1)}%`, "#c9d3e0")}${cell("Real top 10", `${m.realTop10.toFixed(1)}%`, "#5ef2d6")}${cell("Hidden, at least", `+${m.hiddenConcentration.toFixed(1)} pts`, "#ffb547")}</div>

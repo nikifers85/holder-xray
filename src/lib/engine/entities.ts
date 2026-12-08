@@ -3,6 +3,8 @@ import type { Behavior, Entity, EntityEconomics, Holder, LinkGroup, ScanFacts, S
 export interface EngineOptions {
   highConfidenceOnly: boolean;
   includeNonPersons: boolean;
+  /** Which pairs of signals may corroborate each other (default: any two different signals, as in v1). */
+  corroborate?: (a: LinkGroup, b: LinkGroup) => boolean;
 }
 
 export const DEFAULT_OPTIONS: EngineOptions = { highConfidenceOnly: false, includeNonPersons: false };
@@ -32,13 +34,13 @@ class UnionFind {
  * Two wallets linked by two independent signals are high confidence even if each signal alone is
  * medium (or weak). Returns synthetic high groups for those intersections.
  */
-export function corroboratedGroups(groups: LinkGroup[]): LinkGroup[] {
+export function corroboratedGroups(groups: LinkGroup[], allow: (a: LinkGroup, b: LinkGroup) => boolean = () => true): LinkGroup[] {
   const out: LinkGroup[] = [];
   for (let i = 0; i < groups.length; i++) {
     for (let j = i + 1; j < groups.length; j++) {
       const a = groups[i];
       const b = groups[j];
-      if (a.signal === b.signal) continue;
+      if (a.signal === b.signal || !allow(a, b)) continue;
       const shared = a.members.filter((m) => b.members.includes(m));
       if (shared.length < 2) continue;
       out.push({
@@ -70,7 +72,7 @@ export interface Unit {
 export function buildEntities(facts: ScanFacts, groups: LinkGroup[], opts: EngineOptions = DEFAULT_OPTIONS): EntityResult {
   const population = facts.holders.filter((h) => opts.includeNonPersons || h.kind === "person");
   const inPop = new Set(population.map((h) => h.address));
-  const extra = corroboratedGroups(groups);
+  const extra = corroboratedGroups(groups, opts.corroborate);
   const all = [...groups, ...extra];
   const merging = all.filter((g) => (opts.highConfidenceOnly ? g.confidence === "high" : g.confidence !== "weak"));
   const uf = new UnionFind();

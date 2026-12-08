@@ -1,4 +1,4 @@
-// Operators across tokens, engine v1.1 (exploratory, PREREG 8-dic point 4). Tokens whose v1.1 synthetic
+// Operators across tokens, engine v1.2 (exploratory, PREREG 8-dic point 4). Tokens whose v1.2 synthetic
 // holder bases (largest entity >= 20 of the top-40 person wallets) share a funder, relay, distributor
 // (common sender of the token) or member wallet that is neither a registry service nor a multi-token
 // trader. Built from stored reports only (no API calls).
@@ -21,7 +21,7 @@ function build() {
   for (const { json } of getDb().prepare("SELECT json FROM reports").all() as { json: string }[]) {
     let rep: Report;
     try { rep = JSON.parse(json) as Report; } catch { continue; }
-    const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+    const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
     if (!holderAxis(rep, ev.entities).synthetic) continue;
     const e = [...ev.entities].sort((a, b) => b.members.length - a.members.length)[0];
     if (!e || e.members.length < SYNTHETIC_MIN_WALLETS) continue;

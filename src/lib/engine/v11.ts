@@ -144,3 +144,35 @@ function weak(g: LinkGroup, members: string[], notNew: number): LinkGroup {
     },
   };
 }
+
+// ---- Engine v1.2 (8-dic, Addendum 8-dic (2)) ----
+// A signal merges wallets on its own only if its audited precision is >= 0.9: S1 (relays; direct funding of
+// new wallets within 24 h). S2 and S3 alone become weak (drawn, never merged). S3 never counts for a
+// multi-token trader. Two independent signals (S3 and S4 are not independent of each other) merge only
+// if their audited precision is >= 0.9: TWO_SIGNAL_MERGE records the result of that audit (docs/AUDIT-v1.2.md).
+export const ENGINE_V12 = "v1.2";
+export const TWO_SIGNAL_MERGE = true;
+
+export function groupsV12(factsIn: ScanFacts, stored: LinkGroup[]): LinkGroup[] {
+  const out: LinkGroup[] = [];
+  for (const g of groupsV11(factsIn, stored)) {
+    if (g.signal === "S3") {
+      const members = g.members.filter((m) => !isMultiTokenTrader(m));
+      if (members.length >= 2) out.push({ ...g, members, confidence: "weak" });
+      continue;
+    }
+    if (g.signal === "S2") {
+      out.push({ ...g, confidence: "weak" });
+      continue;
+    }
+    out.push(g);
+  }
+  return out;
+}
+
+/** Pairs of signals that corroborate each other in v1.2. */
+export function corroborateV12(a: LinkGroup, b: LinkGroup): boolean {
+  if (!TWO_SIGNAL_MERGE) return false;
+  const pair = [a.signal, b.signal].sort().join("+");
+  return pair !== "S3+S4";
+}

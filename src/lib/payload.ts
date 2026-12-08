@@ -27,17 +27,17 @@ export function holderAxis(report: Report, entities: { members: string[] }[]) {
 }
 
 export function reportPayload(report: Report, optsIn: ReportOpts) {
-  // Product pages use engine v1.1 (8-dic); v1 (registered for the study) on request.
-  const opts: ReportOpts = { ...optsIn, engine: optsIn.engine || "v1.1" };
+  // Product pages use engine v1.2 (8-dic, frozen); v1 (registered for the study) on request.
+  const opts: ReportOpts = { ...optsIn, engine: optsIn.engine || "v1.2" };
   const ev = evaluate(report, opts);
   // Raw evidence and behaviour inputs stay server-side; the page and API get derived data.
   const { behaviorInputs: _b, evidence: _e, ...publicReport } = report;
   void _b;
   void _e;
   const groupsUsed = ev.groupsUsed.map((g) => ({ ...g, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } }));
-  // Cross-token operator (v1.1, exploratory): attached to the token's synthetic base, default options only.
+  // Cross-token operator (v1.2, exploratory): attached to the token's synthetic base, default options only.
   const operators: Record<string, { id: string; otherTokens: number }> = {};
-  if (opts.engine === "v1.1" && !opts.highConfidenceOnly && !opts.includeNonPersons) {
+  if (opts.engine === "v1.2" && !opts.highConfidenceOnly && !opts.includeNonPersons) {
     const op = operatorForMint(report.mint);
     const ent = op?.tokens.find((t) => t.mint === report.mint);
     if (op && ent) operators[ent.entityId] = { id: op.id, otherTokens: op.tokens.length - 1 };
@@ -71,14 +71,14 @@ export function coverageBreakdown(report: Report, engine: EngineVersion) {
   for (const h of persons) {
     if (nonPerson.has(h.address)) np++;
     else if (!h.funding) unknown++;
-    else if (h.funding.rootKind !== "wallet" || (engine === "v1.1" && h.funding.hops.some((a) => isService(a)))) service++;
+    else if (h.funding.rootKind !== "wallet" || (engine !== "v1" && h.funding.hops.some((a) => isService(a)))) service++;
     else traced++;
   }
   return { total: persons.length, traced, unknown, service, nonPerson: np };
 }
 
 function evaluatedNonPersons(report: Report, engine: EngineVersion): string[] {
-  if (engine !== "v1.1") return [];
+  if (engine === "v1") return [];
   return report.holders.filter((h) => h.kind === "person" && isService(h.address)).map((h) => h.address);
 }
 export type ReportPayload = ReturnType<typeof reportPayload>;

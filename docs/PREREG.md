@@ -163,3 +163,19 @@ wallet properties only. Details and audit: docs/AUDIT-v1.1.md.
    from the H2 test, and the count of unknowns is published). This implements point (3) of the 11:30 UTC
    change ("an entity counts as selling only if all its members' balances are known"); a closed token
    account is a real 0. Tests: `tests/h2flag.test.ts`.
+
+### 2026-12-08 ~14:10 UTC — engine v1.2 (robustness and product engine)
+
+The whole truth about timing: v1.2 was defined on 2026-12-08 at about 14:00 UTC, **when the 1-day outcome
+table was already published on /report** (deaths at 1 day, Q1 34/50 against Q5 7/50, opposite to H1). The
+rule comes only from the link-precision audit of v1.1 (docs/AUDIT-v1.1.md): a signal merges wallets on its
+own only if its audited precision is >= 0.9 (S1 through relays and S1 direct funding of new wallets within
+24 h); S2 and S3 alone become weak links; S3 never counts for a wallet in the top 40 of >= 10 tokens; two
+independent signals keep merging because their own audit gave 29/30 (docs/AUDIT-v1.2.md); S3+S4 never
+merges. v1.2 is the product engine and is frozen until after the submission.
+
+- Confirmatory tests (H1, H2, H3) stay on **v1**.
+- **v1.1** (defined 8-dic ~12:00–12:40 UTC, after the 1-day horizon was collected but without opening any
+  outcome) and **v1.2** (defined 8-dic ~14:00 UTC, after the 1-day table was public) are published as
+  robustness, each with its date and what was known when it was defined.
+- Family robustness and every threshold of the registered plan are unchanged.

@@ -13,7 +13,7 @@ import { EXCHANGES } from "./services";
 
 export const DEEP_MAX_HOLDERS = 20_000;
 // Helius plan check 2026-12-08: /v1/wallet/{a}/funded-by answers 403 (paid plans only), so the key is on
-// the free plan: sample 60 wallets and precompute only the 30 largest v1.1 synthetic bases.
+// the free plan: sample 60 wallets and precompute only the 30 largest v1.2 synthetic bases.
 export const DEEP_SAMPLE = Number(process.env.DEEP_SAMPLE || 60);
 export const DEEP_PRECOMPUTE = Number(process.env.DEEP_PRECOMPUTE || 30);
 const KEY = (mint: string) => `deep:v1:${mint}`;
@@ -97,14 +97,14 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     const picked = idx.slice(0, Math.min(sample, tail.length)).map((i) => tail[i].owner);
     res.sampled = picked.length;
-    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
     const by = new Map(r.holders.map((h) => [h.address, h]));
     const topRoots = new Set(ev.entities.filter((e) => e.members.length >= 2).flatMap((e) => e.members.map((m) => by.get(m)?.funding).filter((f) => f?.rootKind === "wallet").map((f) => f!.root)));
     const rootOf = new Map<string, string>();
     for (const w of picked) {
       try {
         const t = await traceFunding(w);
-        // Engine v1.1: a path through a registry service never links.
+        // Engine v1.2: a path through a registry service never links.
         if (t.fact) { res.traced++; if (t.fact.rootKind === "wallet" && !t.fact.hops.some((a) => isService(a))) rootOf.set(w, t.fact.root); }
       } catch { /* an untraced wallet stays unknown */ }
     }
@@ -131,7 +131,7 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
   return res;
 }
 
-/** The v1.1 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
+/** The v1.2 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
 let targets: { at: number; list: string[] } | null = null;
 export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
   if (targets && Date.now() - targets.at < 30 * 60_000) return targets.list.slice(0, limit);
@@ -139,7 +139,7 @@ export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
   for (const { mint } of getDb().prepare("SELECT mint FROM reports").all() as { mint: string }[]) {
     const r = loadReport(mint);
     if (!r || r.market.holderCount === null || r.market.holderCount > DEEP_MAX_HOLDERS) continue;
-    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
     const ax = holderAxis(r, ev.entities);
     if (!ax.synthetic) continue;
     rows.push({ mint, wallets: ax.largestEntityWallets, pct: Math.max(0, ...ev.entities.map((e) => e.pct)) });

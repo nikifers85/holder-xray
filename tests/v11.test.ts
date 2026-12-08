@@ -63,3 +63,31 @@ describe("engine v1.1", () => {
     expect(factsV11(facts(h)).holders.find((x) => x.address === KRAKEN)!.kind).toBe("exchange");
   });
 });
+
+import { corroborateV12, groupsV12 } from "@/lib/engine/v11";
+import type { LinkGroup } from "@/lib/engine/types";
+
+describe("engine v1.2", () => {
+  const g = (id: string, signal: LinkGroup["signal"], members: string[], confidence: LinkGroup["confidence"] = "medium"): LinkGroup =>
+    ({ id, signal, members, via: null, confidence, evidence: { signal, text: "", txs: [], accounts: [] } });
+  const run12 = (f: ScanFacts, stored: LinkGroup[]) => buildEntities(factsV11(f), groupsV12(f, stored), { highConfidenceOnly: false, includeNonPersons: false, corroborate: corroborateV12 });
+  const f = () => facts([0, 1, 2].map((i) => holder(i, null)));
+
+  it("S2 alone is weak and does not merge", () => {
+    expect(run12(f(), [g("S2-1", "S2", ["W0", "W1"])]).entities).toHaveLength(0);
+  });
+  it("S3 alone does not merge", () => {
+    expect(run12(f(), [g("S3-1", "S3", ["W0", "W1"])]).entities).toHaveLength(0);
+  });
+  it("S2 + S4 on the same wallets merge", () => {
+    expect(run12(f(), [g("S2-1", "S2", ["W0", "W1"]), g("S4-1", "S4", ["W0", "W1"], "weak")]).entities).toHaveLength(1);
+  });
+  it("S3 + S4 never merge", () => {
+    expect(run12(f(), [g("S3-1", "S3", ["W0", "W1"]), g("S4-1", "S4", ["W0", "W1"], "weak")]).entities).toHaveLength(0);
+  });
+  it("S3 never counts for a multi-token trader", () => {
+    const mtt = "Fn9n3ftUzjhcmoLwXbTqJdATzamCp3xPEu4LmLSS8ELr";
+    const out = groupsV12(f(), [g("S3-1", "S3", ["W0", mtt, "W1"])]);
+    expect(out[0].members).toEqual(["W0", "W1"]);
+  });
+});

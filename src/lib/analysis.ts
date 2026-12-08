@@ -6,7 +6,7 @@ import { addressProfile, firstFunding, ownerBalance } from "./solana";
 import { evidenceFromCache } from "./evidence";
 import { EXCHANGES } from "./services";
 import { factsFromReport, loadReport, traceFunding, type EngineVersion, type Report } from "./scan";
-import { factsV11, groupsV11 } from "./engine/v11";
+import { corroborateV12, factsV11, groupsV11, groupsV12 } from "./engine/v11";
 import { buildLinkGroups } from "./engine/links";
 import { analyze } from "./engine/metrics";
 import type { ScanFacts } from "./engine/types";
@@ -34,6 +34,7 @@ export function exposureAsOf(report: Report, t0Ms: number, engine: EngineVersion
   };
   const groups = buildLinkGroups(facts);
   if (engine === "v1.1") return analyze(factsV11(facts), groupsV11(facts, groups));
+  if (engine === "v1.2") return analyze(factsV11(facts), groupsV12(facts, groups), { highConfidenceOnly: false, includeNonPersons: false, corroborate: corroborateV12 });
   return analyze(facts, groups);
 }
 
@@ -661,4 +662,105 @@ export function cachedStudy(engine: EngineVersion = "v1") {
   const value = computeStudy(engine);
   studyCache.set(engine, { at: Date.now(), value });
   return value;
+}
+
+// ---- Exploratory plan (docs/EXPLORATORY.md, 2026-12-08, written after the 1-day results) ----
+const two = (p1: number, p2: number) => (Number.isFinite(p1) && Number.isFinite(p2) ? Math.min(1, 2 * Math.min(p1, p2)) : NaN);
+function spearman2(x: number[], y: number[]) {
+  const neg = spearmanNegative(x, y);
+  const pos = spearmanNegative(x, y.map((v) => -v));
+  return { rho: neg.rho, n: neg.n, p: two(neg.p, pos.p) };
+}
+function fisher2(a: number, nA: number, b: number, nB: number) {
+  return nA && nB ? two(fisherGreater(a, nA, b, nB), fisherGreater(b, nB, a, nA)) : NaN;
+}
+function mw2(A: number[], B: number[]) {
+  const l = mannWhitneyLess(A, B), g = mannWhitneyLess(B, A);
+  return { nA: A.length, nB: B.length, p: two(l.p, g.p), medianA: median(A), medianB: median(B) };
+}
+/** Sorted split into k groups: positions floor((i-1)N/k) .. floor(iN/k)-1, ties broken by mint. */
+function splitK<T extends { mint: string }>(rows: T[], key: (r: T) => number, k: number): T[][] {
+  const s = [...rows].sort((a, b) => key(a) - key(b) || (a.mint < b.mint ? -1 : 1));
+  return Array.from({ length: k }, (_, i) => s.slice(Math.floor((i * s.length) / k), Math.floor(((i + 1) * s.length) / k)));
+}
+
+/** E2: >= 20 person wallets of the T0 CoinGecko top 40 within +-1 % of the modal balance. */
+export function uniformBalances(mint: string, report: Report | null): { count: number; flag: boolean } | null {
+  const file = loadCohortFile();
+  if (!file) return null;
+  const snap = getRow<{ top: { address: string; amount: number }[] }>(mint, file.t0.slice(0, 10));
+  if (!snap?.top?.length) return null;
+  const nonPerson = new Set((report?.holders || []).filter((h) => h.kind !== "person").map((h) => h.address));
+  const xs = snap.top.slice(0, 40).filter((t) => !nonPerson.has(t.address) && !EXCHANGES[t.address] && t.amount > 0).map((t) => t.amount);
+  let best = 0;
+  for (const b of xs) best = Math.max(best, xs.filter((x) => Math.abs(x - b) <= 0.01 * b).length);
+  return { count: best, flag: best >= 20 };
+}
+
+/** E3: share of top-40 person wallets with no DEX buys per CoinGecko PnL (no record, or 0 buys). */
+export function noDexBuyShare(report: Report): number | null {
+  const ps = report.holders.filter((h) => h.kind === "person" && h.source === "coingecko").slice(0, 40);
+  return ps.length ? ps.filter((h) => !h.pnl || !h.pnl.buys).length / ps.length : null;
+}
+
+export function computeExploratory() {
+  const v1 = tokenRows("v1").filter((r) => r.group === "cohort" && r.scanned);
+  const v12 = new Map(tokenRows("v1.2").map((r) => [r.mint, r]));
+  const rows = v1.map((r) => {
+    const rep = baselineReport(r.mint);
+    return { ...r, uniform: uniformBalances(r.mint, rep), noBuyShare: rep ? noDexBuyShare(rep) : null, synthetic12: v12.get(r.mint)?.synthetic ?? null };
+  });
+  const dead = (rs: typeof rows, h = 7) => ({ deaths: rs.filter((r) => r.dead[`d${h}`]).length, known: rs.filter((r) => r.dead[`d${h}`] !== null).length, n: rs.length });
+  const ready = rows.some((r) => r.dead.d7 !== null);
+  const descr = (groups: { label: string; rows: typeof rows; stat: number | null }[]) =>
+    groups.map((g) => ({ label: g.label, n: g.rows.length, stat: g.stat, d1: dead(g.rows, 1), d3: dead(g.rows, 3), d5: dead(g.rows, 5), d7: dead(g.rows, 7) }));
+  // E1
+  const e1rows = rows.filter((r) => r.naive !== null);
+  const dec = splitK(e1rows, (r) => r.naive!, 10);
+  const k7 = (rs: typeof rows) => rs.filter((r) => r.dead.d7 !== null);
+  const e1a = spearman2(k7(e1rows).map((r) => r.naive!), k7(e1rows).map((r) => (r.dead.d7 ? 1 : 0)));
+  const e1b = fisher2(dead(dec[9]).deaths, dead(dec[9]).known, dead(dec[0]).deaths, dead(dec[0]).known);
+  // E2
+  const e2rows = rows.filter((r) => r.uniform);
+  const e2f = e2rows.filter((r) => r.uniform!.flag), e2n = e2rows.filter((r) => !r.uniform!.flag);
+  const e2a = fisher2(dead(e2f).deaths, dead(e2f).known, dead(e2n).deaths, dead(e2n).known);
+  const r7 = (rs: typeof rows) => rs.map((r) => r.ret.d7).filter((x): x is number => x !== null);
+  const e2b = mw2(r7(e2f), r7(e2n));
+  // E3
+  const e3rows = rows.filter((r) => r.noBuyShare !== null);
+  const ter = splitK(e3rows, (r) => r.noBuyShare!, 3);
+  const e3a = spearman2(k7(e3rows).map((r) => r.noBuyShare!), k7(e3rows).map((r) => (r.dead.d7 ? 1 : 0)));
+  const e3b = fisher2(dead(ter[2]).deaths, dead(ter[2]).known, dead(ter[0]).deaths, dead(ter[0]).known);
+  // E4
+  const e4rows = rows.filter((r) => r.synthetic12 !== null);
+  const s4 = e4rows.filter((r) => r.synthetic12), n4 = e4rows.filter((r) => !r.synthetic12);
+  const e4a = fisher2(dead(s4).deaths, dead(s4).known, dead(n4).deaths, dead(n4).known);
+  const e4b = mw2(r7(s4), r7(n4));
+  const raw = [e1a.p, e1b, e2a, e2b.p, e3a.p, e3b, e4a, e4b.p];
+  const adj = ready ? holm(raw.map((p) => (Number.isFinite(p) ? p : 1))) : raw.map(() => NaN);
+  const t = (id: string, label: string, p: number, i: number, extra: Record<string, unknown> = {}) => ({ id, label, p: ready ? p : NaN, pHolm: adj[i], ...extra });
+  return {
+    ready,
+    n: rows.length,
+    e1: { deciles: descr(dec.map((d, i) => ({ label: `D${i + 1}`, rows: d, stat: median(d.map((r) => r.naive!)) }))) },
+    e2: { flagged: e2f.length, notFlagged: e2n.length, groups: descr([{ label: "uniform balances", rows: e2f, stat: null }, { label: "not uniform", rows: e2n, stat: null }]), median7: { flagged: bootstrapMedian(r7(e2f)), notFlagged: bootstrapMedian(r7(e2n)) } },
+    e3: { terciles: descr(ter.map((d, i) => ({ label: `T${i + 1}`, rows: d, stat: median(d.map((r) => r.noBuyShare!)) }))) },
+    e4: { synthetic: s4.length, notSynthetic: n4.length, groups: descr([{ label: "synthetic (v1.2)", rows: s4, stat: null }, { label: "not synthetic", rows: n4, stat: null }]), median7: { synthetic: bootstrapMedian(r7(s4)), notSynthetic: bootstrapMedian(r7(n4)) } },
+    tests: [
+      t("E1a", "Spearman: naive top-10 vs death at 7 d", e1a.p, 0, { rho: e1a.rho, n: e1a.n }),
+      t("E1b", "Fisher: deaths, top vs bottom decile of naive top-10", e1b, 1),
+      t("E2a", "Fisher: deaths, uniform balances vs not", e2a, 2),
+      t("E2b", "Mann–Whitney: 7-day return, uniform balances vs not", e2b.p, 3, { nA: e2b.nA, nB: e2b.nB }),
+      t("E3a", "Spearman: share with no DEX buys vs death at 7 d", e3a.p, 4, { rho: e3a.rho, n: e3a.n }),
+      t("E3b", "Fisher: deaths, top vs bottom tercile of no-DEX-buy share", e3b, 5),
+      t("E4a", "Fisher: deaths, synthetic (v1.2) vs not", e4a, 6),
+      t("E4b", "Mann–Whitney: 7-day return, synthetic (v1.2) vs not", e4b.p, 7, { nA: e4b.nA, nB: e4b.nB }),
+    ],
+  };
+}
+
+let exploratoryCache: { at: number; value: ReturnType<typeof computeExploratory> } | null = null;
+export function cachedExploratory() {
+  if (!exploratoryCache || Date.now() - exploratoryCache.at > 10 * 60_000) exploratoryCache = { at: Date.now(), value: computeExploratory() };
+  return exploratoryCache.value;
 }

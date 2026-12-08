@@ -19,7 +19,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   const r = loadReport(mint);
   if (!r) return json({ error: "not scanned yet", scanUrl: `/t/${mint}` }, 404);
   const u = new URL(req.url);
-  const engine = u.searchParams.get("engine") === "v1" ? "v1" : "v1.1";
+  const engine = u.searchParams.get("engine") === "v1" ? "v1" : "v1.2";
   const ev = evaluate(r, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1", engine });
   const axis = holderAxis(r, ev.entities);
   return json(
@@ -39,7 +39,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
       summary: ev.summary.sentences,
       attribution: { text: "Data by Coingecko API", url: "https://www.coingecko.com/en/api/" },
       units: { pct: "percent of total supply, 2 decimals", "axis.linkedShare": "percent of top-40 person wallets" },
-      engine: { version: engine, scannedWith: r.engine ?? { version: "v1", commit: null }, note: "v1.1 is the default; ?engine=v1 gives the engine registered for the study" },
+      engine: { version: engine, scannedWith: r.engine ?? { version: "v1", commit: null }, note: "v1.2 is the default (product engine, frozen until after submission); ?engine=v1 gives the engine registered for the study" },
       method: `${base(req)}/method`,
       report: `${base(req)}/t/${mint}`,
     },

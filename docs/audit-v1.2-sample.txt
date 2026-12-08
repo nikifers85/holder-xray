@@ -1,0 +1,121 @@
+two-signal links without S1: 52 in 30 tokens; by pair: {"S1+S2":43,"S1+S4":5,"S2+S4":4}
+1. CYCT DPSzV4 S1+S2
+   1 holder wallet received its first SOL from holder 2k5a…DN5z around 2026-11-21 07:33 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 2MX2…uQSp sent 330.0K CYCT directly to 2k5a…DN5z on 2026-12-03 07:21 UTC.
+   A 2MX28p 16.894% amt=5068194 buys=? sells=? fund=2k5aGF 2026-11-21T07:33 1.500SOL wallet new=null tokIn=7Ri6KA 2026-12-07T01:29 95
+   B 2k5aGF 0.833% amt=250000 buys=? sells=? fund=6aTb8F 2026-11-15T13:28 1.590SOL wallet new=null tokIn=2MX28p 2026-12-03T07:21 330000
+2. MINT 1PPQkx S1+S2
+   4 holder wallets received their first SOL from holder DNeE…tJ7G between 2026-11-05 02:57 UTC and 2026-11-14 21:30 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 3 holder wallets received MINT from the same wallet EAsY…Pw2s (not a pool, program or exchange).
+   A C8Yyf5 0.838% amt=8378259 buys=? sells=? fund=DNeESC 2026-11-14T21:30 0.020SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 6053399
+   B CBDHae 0.715% amt=7147838 buys=62 sells=1 fund=DNeESC 2026-11-06T19:28 0.012SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 8297555
+3. RUDOLPH XMASVt S1+S2
+   2 holder wallets received their first SOL from DkXy…uY7C between 2026-12-02 23:27 UTC and 2026-12-03 01:43 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 3 holder wallets received RUDOLPH from the same wallet DkXy…uY7C (not a pool, program or exchange).
+   A v8xQJH 0.975% amt=9745034 buys=2 sells=7 fund=DkXyrB 2026-12-03T01:43 0.003SOL wallet new=true tokIn=ARu4n5 2026-12-03T01:30 6044260
+   B 8717qW 0.795% amt=7949692 buys=7 sells=18 fund=DkXyrB 2026-12-02T23:27 0.007SOL wallet new=false tokIn=DkXyrB 2026-12-02T03:47 18881777
+4. murph BwgcBr S1+S2
+   2 holder wallets received their first SOL from holder 4Sj7…MQfx between 2025-06-19 16:25 UTC and 2026-11-29 14:34 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 63K2…X6Pu sent 2.00M murph directly to 36KW…boCJ on 2026-12-04 08:59 UTC.
+   A 36KWg6 0.681% amt=6811851 buys=24 sells=29 fund=4Sj7jG 2026-11-29T14:34 1.500SOL wallet new=true tokIn=EyZAYX 2026-11-30T11:34 679955
+   B 63K249 0.701% amt=7014081 buys=20 sells=14 fund=4Sj7jG 2025-06-19T16:25 0.200SOL wallet new=true tokIn=4Sj7jG 2026-11-25T12:21 3263585
+5. SI 9WB75G S1+S4
+   1 holder wallet received its first SOL from holder HQ2T…Z3SD around 2025-12-17 02:12 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | A6zD…nY3a and HQ2T…Z3SD traded SI in the same block and direction 15 times.
+   A A6zDvT 0.703% amt=7033071 buys=16 sells=0 fund=HQ2TpQ 2025-12-17T02:12 20.000SOL wallet new=null tokIn=5R1BSv 2026-12-06T21:11 466637
+   B HQ2TpQ 0.689% amt=6893664 buys=16 sells=0 fund=8kfSRq 2025-12-14T01:01 57.284SOL wallet new=null tokIn=5R1BSv 2026-12-06T21:11 463288
+6. MINT 1PPQkx S1+S2
+   1 holder wallet received its first SOL from holder G8q9…DDuH around 2026-11-26 03:35 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | G8q9…DDuH sent 1.85M MINT directly to EQ8X…5Bua on 2026-11-26 03:36 UTC.
+   A EQ8XPh 1.004% amt=10041854 buys=? sells=? fund=G8q9jA 2026-11-26T03:35 0.070SOL wallet new=null tokIn=G8q9jA 2026-11-26T03:36 1854003
+   B G8q9jA 0.614% amt=6140765 buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL service new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952
+7. MINT 1PPQkx S1+S2
+   4 holder wallets received their first SOL from holder DNeE…tJ7G between 2026-11-05 02:57 UTC and 2026-11-14 21:30 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 26 holder wallets received MINT from the same wallet 6MM4…eQ3r (not a pool, program or exchange).
+   A B9gybp 0.938% amt=9376243 buys=8 sells=1 fund=DNeESC 2026-11-05T02:57 0.002SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 11360133
+   B CBDHae 0.715% amt=7147838 buys=62 sells=1 fund=DNeESC 2026-11-06T19:28 0.012SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 8297555
+8. MINT 1PPQkx S1+S2
+   1 holder wallet received its first SOL from holder G8q9…DDuH around 2026-11-26 03:35 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 18 holder wallets received MINT from the same wallet CFeA…UkBR (not a pool, program or exchange).
+   A EQ8XPh 1.004% amt=10041854 buys=? sells=? fund=G8q9jA 2026-11-26T03:35 0.070SOL wallet new=null tokIn=G8q9jA 2026-11-26T03:36 1854003
+   B G8q9jA 0.614% amt=6140765 buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL service new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952
+9. murph BwgcBr S1+S2
+   1 holder wallet received its first SOL from holder 92vZ…m8EB around 2025-10-05 12:33 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | rmhF…mj2k sent 9.00M murph directly to 92vZ…m8EB on 2026-11-24 21:17 UTC.
+   A rmhFWc 2.070% amt=20701539 buys=68 sells=12 fund=92vZwg 2025-10-05T12:33 0.015SOL wallet new=null tokIn=B2h8c9 2026-11-22T17:51 19247482
+   B 92vZwg 0.905% amt=9049061 buys=2 sells=2 fund=ASTyfS 2025-01-28T22:50 1.828SOL service new=null tokIn=rmhFWc 2026-11-24T21:17 9000000
+10. staysharp 5jngRi S1+S2
+   2 holder wallets received their first SOL from 4z5e…tPFt between 2026-11-19 23:41 UTC and 2026-12-04 03:15 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | FRxN…bFXg sent 7.65M staysharp directly to BDoU…q8aM on 2026-12-06 05:23 UTC.
+   A FRxNKH 1.776% amt=17762315 buys=9 sells=23 fund=4z5eqB 2026-12-04T03:15 25.000SOL wallet new=true tokIn=8P8U6X 2026-12-05T23:21 13443963
+   B BDoU93 1.209% amt=12090315 buys=? sells=? fund=4z5eqB 2026-11-19T23:41 150.000SOL wallet new=true tokIn=FRxNKH 2026-12-06T05:23 7646383
+11. duh ngwxpG S1+S2
+   1 holder wallet received its first SOL from holder Er21…aiDj around 2026-11-13 05:09 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | Er21…aiDj sent 2.64M duh directly to BDbP…J8bk on 2026-11-13 04:58 UTC.
+   A BDbPbK 2.946% amt=28571810 buys=8 sells=0 fund=Er211h 2026-11-13T05:09 3.645SOL wallet new=null tokIn=Er211h 2026-11-12T22:02 6460394
+   B Er211h 3.063% amt=29707988 buys=44 sells=3 fund=is6MTR 2026-06-06T11:46 2.040SOL service new=null tokIn=3sYwAc 2026-11-10T08:25 7590795
+12. LIFT 64tHAh S1+S4
+   1 holder wallet received its first SOL from holder 9QgN…HZ2M around 2026-09-20 03:17 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 9QgN…HZ2M and CdeW…xjBY traded LIFT in the same block and direction 6 times.
+   A CdeW1C 0.158% amt=1561242 buys=4 sells=2 fund=9QgNx9 2026-09-20T03:17 25.000SOL wallet new=null tokIn=9vqXky 2026-12-07T00:40 573737
+   B 9QgNx9 0.157% amt=1543999 buys=4 sells=2 fund=AC5RDf 2026-09-01T23:47 41.399SOL service new=null tokIn=9vqXky 2026-12-07T00:40 566739
+13. QBTC 6XEE4Y S1+S2
+   1 holder wallet received its first SOL from holder Qipd…i6PE around 2026-11-17 17:40 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 13 holder wallets received QBTC from the same wallet 8ujU…NiNb (not a pool, program or exchange).
+   A AMhHhi 1.060% amt=10455465 buys=? sells=? fund=QipdJY 2026-11-17T17:40 0.098SOL wallet new=null tokIn=8ujUPd 2026-12-06T16:56 10455465
+   B QipdJY 1.262% amt=12446645 buys=? sells=? fund=EkuQwD 2026-11-17T17:40 0.100SOL wallet new=null tokIn=8ujUPd 2026-12-06T16:53 12446645
+14. bro 8wbxHY S1+S2
+   1 holder wallet received its first SOL from holder 3La2…bB4c around 2026-09-05 10:38 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 62Go…KLDz sent 16.35M bro directly to 3La2…bB4c on 2026-11-24 21:59 UTC.
+   A 62GoF2 2.034% amt=19552996 buys=199 sells=35 fund=3La2ti 2026-09-05T10:38 0.012SOL wallet new=null tokIn=3La2ti 2026-11-14T15:50 23967870
+   B 3La2ti 3.078% amt=29597149 buys=101 sells=39 fund=9obNtb 2026-07-20T03:56 0.065SOL service new=null tokIn=5xgzaE 2026-11-11T13:22 1544422
+15. PRV GKg5Rf S1+S2
+   1 holder wallet received its first SOL from holder 6SrV…yY3F around 2026-11-22 15:05 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 6SrV…yY3F sent 21.92M PRV directly to DeF1…4UpA on 2026-11-29 18:40 UTC.
+   A DeF156 2.193% amt=21926180 buys=? sells=? fund=6SrVE5 2026-11-22T15:05 0.071SOL wallet new=null tokIn=6SrVE5 2026-11-28T15:51 1000
+   B 6SrVE5 1.119% amt=11194141 buys=26 sells=1 fund=F7p3dF 2026-11-21T16:00 70.866SOL service new=null tokIn=HLnpSz 2026-11-28T14:22 836388
+16. LIANG h649hR S1+S2
+   1 holder wallet received its first SOL from holder Bjx6…PpMn around 2026-09-09 18:37 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 9ZmJ…HL1x sent 14.11M LIANG directly to Bjx6…PpMn on 2026-12-06 20:09 UTC.
+   A 9ZmJdA 2.171% amt=20835181 buys=25 sells=11 fund=Bjx63K 2026-09-09T18:37 0.136SOL wallet new=null tokIn=J7SLUM 2026-12-05T06:51 1462517
+   B Bjx63K 0.947% amt=9082586 buys=17 sells=5 fund=5ndLnE 2026-08-19T05:52 12.951SOL service new=null tokIn=J7SLUM 2026-12-05T06:58 1405109
+17. QBTC 6XEE4Y S1+S2
+   5 holder wallets received their first SOL from FW89…WsfX around 2026-11-18 08:07 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 5 of these wallets had activity before that funding (or it could not be checked). | 13 holder wallets received QBTC from the same wallet 8ujU…NiNb (not a pool, program or exchange).
+   A CxHdnS 1.672% amt=16495649 buys=? sells=? fund=FW896W 2026-11-18T08:07 0.010SOL wallet new=false tokIn=8ujUPd 2026-12-06T16:54 16495649
+   B Sk5yPw 1.365% amt=13465645 buys=? sells=? fund=FW896W 2026-11-18T08:10 0.010SOL wallet new=false tokIn=8ujUPd 2026-12-06T16:55 13465645
+18. LIANG h649hR S2+S4
+   9ZmJ…HL1x sent 14.11M LIANG directly to Bjx6…PpMn on 2026-12-06 20:09 UTC. | 9ZmJ…HL1x and Bjx6…PpMn traded LIANG in the same block and direction 3 times.
+   A 9ZmJdA 2.171% amt=20835181 buys=25 sells=11 fund=Bjx63K 2026-09-09T18:37 0.136SOL wallet new=null tokIn=J7SLUM 2026-12-05T06:51 1462517
+   B Bjx63K 0.947% amt=9082586 buys=17 sells=5 fund=5ndLnE 2026-08-19T05:52 12.951SOL service new=null tokIn=J7SLUM 2026-12-05T06:58 1405109
+19. BRO 7k7Nm2 S1+S2
+   1 holder wallet received its first SOL from holder FBEN…jdHP around 2026-11-22 00:30 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | FBEN…jdHP sent 4.16M BRO directly to 9LFy…sjEn on 2026-12-05 02:32 UTC.
+   A 9LFy4j 0.759% amt=7586918 buys=5 sells=0 fund=FBENxP 2026-11-22T00:30 1.158SOL wallet new=null tokIn=3yaJPY 2026-12-05T02:26 1025210
+   B FBENxP 0.579% amt=5791702 buys=17 sells=0 fund=iGdFcQ 2026-08-02T15:22 21.954SOL service new=null tokIn=3yaJPY 2026-12-05T02:26 1076158
+20. 9LIVES 6iUizC S1+S2
+   1 holder wallet received its first SOL from holder 35h4…QJ3r around 2026-04-11 18:51 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | H7Bq…gpJd sent 6.50M 9LIVES directly to 35h4…QJ3r on 2026-12-02 07:17 UTC.
+   A H7BqSe 1.603% amt=16026084 buys=11 sells=0 fund=35h4rV 2026-04-11T18:51 0.200SOL wallet new=null tokIn=ARu4n5 2026-11-27T13:40 778280
+   B 35h4rV 1.000% amt=10000000 buys=? sells=? fund=7Fa6iJ 2026-02-25T19:29 0.200SOL wallet new=null tokIn=H7BqSe 2026-12-02T07:12 1000000
+21. BRO 7k7Nm2 S1+S2
+   1 holder wallet received its first SOL from holder 9NWs…RhXY around 2026-11-11 20:55 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 9NWs…RhXY sent 3.49M BRO directly to gnLD…Grjz on 2026-12-05 02:32 UTC.
+   A gnLDoy 0.545% amt=5454567 buys=3 sells=0 fund=9NWs6c 2026-11-11T20:55 0.228SOL wallet new=null tokIn=3yaJPY 2026-12-05T02:26 842609
+   B 9NWs6c 0.621% amt=6209914 buys=17 sells=0 fund=5tzFki 2026-10-28T10:09 86.521SOL service new=null tokIn=3yaJPY 2026-12-05T02:26 1005961
+22. Solve 22xfCg S2+S4
+   2 holder wallets received Solve from the same wallet BqRy…cgXy (not a pool, program or exchange). | 4Tu4…rdhr and 9BRh…8KUa traded Solve in the same block and direction 9 times.
+   A 9BRhoT 1.304% amt=13037815 buys=345 sells=126 fund=3ZRcsa 2026-10-11T11:09 2.068SOL wallet new=null tokIn=HDKLut 2026-11-30T17:01 38042
+   B 4Tu4P8 0.821% amt=8207629 buys=109 sells=48 fund=8EWGeT 2026-10-28T11:20 0.028SOL wallet new=null tokIn=2JcxpJ 2026-11-28T07:42 6145444
+23. 2027 E34jN7 S1+S2
+   1 holder wallet received its first SOL from holder 6TbD…ML1b around 2025-07-29 20:38 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 6TbD…ML1b sent 13.75M 2027 directly to 4NHY…oSHG on 2026-12-02 19:07 UTC.
+   A 4NHY8w 1.445% amt=13750883 buys=? sells=? fund=6TbDFs 2025-07-29T20:38 1.000SOL wallet new=null tokIn=6TbDFs 2026-12-02T19:06 13936496
+   B 6TbDFs 1.903% amt=18112733 buys=1 sells=0 fund=FF6uy8 2025-03-16T01:03 56.589SOL wallet new=null tokIn=HExNUg 2026-12-02T18:10 46731602
+24. DELIA 3gZmTY S1+S2
+   3 holder wallets received their first SOL from DxSH…gzAw between 2026-12-03 06:26 UTC and 2026-12-05 23:11 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 4 holder wallets received DELIA from the same wallet DxSH…gzAw (not a pool, program or exchange).
+   A DFQN7g 2.648% amt=25723103 buys=? sells=? fund=DxSHSN 2026-12-03T06:26 0.035SOL wallet new=true tokIn=DxSHSN 2026-12-03T06:25 2303805
+   B 5gZdB7 2.393% amt=23240103 buys=? sells=? fund=DxSHSN 2026-12-04T14:22 0.153SOL wallet new=true tokIn=DxSHSN 2026-12-04T13:55 2436971
+25. DELIA 3gZmTY S1+S2
+   3 holder wallets received their first SOL from DxSH…gzAw between 2026-12-03 06:26 UTC and 2026-12-05 23:11 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 4 holder wallets received DELIA from the same wallet DxSH…gzAw (not a pool, program or exchange).
+   A DFQN7g 2.648% amt=25723103 buys=? sells=? fund=DxSHSN 2026-12-03T06:26 0.035SOL wallet new=true tokIn=DxSHSN 2026-12-03T06:25 2303805
+   B FRcj5B 1.751% amt=17004733 buys=? sells=? fund=DxSHSN 2026-12-05T23:11 0.051SOL wallet new=true tokIn=DxSHSN 2026-12-05T23:10 6012937
+26. JOB HieHSq S1+S2
+   3 holder wallets received their first SOL from 2cFZ…Kh4N between 2026-08-30 22:05 UTC and 2026-09-01 21:39 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 37 holder wallets received JOB from the same wallet 4ASh…ue18 (not a pool, program or exchange).
+   A Emwta3 0.514% amt=5143142 buys=0 sells=29 fund=2cFZym 2026-09-01T21:39 0.886SOL wallet new=true tokIn=4AShct 2026-12-04T07:47 9623677
+   B A8dvSD 0.523% amt=5229049 buys=0 sells=40 fund=2cFZym 2026-08-30T22:05 1.939SOL wallet new=true tokIn=4AShct 2026-12-04T07:47 13165984
+27. MINT 1PPQkx S1+S2
+   4 holder wallets received their first SOL from holder DNeE…tJ7G between 2026-11-05 02:57 UTC and 2026-11-14 21:30 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; the fundings span more than 24 h. | 26 holder wallets received MINT from the same wallet 6MM4…eQ3r (not a pool, program or exchange).
+   A B9gybp 0.938% amt=9376243 buys=8 sells=1 fund=DNeESC 2026-11-05T02:57 0.002SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 11360133
+   B C8Yyf5 0.838% amt=8378259 buys=? sells=? fund=DNeESC 2026-11-14T21:30 0.020SOL wallet new=true tokIn=6MM4Xe 2026-11-24T11:06 6053399
+28. MINT 1PPQkx S1+S2
+   1 holder wallet received its first SOL from holder G8q9…DDuH around 2026-11-26 03:35 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 11 holder wallets received MINT from the same wallet GLKy…ZfKQ (not a pool, program or exchange).
+   A EQ8XPh 1.004% amt=10041854 buys=? sells=? fund=G8q9jA 2026-11-26T03:35 0.070SOL wallet new=null tokIn=G8q9jA 2026-11-26T03:36 1854003
+   B G8q9jA 0.614% amt=6140765 buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL service new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952
+29. Suzy HLXa8T S1+S2
+   1 holder wallet received its first SOL from holder 8BrD…RvX1 around 2026-12-04 15:19 UTC. Weak link (engine v1.1): direct funding merges only when every funded wallet was new and the fundings fall within 24 h; 1 of these wallets had activity before that funding (or it could not be checked). | 8BrD…RvX1 sent 15.47M Suzy directly to FFiM…RKPd on 2026-12-04 15:19 UTC.
+   A FFiMFe 1.558% amt=15465458 buys=? sells=? fund=8BrDCg 2026-12-04T15:19 1.500SOL wallet new=null tokIn=8BrDCg 2026-12-04T15:19 15465458
+   B 8BrDCg 0.962% amt=9549736 buys=51 sells=1 fund=6LY1Jz 2026-12-03T14:04 2.495SOL service new=null tokIn=8J8PNi 2026-12-04T12:30 43326
+30. Solve 22xfCg S2+S4
+   9BRh…8KUa sent 11.69M Solve directly to 4Tu4…rdhr on 2026-12-05 10:49 UTC. | 4Tu4…rdhr and 9BRh…8KUa traded Solve in the same block and direction 9 times.
+   A 9BRhoT 1.304% amt=13037815 buys=345 sells=126 fund=3ZRcsa 2026-10-11T11:09 2.068SOL wallet new=null tokIn=HDKLut 2026-11-30T17:01 38042
+   B 4Tu4P8 0.821% amt=8207629 buys=109 sells=48 fund=8EWGeT 2026-10-28T11:20 0.028SOL wallet new=null tokIn=2JcxpJ 2026-11-28T07:42 6145444

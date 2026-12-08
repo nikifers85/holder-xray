@@ -1,4 +1,4 @@
-import { factsV11, groupsV11 } from "./engine/v11";
+import { corroborateV12, factsV11, groupsV11, groupsV12 } from "./engine/v11";
 import { cg, type CgHolder, type CgPool } from "./coingecko";
 import { getDb, utcDay } from "./db";
 import { isOnCurve } from "./base58";
@@ -297,15 +297,15 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
 }
 
 /** Engine output for a stored report, with the UI toggles applied. */
-export type EngineVersion = "v1" | "v1.1";
+export type EngineVersion = "v1" | "v1.1" | "v1.2";
 
 /** v1 = the registered engine (groups stored at scan time). v1.1 = registry + stricter direct S1 (8-dic). */
 export function evaluate(report: Report, opts: { highConfidenceOnly: boolean; includeNonPersons: boolean; engine?: EngineVersion }) {
   const engine = opts.engine || "v1";
   const raw = factsFromReport(report);
-  const facts = engine === "v1.1" ? factsV11(raw) : raw;
-  const groups = engine === "v1.1" ? groupsV11(raw, report.groups) : report.groups;
-  const res = analyze(facts, groups, opts);
+  const facts = engine === "v1" ? raw : factsV11(raw);
+  const groups = engine === "v1.2" ? groupsV12(raw, report.groups) : engine === "v1.1" ? groupsV11(raw, report.groups) : report.groups;
+  const res = analyze(facts, groups, engine === "v1.2" ? { ...opts, corroborate: corroborateV12 } : opts);
   return { ...res, engine, summary: buildSummary(report.token.symbol, res.metrics, res.entities) };
 }
 

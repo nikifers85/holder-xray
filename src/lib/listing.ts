@@ -15,7 +15,7 @@ export interface ListedReport {
   linkedShare: number;
   synthetic: boolean;
   inCohort: boolean;
-  /** Engine v1.1 linked share counting only entities joined by S1 or by >= 2 signals. */
+  /** Engine v1.2 linked share (in v1.2 every merging entity is joined by S1 or by two independent signals). */
   strongLinkedShare: number;
   strongEntities: number;
   generatedAt: number;
@@ -32,11 +32,9 @@ export function listReports(): ListedReport[] {
   for (const r of rows) {
     try {
       const rep = JSON.parse(r.json) as Report;
-      const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+      const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
       const ax = holderAxis(rep, ev.entities);
-      // Rankings: entities joined by a v1.1 S1 link (manual precision 1.00 for relays and for direct
-      // funding of new wallets) or by >= 2 signals. S2-only and S3-only entities are not ranked (0.60-0.70
-      // and 0.07 in the v1.1 re-audit, docs/AUDIT-v1.1.md).
+      // Rankings: engine v1.2 entities (S1, or two independent signals; docs/AUDIT-v1.2.md).
       const strong = ev.entities.filter((e) => e.members.length >= 2 && (e.signals.includes("S1") || e.signals.length >= 2));
       const sx = holderAxis(rep, strong);
       out.push({

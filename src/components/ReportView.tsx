@@ -34,7 +34,7 @@ interface ApiReport {
     coverage: { persons: number; traced: number; fundedByService: number; funderUnknown: number; nonPerson: number; coverage: number };
   };
   operators?: Record<string, { id: string; otherTokens: number }>;
-  engine?: "v1" | "v1.1";
+  engine?: "v1" | "v1.1" | "v1.2";
   arrivals?: Record<string, { wallets: number; noDexBuys: number; byTransfer: number; senders: number; senderIsOwnFunder: number }>;
   coverageEngine?: { total: number; traced: number; unknown: number; service: number; nonPerson: number };
 }
@@ -528,7 +528,7 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
         )}
         <p className="mt-1 text-xs text-mute">
           Engine {data.engine ?? "v1"}
-          {data.engine === "v1.1" ? " (service registry, stricter direct-funding rule; the study's registered tests use v1)" : " (registered for the study)"} ·{" "}
+          {data.engine && data.engine !== "v1" ? " (product engine: only links with audited precision of 0.9 or more merge wallets; the study's registered tests use v1)" : " (registered for the study)"} ·{" "}
           <a href="/method#engine" className="underline hover:text-text">Method</a>
         </p>
       </div>

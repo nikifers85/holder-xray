@@ -11,7 +11,7 @@ export const metadata = { title: "Operator — Holder X-Ray" };
 const iso = (t: number | null) => (t ? new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "unknown");
 const ROLE: Record<string, string> = { funder: "funder", relay: "relay wallet", distributor: "sent the token", member: "holder wallet" };
 
-// Engine v1.1 operator (exploratory): tokens whose synthetic holder bases share an address that is neither a
+// Engine v1.2 operator (exploratory): tokens whose synthetic holder bases share an address that is neither a
 // listed service nor a multi-token trader.
 export default async function OperatorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,10 +20,10 @@ export default async function OperatorPage({ params }: { params: Promise<{ id: s
   if (!op) {
     return (
       <div className="max-w-2xl space-y-4">
-        <p className="text-sm uppercase tracking-[0.2em] text-ray">Operator · engine v1.1</p>
+        <p className="text-sm uppercase tracking-[0.2em] text-ray">Operator · engine v1.2</p>
         <h1 className="text-3xl font-semibold">No operator found</h1>
         <p className="text-mute">
-          <span className="num">{short(id)}</span> does not join two or more synthetic holder bases under engine v1.1. Operators from the first engine
+          <span className="num">{short(id)}</span> does not join two or more synthetic holder bases under engine v1.2. Operators from the first engine
           were withdrawn on 2026-12-08: they joined tokens through exchange wallets and wallets that trade many tokens.
         </p>
         <Link href="/" className="text-ray underline">Back to the home page</Link>
@@ -34,7 +34,7 @@ export default async function OperatorPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <p className="text-sm uppercase tracking-[0.2em] text-ray">Probable common operator · engine v1.1 · exploratory</p>
+        <p className="text-sm uppercase tracking-[0.2em] text-ray">Probable common operator · engine v1.2 · exploratory</p>
         <h1 className="text-3xl font-semibold">
           {op.tokens.length} tokens, {op.wallets} linked wallets
         </h1>
