@@ -59,9 +59,11 @@ export default function Method() {
       <h2 className="text-2xl font-semibold">6. Validation</h2>
       <p>
         On 7 December we audited the first 28 study scans by hand, without looking at any price after the cohort was frozen (
-        <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">AUDIT-2026-12-07.md</a>). Estimated
-        precision of the links: about 97&nbsp;% of linked wallets are corroborated by features the engine does not use (same funding minute, same
-        funding amount, same balance). The audit also found false negatives: in 11 of 28 tokens wallets with identical balances and synchronized
+        <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">AUDIT-2026-12-07.md</a>). In those 28
+        tokens about 97&nbsp;% of linked wallets were corroborated by features the engine does not use (same funding minute, same funding amount, same
+        balance). Over the full cohort of 250 the check corroborates 78&nbsp;% of wallets linked by S1 alone: above 90&nbsp;% when the funding went
+        through relay wallets, but only 13&nbsp;% when a busy, long-lived wallet funded the holders directly, the case most likely to produce false
+        links. The precision of S2 and S3 links is not measured by this check. The audit also found false negatives: in 11 of 28 tokens wallets with identical balances and synchronized
         funding were not linked, mostly because their funders were created hours earlier (outside the 10-minute relay rule) or the relay chain was longer
         than 2 steps. A token with no link is therefore not proof of independent holders.
       </p>
