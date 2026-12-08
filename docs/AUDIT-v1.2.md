@@ -1,4 +1,4 @@
-# Engine v1.2 — definition and audit (2026-12-08, ~14:00 UTC)
+# Engine v1.2 — definition and audit (2026-12-08, ~21:00–21:40 UTC)
 
 Defined on 2026-12-08 after the user's decision in the Addendum 8-dic (2). **When v1.2 was defined, the
 1-day outcome table was already public on /report.** The rule comes only from the link-precision audit of

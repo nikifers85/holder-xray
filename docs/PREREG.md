@@ -133,10 +133,11 @@ their tests are unchanged**; everything below is added.
 9. **Audit.** docs/AUDIT-2026-12-07.md documents the baseline scans (funders, relays, families, false
    negatives) without any post-T0 price data.
 
-### 2026-12-08 ~12:40 UTC — engine v1.1 (robustness) and an H2 data-handling fix
+### 2026-12-08 ~13:40 UTC — engine v1.1 (robustness) and an H2 data-handling fix
 
-Written after the 1-day horizon was collected (12:00 UTC). The 1-day prices were in the database while
-this was written, but no price, return, death or H2 table was opened; v1.1 was defined from funder and
+Written after the 1-day horizon was collected (12:00 UTC). The 1-day prices were in the database and the
+1-day table was shown on /report while this was written, but no price, return, death or H2 table was
+opened; v1.1 was defined from funder and
 wallet properties only. Details and audit: docs/AUDIT-v1.1.md.
 
 1. **What v1.1 changes and why.** An external review found that v1 treated the Kraken hot wallet
@@ -164,9 +165,9 @@ wallet properties only. Details and audit: docs/AUDIT-v1.1.md.
    change ("an entity counts as selling only if all its members' balances are known"); a closed token
    account is a real 0. Tests: `tests/h2flag.test.ts`.
 
-### 2026-12-08 ~14:10 UTC — engine v1.2 (robustness and product engine)
+### 2026-12-08 ~21:40 UTC — engine v1.2 (robustness and product engine)
 
-The whole truth about timing: v1.2 was defined on 2026-12-08 at about 14:00 UTC, **when the 1-day outcome
+The whole truth about timing: v1.2 was defined on 2026-12-08 between about 21:00 and 21:40 UTC (the user decided the rule at about 13:50 UTC), **when the 1-day outcome
 table was already published on /report** (deaths at 1 day, Q1 34/50 against Q5 7/50, opposite to H1). The
 rule comes only from the link-precision audit of v1.1 (docs/AUDIT-v1.1.md): a signal merges wallets on its
 own only if its audited precision is >= 0.9 (S1 through relays and S1 direct funding of new wallets within
@@ -175,7 +176,8 @@ independent signals keep merging because their own audit gave 29/30 (docs/AUDIT-
 merges. v1.2 is the product engine and is frozen until after the submission.
 
 - Confirmatory tests (H1, H2, H3) stay on **v1**.
-- **v1.1** (defined 8-dic ~12:00–12:40 UTC, after the 1-day horizon was collected but without opening any
-  outcome) and **v1.2** (defined 8-dic ~14:00 UTC, after the 1-day table was public) are published as
+- **v1.1** (defined 8-dic ~12:00–13:40 UTC, after the 1-day horizon was collected; the 1-day table was
+  already shown on /report from ~12:00 UTC, but it was not opened while v1.1 was written) and **v1.2**
+  (defined 8-dic ~21:00–21:40 UTC, with the 1-day table public and known) are published as
   robustness, each with its date and what was known when it was defined.
 - Family robustness and every threshold of the registered plan are unchanged.

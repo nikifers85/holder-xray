@@ -1,4 +1,4 @@
-# Exploratory analysis plan — 2026-12-08 (~14:20 UTC)
+# Exploratory analysis plan — 2026-12-08 (~21:35 UTC)
 
 **Written after the 1-day results were seen** (deaths at 1 day: Q1 34/50 against Q5 7/50, the opposite
 direction to H1) and **before the 3-, 5- and 7-day outcomes exist** (3 days is due 2026-12-10 11:53 UTC).

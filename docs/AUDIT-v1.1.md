@@ -1,9 +1,9 @@
 # Engine v1.1 — definition and re-audit (2026-12-08)
 
-Written on 2026-12-08 between 11:55 and 12:40 UTC from a copy of the production database taken at 11:40
-UTC. Engine v1.1 was designed from funder and wallet properties only: no price, return, death or other
-outcome table was read. The 1-day prices already existed in the production database when the design
-started (the 1-day horizon ran at 12:00 UTC); they were not opened.
+Written on 2026-12-08 between about 12:00 and 13:40 UTC from a copy of the production database taken at
+11:40 UTC. Engine v1.1 was designed from funder and wallet properties only: no price, return, death or
+other outcome table was read. The 1-day horizon ran at 12:00 UTC, so the 1-day prices were in the
+production database and the 1-day table was on /report while v1.1 was designed; they were not opened.
 
 ## 1. Why
 
