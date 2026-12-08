@@ -2,7 +2,7 @@
 
 Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cada sesión.
 
-## Estado (7-dic-2026, ~11:55 UTC)
+## Estado (8-dic-2026, ~13:45 UTC)
 - Producción: https://web-production-233c3bc1.up.railway.app (Railway, proyecto `holder-xray`,
   servicio `web`, volumen `hx-data` en `/data`). Repo público: https://github.com/nikifers85/holder-xray
 - Railway: project e8bc90f4-5755-43a9-bc7c-95a8a42666da · env dd82b264-486f-4e1a-8d7b-c41a7aeeb5ea ·
@@ -46,10 +46,22 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   B6 /method con umbrales exactos y validación, API (URLs absolutas, sin duplicados, redondeo), /report
   (H1–H3, tablas registradas/cobertura ≥ 50 %/familia/bootstrap, titular synthetic, histograma), home.
 
+- **Addendum 8-dic:** hotfix 09a1ccc (desplegado 13:36 UTC: home sin Serial operators/Entities on the move,
+  rankings solo cohorte, /operator en revisión, nota de precisión, H2 con saldo no leído = unknown, -100 %
+  verificados en cadena = ventas reales). h1 completo (280 filas; tick de 12:00:08, primer tick tras 11:53:55).
+  **Motor v1.1** 96d7a88: data/services.json (22 exchanges + 207 servicios heurísticos, 14 traders
+  multi-token), data/v11/first-activity.json (wallet nueva = 1.ª tx es el fondeo o ≤ 1 h antes), S1 directo
+  solo con wallets nuevas en ventanas de 24 h (si no, débil), relés igual. docs/AUDIT-v1.1.md: muestra manual
+  S1 relé 30/30, S1 directo 30/30, S2 directo 21/30, S2 remitente común 18/30, S3 2/30 (bots sniper
+  multi-token); sintéticas 42 → 41 (cae ANTx por Kraken). 5 operadores v1.1 / 20 tokens (23zMz… = QI,
+  CBUCKS, qrBTC, JOB, Blip). Nota PREREG 8-dic. Producto en v1.1; /report v1 y v1.1 lado a lado; Deep X-ray
+  con estado en servidor y precálculo de las 30 bases mayores (plan Helius gratuito: funded-by 403 →
+  muestra 60), un token por tick fuera de 10:53–12:53 y bajo el tope.
+
 ## Pendiente
-- Vigilar: escaneos base (tope de créditos), retrace/backfill/upstream tras el despliegue, snapshot del
-  8-dic, outcomes h1 (8-dic 11:53). No desplegar 10:53–12:53 UTC ni con el snapshot en marcha.
-- Tras el salto hacia arriba (upstream): número final de familias → /report y este fichero.
+- Vigilar: precálculo Deep X-ray (≈2–3k créditos/token, se reparte en 1–2 días por el tope de 80k), snapshot
+  diario, H2 a T0+48 h (9-dic 10:53 UTC; reintento hasta 12:53). No desplegar 10:53–12:53 UTC.
+- Posible v1.2 (decidir): ningún S3 a través de un trader multi-token (hallado en la muestra; no aplicado).
 - C: F3 12–13 dic (resultados a 5 d, plantillas a 7 d); 14-dic desde 12:00 UTC tests a 7 d, /report,
   README, capturas, vídeo; envío antes de 14-dic 20:00 UTC.
 - [F3] VALIDATION.md (≥12 tokens), Playwright e2e, Lighthouse, prueba del juez, README, vídeo, SUBMISSION.md.
@@ -69,6 +81,8 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - Skills de CoinGecko (global) y MCP `coingecko-docs` (ámbito usuario) para próximas sesiones.
 
 ## Llamadas de CoinGecko consumidas
+- 8-dic ~13:40 UTC: app 22.130 en total (15.449 el 7-dic, 6.681 el 8-dic). v1.1 no hizo llamadas a CoinGecko.
+  Helius 8-dic: 71.157 créditos en producción + 7.366 de scripts locales (registro y wallets nuevas).
 - 7-dic ~11:15 UTC: **4.484** en la cuenta (`/key`, script `npx tsx scripts/key-usage.ts`), de 500k;
   límite propio 200k antes del envío. Estimación restante del estudio: escaneos base ~85 × 250 ≈ 21k,
   snapshots 3 × 280/día ≈ 840/día, resultados + H2 ≈ 1,4k.
