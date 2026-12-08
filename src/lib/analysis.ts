@@ -5,7 +5,8 @@ import { cg } from "./coingecko";
 import { addressProfile, firstFunding, ownerBalance } from "./solana";
 import { evidenceFromCache } from "./evidence";
 import { EXCHANGES } from "./services";
-import { factsFromReport, loadReport, traceFunding, type Report } from "./scan";
+import { factsFromReport, loadReport, traceFunding, type EngineVersion, type Report } from "./scan";
+import { factsV11, groupsV11 } from "./engine/v11";
 import { buildLinkGroups } from "./engine/links";
 import { analyze } from "./engine/metrics";
 import type { ScanFacts } from "./engine/types";
@@ -19,7 +20,7 @@ const DAY = 24 * H;
 // ---------- exposure ----------
 
 /** Engine metrics using only evidence dated at or before T0 (PREREG §2). */
-export function exposureAsOf(report: Report, t0Ms: number) {
+export function exposureAsOf(report: Report, t0Ms: number, engine: EngineVersion = "v1") {
   const t0 = t0Ms / 1000;
   const f = factsFromReport(report);
   const facts: ScanFacts = {
@@ -32,6 +33,7 @@ export function exposureAsOf(report: Report, t0Ms: number) {
     now: Math.min(f.now, t0Ms),
   };
   const groups = buildLinkGroups(facts);
+  if (engine === "v1.1") return analyze(factsV11(facts), groupsV11(facts, groups));
   return analyze(facts, groups);
 }
 
@@ -415,7 +417,7 @@ function t0Balance(mint: string, members: string[], report: Report): Record<stri
   return Object.fromEntries(members.map((m) => [m, fromSnap.get(m) ?? fromReport.get(m) ?? null]));
 }
 
-export function tokenRows(): TokenRow[] {
+export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
   const file = loadCohortFile();
   if (!file) return [];
   const t0 = Date.parse(file.t0);
@@ -424,7 +426,7 @@ export function tokenRows(): TokenRow[] {
   const fam = tokenFamilies([...reports.values()].filter((r): r is Report => !!r), t0);
   return entries.map((e: CohortEntry) => {
     const r = reports.get(e.mint) || null;
-    const ex = r ? exposureAsOf(r, t0) : null;
+    const ex = r ? exposureAsOf(r, t0, engine) : null;
     const cov = r ? walletCoverage(r) : null;
     const sec = r && ex ? e2(ex, r) : null;
     const ret: Record<string, number | null> = {};
@@ -437,7 +439,10 @@ export function tokenRows(): TokenRow[] {
     let h2Flag: boolean | null = null;
     const h2 = getRow<{ entities: { id: string; members: string[] }[]; balances: Record<string, number | null> }>(`${e.mint}:h2`, "t48");
     if (h2 && r) {
-      h2Flag = h2FlagFor(h2.entities, t0Balance(e.mint, h2.entities.flatMap((x) => x.members), r), h2.balances);
+      // v1: the entities recorded at T0+48h. v1.1: its own entities (a subset of v1's members, so the
+      // recorded balances cover them; a member without a recorded balance is unknown).
+      const ents = engine === "v1" ? h2.entities : (ex?.entities || []).filter((x) => x.members.length >= 2).map((x) => ({ id: x.id, members: x.members }));
+      h2Flag = h2FlagFor(ents, t0Balance(e.mint, ents.flatMap((x) => x.members), r), h2.balances);
     }
     const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, "h7");
     const p48 = getRow<{ price: number | null }>(`${e.mint}:p48`, "t48");
@@ -569,9 +574,9 @@ function clusterBootstrap(rows: Row[], reps = 2000, seed = 20261207) {
 
 export const LAUNCHPAD_MIN_N = 20;
 
-export function computeStudy() {
+export function computeStudy(engineVersion: EngineVersion = "v1") {
   const file = loadCohortFile();
-  const rows = tokenRows();
+  const rows = tokenRows(engineVersion);
   const cohort = rows.filter((r) => r.group === "cohort");
   const control = rows.filter((r) => r.group === "control");
   const scanned = cohort.filter((r) => r.hidden !== null);
@@ -617,7 +622,7 @@ export function computeStudy() {
 
   return {
     t0: file?.t0 ?? null,
-    engine: { version: "v1", commit: "4b3983a" },
+    engine: engineVersion === "v1" ? { version: "v1", commit: "4b3983a", role: "registered" } : { version: "v1.1", commit: null, role: "robustness (PREREG 8-dic)" },
     n: { cohort: cohort.length, control: control.length, scanned: scanned.length, covered: covered.length },
     headline: {
       medianHidden: bootstrapMedian(hiddenVals),
@@ -648,9 +653,12 @@ export function computeStudy() {
   };
 }
 
-let studyCache: { at: number; value: ReturnType<typeof computeStudy> } | null = null;
-/** computeStudy() cached for 10 minutes (it re-runs the engine on every baseline report). */
-export function cachedStudy() {
-  if (!studyCache || Date.now() - studyCache.at > 10 * 60_000) studyCache = { at: Date.now(), value: computeStudy() };
-  return studyCache.value;
+const studyCache = new Map<EngineVersion, { at: number; value: ReturnType<typeof computeStudy> }>();
+/** computeStudy() cached for 10 minutes per engine (it re-runs the engine on every baseline report). */
+export function cachedStudy(engine: EngineVersion = "v1") {
+  const c = studyCache.get(engine);
+  if (c && Date.now() - c.at < 10 * 60_000) return c.value;
+  const value = computeStudy(engine);
+  studyCache.set(engine, { at: Date.now(), value });
+  return value;
 }

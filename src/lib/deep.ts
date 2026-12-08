@@ -2,15 +2,20 @@
 // a seeded random sample of tail wallets, first-funder tracing, and an ESTIMATE with a 95 % interval of
 // how many tail wallets share a root funder with this token's linked entities. Never part of the study:
 // stored under its own cache key, read by no study code.
-import { cacheGet, cacheSet, heliusCreditsToday } from "./db";
+import { cacheGet, cacheSet, getDb, heliusCreditsToday } from "./db";
 import { isOnCurve } from "./base58";
 import { allHoldersFromChain, HELIUS_CREDITS, rpcMode } from "./solana";
 import { evaluate, loadReport, traceFunding } from "./scan";
+import { isService } from "./engine/v11";
+import { holderAxis } from "./payload";
 import { rng } from "./stats";
 import { EXCHANGES } from "./services";
 
 export const DEEP_MAX_HOLDERS = 20_000;
-export const DEEP_SAMPLE = Number(process.env.DEEP_SAMPLE || 100);
+// Helius plan check 2026-12-08: /v1/wallet/{a}/funded-by answers 403 (paid plans only), so the key is on
+// the free plan: sample 60 wallets and precompute only the 30 largest v1.1 synthetic bases.
+export const DEEP_SAMPLE = Number(process.env.DEEP_SAMPLE || 60);
+export const DEEP_PRECOMPUTE = Number(process.env.DEEP_PRECOMPUTE || 30);
 const KEY = (mint: string) => `deep:v1:${mint}`;
 const TTL = 7 * 864e5;
 
@@ -47,10 +52,17 @@ function seedFor(mint: string) {
 }
 
 export function deepResult(mint: string): DeepResult | null {
-  return cacheGet<DeepResult>(KEY(mint), true)?.value ?? null;
+  const r = cacheGet<DeepResult>(KEY(mint), true)?.value ?? null;
+  // A run left "running" by a restart is reported as interrupted, never as running forever.
+  if (r && r.status === "running" && !running.has(mint) && Date.now() - r.startedAt > 30 * 60_000) return { ...r, status: "error", error: "interrupted (server restart); it will be run again" };
+  return r;
 }
 
 const running = new Set<string>();
+
+export function deepState(mint: string) {
+  return { eligibility: deepEligibility(mint), result: deepResult(mint), precomputed: deepTargets().includes(mint) };
+}
 
 export function deepEligibility(mint: string): { ok: boolean; reason?: string } {
   const r = loadReport(mint);
@@ -85,14 +97,15 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     const picked = idx.slice(0, Math.min(sample, tail.length)).map((i) => tail[i].owner);
     res.sampled = picked.length;
-    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
     const by = new Map(r.holders.map((h) => [h.address, h]));
     const topRoots = new Set(ev.entities.filter((e) => e.members.length >= 2).flatMap((e) => e.members.map((m) => by.get(m)?.funding).filter((f) => f?.rootKind === "wallet").map((f) => f!.root)));
     const rootOf = new Map<string, string>();
     for (const w of picked) {
       try {
         const t = await traceFunding(w);
-        if (t.fact) { res.traced++; if (t.fact.rootKind === "wallet") rootOf.set(w, t.fact.root); }
+        // Engine v1.1: a path through a registry service never links.
+        if (t.fact) { res.traced++; if (t.fact.rootKind === "wallet" && !t.fact.hops.some((a) => isService(a))) rootOf.set(w, t.fact.root); }
       } catch { /* an untraced wallet stays unknown */ }
     }
     const count = new Map<string, number>();
@@ -116,4 +129,35 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
     running.delete(mint);
   }
   return res;
+}
+
+/** The v1.1 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
+let targets: { at: number; list: string[] } | null = null;
+export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
+  if (targets && Date.now() - targets.at < 30 * 60_000) return targets.list.slice(0, limit);
+  const rows: { mint: string; wallets: number; pct: number }[] = [];
+  for (const { mint } of getDb().prepare("SELECT mint FROM reports").all() as { mint: string }[]) {
+    const r = loadReport(mint);
+    if (!r || r.market.holderCount === null || r.market.holderCount > DEEP_MAX_HOLDERS) continue;
+    const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+    const ax = holderAxis(r, ev.entities);
+    if (!ax.synthetic) continue;
+    rows.push({ mint, wallets: ax.largestEntityWallets, pct: Math.max(0, ...ev.entities.map((e) => e.pct)) });
+  }
+  targets = { at: Date.now(), list: rows.sort((a, b) => b.wallets - a.wallets || b.pct - a.pct).map((r) => r.mint) };
+  return targets.list.slice(0, limit);
+}
+
+/** Runs at most one missing precomputation (called from the job tick). */
+export async function precomputeDeep(canSpend: () => boolean, log: (s: string) => void): Promise<void> {
+  if (rpcMode() !== "helius" || process.env.DEEP_PRECOMPUTE === "0") return;
+  for (const mint of deepTargets()) {
+    const prev = deepResult(mint);
+    if (prev && (prev.status === "done" || prev.status === "running")) continue;
+    if (prev && prev.status === "error" && Date.now() - prev.startedAt < 6 * 3600_000) continue;
+    if (!canSpend()) return log("deep x-ray precompute paused: daily RPC cap");
+    const r = await runDeep(mint);
+    log(`deep x-ray ${mint} ${r.status} traced ${r.traced}/${r.sampled}`);
+    return;
+  }
 }

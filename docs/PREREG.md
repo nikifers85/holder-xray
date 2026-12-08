@@ -132,3 +132,34 @@ their tests are unchanged**; everything below is added.
    are shown as "insufficient sample".
 9. **Audit.** docs/AUDIT-2026-12-07.md documents the baseline scans (funders, relays, families, false
    negatives) without any post-T0 price data.
+
+### 2026-12-08 ~12:40 UTC — engine v1.1 (robustness) and an H2 data-handling fix
+
+Written after the 1-day horizon was collected (12:00 UTC). The 1-day prices were in the database while
+this was written, but no price, return, death or H2 table was opened; v1.1 was defined from funder and
+wallet properties only. Details and audit: docs/AUDIT-v1.1.md.
+
+1. **What v1.1 changes and why.** An external review found that v1 treated the Kraken hot wallet
+   (`6LY1JzAF…`, 1,000 transactions in 0.045 days) as the common funder of unrelated holders, because v1
+   keeps a hub as root when it is reached through relays. v1.1 adds a service registry
+   (`data/services.json`: 22 exchange wallets and 207 high-volume services found by age, activity and
+   fan-out across the scanned tokens); a registry address never joins wallets at any hop. S1 by direct
+   funding merges only when the funder is not a service, every funded wallet was new (its first
+   transaction is that funding or at most 1 hour before it) and the fundings fall within 24 h; otherwise
+   the link is weak (drawn, not merged). S1 through relays is unchanged. Wallets in the top 40 of >= 10
+   scanned tokens are labelled multi-token traders and never connect tokens.
+2. **Confirmatory tests stay on v1.** H1, H2 and H3 and their Holm families are computed on v1 as
+   registered. **H1–H3 are also published on v1.1, labelled robustness.** The v1 baselines at T0 are not
+   changed; v1.1 results are computed from the same stored evidence, without new calls, and stamped
+   "engine v1.1".
+3. **Family robustness unchanged.** The registered family definition (7-dic, point 7) and its two
+   robustness analyses stay as they are.
+4. **Operators are exploratory.** Grouping tokens into "operators" (v1.1 synthetic bases that share a
+   funder, relay, distributor or member wallet that is neither a service nor a multi-token trader) is
+   descriptive and exploratory. It is not part of any test.
+5. **H2 data handling (fix, not a rule change).** A member balance that could not be read at T0 + 48 h
+   is **unknown**, never 0, and is re-read until T0 + 50 h. The flag is true when a fully known entity
+   fell >= 10 %; false only when every entity is fully known and none fell; otherwise unknown (excluded
+   from the H2 test, and the count of unknowns is published). This implements point (3) of the 11:30 UTC
+   change ("an entity counts as selling only if all its members' balances are known"); a closed token
+   account is a real 0. Tests: `tests/h2flag.test.ts`.

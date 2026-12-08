@@ -4,6 +4,7 @@ import { isSolanaAddress } from "@/lib/base58";
 import { loadReport } from "@/lib/scan";
 import { reportPayload } from "@/lib/payload";
 import { ReportView } from "@/components/ReportView";
+import { deepState } from "@/lib/deep";
 
 export const dynamic = "force-dynamic";
 
@@ -21,5 +22,6 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
   if (!isSolanaAddress(mint)) notFound();
   const r = loadReport(mint);
   const initial = r ? reportPayload(r, { highConfidenceOnly: false, includeNonPersons: false }) : null;
-  return <ReportView mint={mint} initial={JSON.parse(JSON.stringify(initial))} />;
+  const deep = r ? deepState(mint) : null;
+  return <ReportView mint={mint} initial={JSON.parse(JSON.stringify(initial))} deep={deep ? JSON.parse(JSON.stringify(deep)) : null} />;
 }

@@ -1,0 +1,460 @@
+
+### S1-relay (810 links in the cohort, 30 sampled)
+1. UBF sinp3F size=39 via=8cVofiBz hub 1000tx/0.0d
+   A 128f3e 0.050% buys=? sells=? fund=BrXFx1>8cVofi(1relay) 2026-11-09T15:34 0.100SOL new=null tokIn=BrXFx1 2026-12-07T04:16 499012 outTx=0
+   B 2DQG9P 0.050% buys=? sells=? fund=ALam3Z>8cVofi(1relay) 2026-11-09T15:34 0.100SOL new=null tokIn=ALam3Z 2026-12-07T04:16 499012 outTx=0
+2. USAR Qmj2Lz size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A GpnotA 0.058% buys=4609 sells=3069 fund=7ydyxp>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=F5iK62 2026-12-07T09:14 541 outTx=120
+   B 2GTcq3 0.052% buys=? sells=? fund=AHyeoj>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=AHyeoj 2026-12-05T01:39 521864 outTx=0
+3. UBF 6Yn92E size=40 via=8X2PEDG2 hub 1000tx/0.1d
+   A 121P3t 1.004% buys=? sells=? fund=4z1iV9>8X2PED(1relay) 2026-11-09T18:30 0.100SOL new=null tokIn=G84PXz 2026-12-06T09:28 9941965 outTx=0
+   B 2TD7R8 1.004% buys=? sells=? fund=E6u97j>8X2PED(1relay) 2026-11-09T18:30 0.100SOL new=null tokIn=Av5y3X 2026-12-06T09:28 9941965 outTx=0
+4. UBF sinp3F size=39 via=8cVofiBz hub 1000tx/0.0d
+   A 128f3e 0.050% buys=? sells=? fund=BrXFx1>8cVofi(1relay) 2026-11-09T15:34 0.100SOL new=null tokIn=BrXFx1 2026-12-07T04:16 499012 outTx=0
+   B 299wVx 0.050% buys=? sells=? fund=EeBpKG>8cVofi(1relay) 2026-11-09T15:34 0.100SOL new=null tokIn=EeBpKG 2026-12-07T04:14 499012 outTx=0
+5. UOX dTt85W size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A GpnotA 0.165% buys=2498 sells=1670 fund=7ydyxp>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=87BrDz 2026-12-07T09:32 4569 outTx=120
+   B 2FRfSE 0.051% buys=? sells=? fund=DThhRY>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=DThhRY 2026-12-06T01:00 515146 outTx=1
+6. FODF vnnsWd size=2 via=5Adv4ZNq wallet 1000tx/8.9d
+   A EYJewc 0.045% buys=1 sells=0 fund=aPwbK1>5Adv4Z(1relay) 2026-09-27T07:25 0.200SOL new=null tokIn=aPwbK1 2026-12-01T09:56 85645 outTx=0
+   B 7uMKbd 0.045% buys=1 sells=0 fund=BfJMuQ>5Adv4Z(1relay) 2026-09-27T07:25 0.200SOL new=null tokIn=BfJMuQ 2026-12-01T09:56 85645 outTx=0
+7. ACR cZP2ZH size=37 via=6tPsqAhN wallet 1000tx/5.8d
+   A 3ix9oK 0.033% buys=1 sells=0 fund=3gTBUU>6tPsqA(1relay) 2026-11-09T17:54 0.020SOL new=null tokIn=3gTBUU 2026-12-05T07:10 332624 outTx=0
+   B 2w2p9B 0.033% buys=1 sells=0 fund=Ejety6>6tPsqA(1relay) 2026-11-09T17:52 0.020SOL new=null tokIn=Ejety6 2026-12-05T07:10 332624 outTx=0
+8. ABR 133GD7 size=39 via=iF5Re76L wallet 1000tx/3.4d
+   A EAE2Hh 0.045% buys=1 sells=0 fund=8yHsZ5>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=8yHsZ5 2026-12-01T02:29 92454 outTx=0
+   B CFdSZe 0.045% buys=1 sells=0 fund=F77rV5>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=F77rV5 2026-12-01T02:30 92454 outTx=0
+9. USOV unvAww size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A GpnotA 0.178% buys=1300 sells=853 fund=7ydyxp>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=4XUxq2 2026-12-07T09:37 8601 outTx=119
+   B 129ScS 0.051% buys=? sells=? fund=5RynYz>BQWVyc(1relay) 2026-11-09T17:47 0.030SOL new=null tokIn=5RynYz 2026-12-06T14:58 509791 outTx=0
+10. GOTF bcaUje size=37 via=6tPsqAhN wallet 1000tx/5.8d
+   A HoCN2h 0.046% buys=? sells=? fund=Bpb8ZQ>6tPsqA(1relay) 2026-11-09T17:52 0.020SOL new=null tokIn=Bpb8ZQ 2026-12-02T05:33 63043 outTx=0
+   B ChpC4c 0.033% buys=1 sells=0 fund=CNjcB4>6tPsqA(1relay) 2026-11-09T17:53 0.020SOL new=null tokIn=CNjcB4 2026-12-02T05:34 63043 outTx=0
+11. UBF UdRpeQ size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A CsfCi6 0.202% buys=1277 sells=848 fund=A2e6G9>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=2amLws 2026-12-07T09:33 11781 outTx=121
+   B 2FRfSE 0.051% buys=0 sells=2 fund=DThhRY>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=DThhRY 2026-12-06T14:36 509791 outTx=1
+12. UBF UdRpeQ size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A CsfCi6 0.202% buys=1277 sells=848 fund=A2e6G9>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=2amLws 2026-12-07T09:33 11781 outTx=121
+   B 26iR3Z 0.051% buys=0 sells=2 fund=EWmhPT>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=EWmhPT 2026-12-06T14:36 509791 outTx=1
+13. UBF UdRpeQ size=39 via=BQWVycQJ hub 1000tx/0.0d
+   A CsfCi6 0.202% buys=1277 sells=848 fund=A2e6G9>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=2amLws 2026-12-07T09:33 11781 outTx=121
+   B 26p7gX 0.051% buys=0 sells=2 fund=2sp5hN>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=2sp5hN 2026-12-06T14:36 509791 outTx=1
+14. USOV rpr3eF size=38 via=5BKz3dwu hub 1000tx/0.0d
+   A 482Fvm 0.052% buys=2 sells=0 fund=8F92ea>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:38 1 outTx=0
+   B 133LcW 0.052% buys=2 sells=0 fund=C2U6nu>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:43 1 outTx=0
+15. USFF H1tVfb size=39 via=UENN43aJ hub 1000tx/0.0d
+   A HgWuNs 0.023% buys=? sells=? fund=7vFqVN>UENN43(1relay) 2026-10-22T18:02 0.101SOL new=null tokIn=75NYJL 2026-12-04T09:17 226890 outTx=0
+   B 1KrSvu 0.023% buys=? sells=? fund=2GheEo>UENN43(1relay) 2026-10-22T18:02 0.101SOL new=null tokIn=6mU1Rk 2026-12-04T09:14 226890 outTx=0
+16. GOTF QX6cwd size=39 via=HoNaJGuZ hub 1000tx/0.4d
+   A FuRiKG 0.050% buys=1 sells=0 fund=pU8rTN>HoNaJG(1relay) 2026-11-09T16:33 0.030SOL new=null tokIn=pU8rTN 2026-12-04T13:20 498719 outTx=0
+   B 9c9hfT 0.050% buys=1 sells=0 fund=EDqQBr>HoNaJG(1relay) 2026-11-09T16:33 0.047SOL new=null tokIn=EDqQBr 2026-12-04T13:20 498719 outTx=0
+17. ACR ZsSX4c size=39 via=iF5Re76L wallet 1000tx/3.4d
+   A EAE2Hh 0.045% buys=1 sells=0 fund=8yHsZ5>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=8yHsZ5 2026-12-06T01:59 449108 outTx=0
+   B BXqCkT 0.045% buys=1 sells=0 fund=AE84KX>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=AE84KX 2026-12-06T01:59 449108 outTx=0
+18. USOV FBZjKf size=39 via=4yUWeyXH hub 1000tx/0.0d
+   A 6bFAXy 0.050% buys=? sells=? fund=6UrMVU>4yUWey(1relay) 2026-10-08T03:38 0.101SOL new=null tokIn=8Enzyc 2026-12-07T07:12 498268 outTx=0
+   B 2C2YRK 0.050% buys=? sells=? fund=59DadN>4yUWey(1relay) 2026-10-08T03:38 0.101SOL new=null tokIn=BWx8rN 2026-12-07T07:12 498268 outTx=0
+19. ABR 133GD7 size=39 via=iF5Re76L wallet 1000tx/3.4d
+   A EAE2Hh 0.045% buys=1 sells=0 fund=8yHsZ5>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=8yHsZ5 2026-12-01T02:29 92454 outTx=0
+   B DA5zhs 0.045% buys=1 sells=0 fund=AfgKsv>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=AfgKsv 2026-12-01T02:30 92454 outTx=0
+20. DOF 14oEGH size=38 via=BQWVycQJ hub 1000tx/0.0d
+   A GpnotA 0.431% buys=4637 sells=3084 fund=7ydyxp>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=4FPcC9 2026-12-07T09:32 2769 outTx=121
+   B 1vHb8n 0.051% buys=? sells=? fund=6MUJ6p>BQWVyc(1relay) 2026-11-09T17:47 0.030SOL new=null tokIn=6MUJ6p 2026-12-05T01:38 511296 outTx=0
+21. UBF rYqwq9 size=38 via=5BKz3dwu hub 1000tx/0.0d
+   A 34jRaG 0.052% buys=2 sells=0 fund=3UkMEb>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=8zPeAq 2026-12-07T06:47 1 outTx=0
+   B 4PniL4 0.052% buys=2 sells=0 fund=Guavtx>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=8zPeAq 2026-12-07T06:48 1 outTx=0
+22. QRL F4Ji4Z size=20 via=J2gjsKVQ hub 1000tx/0.0d
+   A GjFTjQ 15.069% buys=1234 sells=1235 fund=HdLjBY>J2gjsK(1relay) 2026-11-20T01:42 75.000SOL new=null tokIn=4vvTL9 2026-12-07T10:56 3149160 outTx=222
+   B BNrLt9 0.496% buys=1229 sells=1230 fund=2HDg8h>J2gjsK(1relay) 2026-11-20T01:42 75.000SOL new=null tokIn=4vvTL9 2026-12-07T10:55 2816026 outTx=224
+23. NOAF kzJsbT size=38 via=BQWVycQJ hub 1000tx/0.0d
+   A GpnotA 0.064% buys=2174 sells=1438 fund=7ydyxp>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=47ubEV 2026-12-07T09:29 2104 outTx=120
+   B 1341Dv 0.055% buys=? sells=? fund=529Yjm>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=529Yjm 2026-12-06T04:43 548471 outTx=1
+24. USOV rpr3eF size=38 via=5BKz3dwu hub 1000tx/0.0d
+   A 482Fvm 0.052% buys=2 sells=0 fund=8F92ea>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:38 1 outTx=0
+   B 4MkFbZ 0.052% buys=2 sells=0 fund=7b32YR>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:37 1 outTx=0
+25. USOV rpr3eF size=38 via=5BKz3dwu hub 1000tx/0.0d
+   A 482Fvm 0.052% buys=2 sells=0 fund=8F92ea>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:38 1 outTx=0
+   B AS82qX 0.052% buys=2 sells=0 fund=BJEyVs>5BKz3d(1relay) 2026-11-09T17:24 0.010SOL new=null tokIn=744K1j 2026-12-07T03:39 1 outTx=0
+26. USFF H1tVfb size=39 via=UENN43aJ hub 1000tx/0.0d
+   A HgWuNs 0.023% buys=? sells=? fund=7vFqVN>UENN43(1relay) 2026-10-22T18:02 0.101SOL new=null tokIn=75NYJL 2026-12-04T09:17 226890 outTx=0
+   B 1ii9As 0.023% buys=? sells=? fund=2qZzAg>UENN43(1relay) 2026-10-22T18:02 0.101SOL new=null tokIn=4pzFe6 2026-12-04T09:13 226890 outTx=0
+27. USFF pReAW4 size=37 via=6tPsqAhN wallet 1000tx/5.8d
+   A 4qoF15 0.033% buys=1 sells=0 fund=8v36xR>6tPsqA(1relay) 2026-11-09T17:53 0.020SOL new=null tokIn=8v36xR 2026-12-05T01:10 331891 outTx=0
+   B 6DazTN 0.033% buys=1 sells=0 fund=AzPuNf>6tPsqA(1relay) 2026-11-09T17:54 0.020SOL new=null tokIn=AzPuNf 2026-12-05T01:11 331891 outTx=0
+28. GOTF bcaUje size=37 via=6tPsqAhN wallet 1000tx/5.8d
+   A HoCN2h 0.046% buys=? sells=? fund=Bpb8ZQ>6tPsqA(1relay) 2026-11-09T17:52 0.020SOL new=null tokIn=Bpb8ZQ 2026-12-02T05:33 63043 outTx=0
+   B 2sg2ft 0.033% buys=1 sells=0 fund=8GBHJC>6tPsqA(1relay) 2026-11-09T17:53 0.020SOL new=null tokIn=8GBHJC 2026-12-02T05:34 63043 outTx=0
+29. USFF JX4E4f size=38 via=BQWVycQJ hub 1000tx/0.0d
+   A CsfCi6 0.264% buys=4642 sells=3095 fund=A2e6G9>BQWVyc(1relay) 2026-11-09T17:47 100.000SOL new=null tokIn=BKAZX5 2026-12-07T09:33 2170 outTx=120
+   B 12yWYa 0.052% buys=? sells=? fund=7wNaWA>BQWVyc(1relay) 2026-11-09T17:46 0.030SOL new=null tokIn=7wNaWA 2026-12-05T01:36 515962 outTx=0
+30. ACR ZsSX4c size=39 via=iF5Re76L wallet 1000tx/3.4d
+   A EAE2Hh 0.045% buys=1 sells=0 fund=8yHsZ5>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=8yHsZ5 2026-12-06T01:59 449108 outTx=0
+   B 3hTKV1 0.045% buys=1 sells=0 fund=4YYmj9>iF5Re7(1relay) 2026-11-09T17:22 0.100SOL new=null tokIn=4YYmj9 2026-12-06T01:59 449108 outTx=0
+
+### S1-direct (417 links in the cohort, 30 sampled)
+1. GOTF Gotf2j size=40 via=HbR9y2WH wallet 16tx/0.0d
+   A 7utUUs 2.345% buys=5017 sells=4755 fund=HbR9y2 2026-11-23T03:35 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:49 2255 outTx=153
+   B 3EZQMv 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+2. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B AxBRYB 0.978% buys=135 sells=68 fund=6iTTuZ 2025-01-12T14:31 3.371SOL new=true tokIn=DfbwTp 2026-11-28T02:38 8977682 outTx=68
+3. MONERO 4VGszA size=18 via=DH23s4Br wallet 1000tx/244.5d
+   A 52WsQ9 0.000% buys=4 sells=0 fund=DH23s4 2026-11-26T09:18 0.100SOL new=true tokIn=HDBf66 2026-12-06T12:01 0 outTx=0
+   B 5U2HdE 0.000% buys=4 sells=0 fund=DH23s4 2026-11-26T09:18 0.100SOL new=true tokIn=HDBf66 2026-12-06T12:03 0 outTx=0
+4. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B GeB1Pv 1.022% buys=265 sells=52 fund=6iTTuZ 2025-01-12T14:31 4.036SOL new=true tokIn=BwZQQS 2026-11-28T04:04 7219 outTx=51
+5. G0TF Gotf9D size=40 via=9avHdWoE wallet 17tx/4.0d
+   A GdSM5n 2.227% buys=1417 sells=1539 fund=9avHdW 2026-12-03T17:16 0.100SOL new=true tokIn=HLnpSz 2026-12-07T12:29 931 outTx=159
+   B 3JrrZC 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+6. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B A6uFxh 1.132% buys=312 sells=61 fund=6iTTuZ 2025-01-12T14:31 3.371SOL new=true tokIn=BwZQQS 2026-12-02T07:23 11984 outTx=42
+7. USOV Gd3Ev3 size=20 via=GHzXSQLA wallet 776tx/2.3d
+   A Cth9JS 0.049% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:58 0.002SOL new=true tokIn=6X8h1n 2026-12-07T01:07 199 outTx=0
+   B 4p76mP 0.049% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:59 0.002SOL new=true tokIn=6X8h1n 2026-12-07T01:16 200 outTx=0
+8. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B J3Nwzj 1.078% buys=167 sells=63 fund=6iTTuZ 2025-01-12T14:31 4.131SOL new=true tokIn=6DRvwz 2026-11-28T02:38 9918201 outTx=63
+9. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B JBfPeA 1.237% buys=164 sells=76 fund=6iTTuZ 2025-01-12T14:31 6.647SOL new=true tokIn=81cnso 2026-11-28T02:38 11457233 outTx=76
+10. NOAF noafKh size=40 via=BXEbBGfz wallet 16tx/0.0d
+   A DSrETk 2.958% buys=4605 sells=3732 fund=BXEbBG 2026-11-23T06:44 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:47 2713 outTx=154
+   B 6tejsV 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+11. G0TF Gotf9D size=40 via=9avHdWoE wallet 17tx/4.0d
+   A GdSM5n 2.227% buys=1417 sells=1539 fund=9avHdW 2026-12-03T17:16 0.100SOL new=true tokIn=HLnpSz 2026-12-07T12:29 931 outTx=159
+   B 578VHW 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+12. QI C4e4Z9 size=4 via=23zMzpgo wallet 1000tx/6.7d
+   A 3dQp6d 0.500% buys=0 sells=31 fund=23zMzp 2026-09-03T18:36 0.007SOL new=true tokIn=A47nds 2026-12-04T00:21 9750958 outTx=31
+   B 2xBUDr 0.488% buys=0 sells=38 fund=23zMzp 2026-09-03T21:13 0.038SOL new=true tokIn=A47nds 2026-12-04T00:21 13038316 outTx=38
+13. hacked FK7bc3 size=3 via=ESjoTTNL wallet 1000tx/25.7d
+   A 29AuBV 0.604% buys=14 sells=7 fund=ESjoTT 2025-02-22T10:51 0.200SOL new=true tokIn=82cD6m 2026-11-28T01:56 4230 outTx=3
+   B EBGSYf 0.978% buys=8 sells=2 fund=ESjoTT 2025-02-22T14:38 0.800SOL new=true tokIn=ESjoTT 2026-12-05T22:12 9770000 outTx=2
+14. CBUCKS 6c4wWi size=2 via=6LFAEPsb wallet 549tx/2.8d
+   A JCh23r 0.500% buys=0 sells=31 fund=6LFAEP 2026-08-27T21:56 0.008SOL new=true tokIn=6SLvbf 2026-12-04T04:11 10178081 outTx=31
+   B HNv2iV 0.527% buys=0 sells=44 fund=6LFAEP 2026-08-27T23:46 0.007SOL new=true tokIn=6SLvbf 2026-12-04T04:11 13642086 outTx=44
+15. G0TF Gotf9D size=40 via=9avHdWoE wallet 17tx/4.0d
+   A GdSM5n 2.227% buys=1417 sells=1539 fund=9avHdW 2026-12-03T17:16 0.100SOL new=true tokIn=HLnpSz 2026-12-07T12:29 931 outTx=159
+   B A6Nfnw 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+16. NOAF noafKh size=40 via=BXEbBGfz wallet 16tx/0.0d
+   A DSrETk 2.958% buys=4605 sells=3732 fund=BXEbBG 2026-11-23T06:44 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:47 2713 outTx=154
+   B 9A7svk 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+17. NOAF noafKh size=40 via=BXEbBGfz wallet 16tx/0.0d
+   A DSrETk 2.958% buys=4605 sells=3732 fund=BXEbBG 2026-11-23T06:44 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:47 2713 outTx=154
+   B 7wxZkf 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+18. ConConAI UqXzWA size=19 via=GHzXSQLA wallet 776tx/2.3d
+   A AfhPgN 0.048% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:58 0.002SOL new=true tokIn=mQmFUd 2026-12-06T16:13 491 outTx=0
+   B CmVBET 0.048% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:59 0.002SOL new=true tokIn=mQmFUd 2026-12-06T16:06 493 outTx=0
+19. murph BwgcBr size=2 via=4Sj7jGeo wallet 1000tx/12.8d
+   A 63K249 0.701% buys=20 sells=14 fund=4Sj7jG 2025-06-19T16:25 0.200SOL new=true tokIn=4Sj7jG 2026-11-25T12:21 3263585 outTx=16
+   B 4Sj7jG 2.236% buys=19 sells=11 fund=2AQdpH 2024-01-28T12:40 0.650SOL new=null tokIn=EyZAYX 2026-11-22T21:02 10100146 outTx=24
+20. G0TF Gotf9D size=40 via=9avHdWoE wallet 17tx/4.0d
+   A GdSM5n 2.227% buys=1417 sells=1539 fund=9avHdW 2026-12-03T17:16 0.100SOL new=true tokIn=HLnpSz 2026-12-07T12:29 931 outTx=159
+   B 4UJb2d 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+21. T37 8LxoNf size=33 via=3EQJe11U wallet 1000tx/38.7d
+   A 45fVA5 0.170% buys=39 sells=26 fund=3EQJe1 2026-10-22T10:37 3.169SOL new=true tokIn=FQkMFN 2026-12-07T10:42 658905 outTx=78
+   B CMe9S1 0.139% buys=39 sells=31 fund=3EQJe1 2026-10-22T10:46 3.186SOL new=true tokIn=FQkMFN 2026-12-07T10:42 121733 outTx=93
+22. Roth BHjvyk size=15 via=dHRE7zvZ wallet 1000tx/13.9d
+   A BdR9W2 0.000% buys=1 sells=0 fund=dHRE7z 2026-10-27T08:26 0.028SOL new=true tokIn=EmaEJM 2026-12-07T06:51 251 outTx=0
+   B C8mmLH 0.000% buys=1 sells=0 fund=dHRE7z 2026-10-27T08:59 0.026SOL new=true tokIn=EmaEJM 2026-12-07T06:54 239 outTx=0
+23. T37 FPz2X3 size=36 via=HgjzMuCQ wallet 1000tx/78.8d
+   A 8NKh6m 0.200% buys=50 sells=34 fund=HgjzMu 2026-09-12T16:30 1.700SOL new=true tokIn=Cbj5Tw 2026-12-07T10:41 2321432 outTx=102
+   B Bf6EdW 0.106% buys=48 sells=33 fund=HgjzMu 2026-09-12T16:30 1.700SOL new=true tokIn=Cbj5Tw 2026-12-07T10:41 568791 outTx=99
+24. T37 8LxoNf size=33 via=3EQJe11U wallet 1000tx/38.7d
+   A 45fVA5 0.170% buys=39 sells=26 fund=3EQJe1 2026-10-22T10:37 3.169SOL new=true tokIn=FQkMFN 2026-12-07T10:42 658905 outTx=78
+   B Bg5J1U 0.143% buys=51 sells=37 fund=3EQJe1 2026-10-22T10:42 3.130SOL new=true tokIn=FQkMFN 2026-12-07T10:42 690335 outTx=111
+25. UBF xPT1WL size=15 via=GHzXSQLA wallet 776tx/2.3d
+   A 2j4t58 0.049% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:58 0.002SOL new=true tokIn=kFzbbU 2026-12-07T01:18 46 outTx=0
+   B 4E8uWh 0.049% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:59 0.002SOL new=true tokIn=kFzbbU 2026-12-07T01:15 46 outTx=0
+26. GOTF Gotf2j size=40 via=HbR9y2WH wallet 16tx/0.0d
+   A 7utUUs 2.345% buys=5017 sells=4755 fund=HbR9y2 2026-11-23T03:35 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:49 2255 outTx=153
+   B 2E1WSa 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+27. NOAF noafKh size=40 via=BXEbBGfz wallet 16tx/0.0d
+   A DSrETk 2.958% buys=4605 sells=3732 fund=BXEbBG 2026-11-23T06:44 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:47 2713 outTx=154
+   B 9AHs42 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+28. ConConAI UqXzWA size=19 via=GHzXSQLA wallet 776tx/2.3d
+   A AfhPgN 0.048% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:58 0.002SOL new=true tokIn=mQmFUd 2026-12-06T16:13 491 outTx=0
+   B 6ZtBwH 0.048% buys=1 sells=0 fund=GHzXSQ 2026-04-15T15:58 0.002SOL new=true tokIn=mQmFUd 2026-12-06T15:48 489 outTx=0
+29. WOFI GWWSMC size=36 via=6iTTuZem wallet 1000tx/13.8d
+   A 6nMZ6V 1.423% buys=354 sells=58 fund=6iTTuZ 2025-01-12T14:31 3.608SOL new=true tokIn=BwZQQS 2026-11-30T06:46 2398 outTx=44
+   B Aiiw48 0.988% buys=160 sells=62 fund=6iTTuZ 2025-01-12T14:31 3.228SOL new=true tokIn=54pKAW 2026-11-28T02:38 9063184 outTx=62
+30. NOAF noafKh size=40 via=BXEbBGfz wallet 16tx/0.0d
+   A DSrETk 2.958% buys=4605 sells=3732 fund=BXEbBG 2026-11-23T06:44 0.100SOL new=true tokIn=HLnpSz 2026-12-07T02:47 2713 outTx=154
+   B 9gyHEf 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+
+### S2-direct (321 links in the cohort, 30 sampled)
+1. MINT 1PPQkx size=2 via=- 
+   A GLKykF 0.392% buys=394 sells=0 fund=AobVSw 2024-01-27T02:29 9.191SOL new=null tokIn=F7p3dF 2026-11-30T23:21 11241 outTx=128
+   B G8q9jA 0.614% buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952 outTx=14
+2. TEST Wd77xH size=2 via=- 
+   A Cj3DSw 1.304% buys=6 sells=0 fund=FHpcNS 2026-12-04T18:29 0.080SOL new=null tokIn=5GgUA8 2026-12-06T03:12 13094147 outTx=2
+   B GoST7h 1.344% buys=1 sells=0 fund=iGdFcQ 2026-07-09T17:51 1.715SOL new=null tokIn=B6n7yB 2026-12-07T09:56 5000000 outTx=0
+3. MINT 1PPQkx size=2 via=- 
+   A 9vJcST 0.382% buys=3 sells=0 fund=AdGhj9>HBQ2TC(1relay) 2026-11-06T23:36 1.100SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 2336021 outTx=2
+   B EAsY4R 1.026% buys=1 sells=0 fund=DNeESC 2026-11-06T19:28 0.012SOL new=true tokIn=GLKykF 2026-11-25T19:38 318177 outTx=201
+4. Wow 4jPVfK size=2 via=- 
+   A 8nBh8w 2.982% buys=35 sells=1 fund=DpiU91 2024-02-08T06:46 0.500SOL new=null tokIn=EvffEq 2026-11-25T11:20 7762364 outTx=5
+   B 5DVc3A 1.008% buys=1 sells=0 fund=8nBh8w 2026-02-06T05:11 1.000SOL new=null tokIn=8nBh8w 2026-12-01T20:29 8000000 outTx=0
+5. ACR BjUnrJ size=2 via=- 
+   A Akb1e2 4.600% buys=? sells=? fund=DQjgho>BmFdpr(1relay) 2026-12-05T03:16 5.322SOL new=null tokIn=- outTx=102
+   B 3xvr6e 0.940% buys=? sells=? fund=none tokIn=Akb1e2 2026-12-05T03:27 9400000 outTx=0
+6. CYCT DPSzV4 size=2 via=- 
+   A 2MX28p 16.894% buys=? sells=? fund=2k5aGF 2026-11-21T07:33 1.500SOL new=null tokIn=7Ri6KA 2026-12-07T01:29 95 outTx=0
+   B ATk11h 0.763% buys=? sells=? fund=none tokIn=2MX28p 2026-12-01T02:29 228933 outTx=0
+7. hacked FK7bc3 size=2 via=- 
+   A ESjoTT 1.014% buys=112 sells=11 fund=ASTyfS 2024-01-12T18:54 3.880SOL new=null tokIn=DcwXjo 2026-11-25T13:45 2215413 outTx=3
+   B EBGSYf 0.978% buys=8 sells=2 fund=ESjoTT 2025-02-22T14:38 0.800SOL new=true tokIn=ESjoTT 2026-12-05T22:12 9770000 outTx=2
+8. DUCK 7jx6yA size=2 via=- 
+   A 2vgV9W 2.002% buys=2 sells=0 fund=AeBwzt 2024-11-24T15:52 0.060SOL new=null tokIn=ARu4n5 2026-12-01T13:40 5759658 outTx=2
+   B Fubk5W 0.597% buys=10 sells=9 fund=DsVmvF 2026-08-20T17:33 1.084SOL new=null tokIn=2vgV9W 2026-12-02T19:53 25861 outTx=9
+9. ACR BjUnrJ size=2 via=- 
+   A Akb1e2 4.600% buys=? sells=? fund=DQjgho>BmFdpr(1relay) 2026-12-05T03:16 5.322SOL new=null tokIn=- outTx=102
+   B 76bWhL 0.940% buys=? sells=? fund=none tokIn=Akb1e2 2026-12-05T03:27 9400000 outTx=0
+10. BRS BRSxQR size=2 via=- 
+   A TFd8fQ 0.007% buys=0 sells=3 fund=6DiQf4 2024-03-18T02:57 0.030SOL new=null tokIn=3USzwP 2026-11-21T17:11 200 outTx=8
+   B 3AUUrd 0.012% buys=? sells=? fund=TFd8fQ 2024-09-20T02:34 0.010SOL new=null tokIn=TFd8fQ 2026-11-12T11:20 101 outTx=2
+11. Phil Ba1sut size=2 via=- 
+   A 8kbTpj 2.111% buys=7 sells=0 fund=GJRs4F 2024-11-17T15:31 0.171SOL new=null tokIn=ARu4n5 2026-12-02T22:57 12118345 outTx=3
+   B 49WDNB 1.057% buys=1 sells=0 fund=none tokIn=ARu4n5 2026-12-02T04:05 817698 outTx=0
+12. UBF 34LKKD size=2 via=- 
+   A FaZDVm 4.521% buys=? sells=? fund=BmFdpr 2026-12-05T10:12 4.966SOL new=null tokIn=2mENdP 2026-12-07T15:30 2899 outTx=102
+   B 4xUnnm 0.940% buys=? sells=? fund=none tokIn=FaZDVm 2026-12-05T10:31 9400000 outTx=0
+13. UBF 34LKKD size=2 via=- 
+   A FaZDVm 4.521% buys=? sells=? fund=BmFdpr 2026-12-05T10:12 4.966SOL new=null tokIn=2mENdP 2026-12-07T15:30 2899 outTx=102
+   B 6qP6Df 0.940% buys=? sells=? fund=none tokIn=FaZDVm 2026-12-05T10:31 9400000 outTx=0
+14. BRS BRSxQR size=2 via=- 
+   A 9eEq3F 0.037% buys=? sells=? fund=AQsh9j 2026-08-07T07:12 0.050SOL new=false tokIn=CvGBoU 2026-11-09T14:57 2851 outTx=42
+   B 3yts8s 0.012% buys=? sells=? fund=none tokIn=9eEq3F 2026-11-09T18:55 99 outTx=0
+15. ACR BjUnrJ size=2 via=- 
+   A Akb1e2 4.600% buys=? sells=? fund=DQjgho>BmFdpr(1relay) 2026-12-05T03:16 5.322SOL new=null tokIn=- outTx=102
+   B 7Esih8 0.940% buys=? sells=? fund=none tokIn=Akb1e2 2026-12-05T03:27 9400000 outTx=0
+16. LOR FL5YCL size=2 via=- 
+   A 4KEA2H 5.393% buys=1 sells=0 fund=9FeysP 2026-12-05T17:48 0.259SOL new=null tokIn=DrpteG 2026-12-05T18:01 107966111 outTx=2
+   B G1g2YP 5.403% buys=? sells=? fund=none tokIn=4KEA2H 2026-12-06T00:12 100000 outTx=0
+17. GARY DxTdzV size=2 via=- 
+   A Bm6ox9 2.502% buys=1 sells=0 fund=8DfHuY 2026-12-06T16:37 1.999SOL new=null tokIn=CYygCu 2026-12-06T20:03 130000000 outTx=12
+   B FiAeEg 1.225% buys=? sells=? fund=Bdpawx 2026-08-17T04:37 0.663SOL new=null tokIn=Bm6ox9 2026-12-06T22:48 12000000 outTx=0
+18. UBF 34LKKD size=2 via=- 
+   A FaZDVm 4.521% buys=? sells=? fund=BmFdpr 2026-12-05T10:12 4.966SOL new=null tokIn=2mENdP 2026-12-07T15:30 2899 outTx=102
+   B BPVVML 0.950% buys=? sells=? fund=none tokIn=FaZDVm 2026-12-05T14:16 9500000 outTx=0
+19. TEST Wd77xH size=2 via=- 
+   A Cj3DSw 1.304% buys=6 sells=0 fund=FHpcNS 2026-12-04T18:29 0.080SOL new=null tokIn=5GgUA8 2026-12-06T03:12 13094147 outTx=2
+   B B6n7yB 0.899% buys=6 sells=1 fund=HckQ93 2026-12-06T11:00 0.015SOL new=null tokIn=Cj3DSw 2026-12-06T10:53 15000000 outTx=2
+20. CYCT DPSzV4 size=2 via=- 
+   A 2MX28p 16.894% buys=? sells=? fund=2k5aGF 2026-11-21T07:33 1.500SOL new=null tokIn=7Ri6KA 2026-12-07T01:29 95 outTx=0
+   B Dwgmig 0.858% buys=? sells=? fund=none tokIn=2MX28p 2026-12-01T06:15 257391 outTx=0
+21. CYCT DPSzV4 size=2 via=- 
+   A 2MX28p 16.894% buys=? sells=? fund=2k5aGF 2026-11-21T07:33 1.500SOL new=null tokIn=7Ri6KA 2026-12-07T01:29 95 outTx=0
+   B 7VnBQM 1.290% buys=? sells=? fund=none tokIn=2MX28p 2026-12-01T02:54 386842 outTx=0
+22. UBF 34LKKD size=2 via=- 
+   A FaZDVm 4.521% buys=? sells=? fund=BmFdpr 2026-12-05T10:12 4.966SOL new=null tokIn=2mENdP 2026-12-07T15:30 2899 outTx=102
+   B 3HCwTG 0.940% buys=? sells=? fund=none tokIn=FaZDVm 2026-12-05T10:30 9400000 outTx=0
+23. Slingoor ANvsL4 size=2 via=- 
+   A 4A5Lr3 0.840% buys=285 sells=61 fund=5F1seM 2026-11-16T22:31 0.278SOL new=null tokIn=BuVkjp 2026-11-24T13:31 6157943 outTx=27
+   B 6QsJyS 1.602% buys=5 sells=0 fund=none tokIn=8ymFvP 2026-11-24T17:30 101923 outTx=1
+24. MINT 1PPQkx size=2 via=- 
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B GLKykF 0.392% buys=394 sells=0 fund=AobVSw 2024-01-27T02:29 9.191SOL new=null tokIn=F7p3dF 2026-11-30T23:21 11241 outTx=128
+25. ACR BjUnrJ size=2 via=- 
+   A Akb1e2 4.600% buys=? sells=? fund=DQjgho>BmFdpr(1relay) 2026-12-05T03:16 5.322SOL new=null tokIn=- outTx=102
+   B 322ofg 0.940% buys=? sells=? fund=none tokIn=Akb1e2 2026-12-05T03:27 9400000 outTx=0
+26. duh ngwxpG size=2 via=- 
+   A Er211h 3.063% buys=44 sells=3 fund=is6MTR 2026-06-06T11:46 2.040SOL new=null tokIn=3sYwAc 2026-11-10T08:25 7590795 outTx=5
+   B BDbPbK 2.946% buys=8 sells=0 fund=Er211h 2026-11-13T05:09 3.645SOL new=null tokIn=Er211h 2026-11-12T22:02 6460394 outTx=0
+27. CYCT DPSzV4 size=2 via=- 
+   A 2MX28p 16.894% buys=? sells=? fund=2k5aGF 2026-11-21T07:33 1.500SOL new=null tokIn=7Ri6KA 2026-12-07T01:29 95 outTx=0
+   B 42xoAs 0.878% buys=? sells=? fund=none tokIn=2MX28p 2026-12-01T06:41 263375 outTx=0
+28. MINT 1PPQkx size=2 via=- 
+   A EAsY4R 1.026% buys=1 sells=0 fund=DNeESC 2026-11-06T19:28 0.012SOL new=true tokIn=GLKykF 2026-11-25T19:38 318177 outTx=201
+   B 68c9s2 0.359% buys=? sells=? fund=EAsY4R 2026-11-07T16:52 0.022SOL new=true tokIn=6MM4Xe 2026-11-24T11:06 3144985 outTx=0
+29. UBF 34LKKD size=2 via=- 
+   A FaZDVm 4.521% buys=? sells=? fund=BmFdpr 2026-12-05T10:12 4.966SOL new=null tokIn=2mENdP 2026-12-07T15:30 2899 outTx=102
+   B C6WY6R 0.950% buys=? sells=? fund=none tokIn=FaZDVm 2026-12-05T14:16 9500000 outTx=0
+30. BABOON B8bkqf size=2 via=- 
+   A E46Kdp 3.142% buys=43 sells=47 fund=BmFdpr 2026-10-31T01:20 0.153SOL new=null tokIn=5xZvAD 2026-11-15T19:21 4471216 outTx=48
+   B 77spT5 3.331% buys=41 sells=40 fund=E46Kdp 2026-11-19T18:42 6.300SOL new=null tokIn=9Zfetb 2026-11-19T18:45 14692436 outTx=43
+
+### S2-common-sender (450 links in the cohort, 30 sampled)
+1. NOAF noafKh size=39 via=BXEbBGfz wallet 16tx/0.0d
+   A 2oXMMP 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+   B 92mZrc 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+2. UNKN H2xZNz size=2 via=13f3GPBU wallet 424tx/18.1d
+   A GeCm9n 0.390% buys=? sells=? fund=13f3GP 2026-12-06T23:38 0.004SOL new=false tokIn=13f3GP 2026-12-06T19:06 1015001 outTx=0
+   B 5ACKd5 0.206% buys=? sells=? fund=13f3GP 2026-12-06T19:01 0.002SOL new=true tokIn=13f3GP 2026-12-06T19:02 2057061 outTx=0
+3. JOB HieHSq size=37 via=4AShctos wallet 16tx/0.0d
+   A 2mTf4X 0.667% buys=0 sells=31 fund=23zMzp 2026-09-02T23:05 0.608SOL new=true tokIn=4AShct 2026-12-04T07:47 11172812 outTx=31
+   B 3z58dH 0.581% buys=0 sells=32 fund=BXs8aZ 2026-09-14T18:29 0.471SOL new=null tokIn=4AShct 2026-12-04T07:47 10885057 outTx=32
+4. NOAF noafKh size=39 via=BXEbBGfz wallet 16tx/0.0d
+   A 2oXMMP 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+   B 9qAtks 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+5. QBTC 6XEE4Y size=13 via=8ujUPdWc wallet 40tx/0.0d
+   A CxHdnS 1.672% buys=? sells=? fund=FW896W 2026-11-18T08:07 0.010SOL new=false tokIn=8ujUPd 2026-12-06T16:54 16495649 outTx=0
+   B AqisAa 0.584% buys=? sells=? fund=gasTzr 2026-11-17T17:53 7.918SOL new=null tokIn=8ujUPd 2026-12-06T16:54 5764655 outTx=0
+6. MINT 1PPQkx size=26 via=6MM4Xe2o wallet 81tx/15.7d
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B G8q9jA 0.614% buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952 outTx=14
+7. MINT 1PPQkx size=26 via=6MM4Xe2o wallet 81tx/15.7d
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B BqaVup 0.378% buys=0 sells=2 fund=DLiRzm 2025-06-25T09:40 0.030SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 2500000 outTx=1
+8. QI C4e4Z9 size=37 via=A47ndsDp wallet 18tx/0.0d
+   A 7PGogV 0.817% buys=0 sells=42 fund=23zMzp 2026-09-03T19:28 0.008SOL new=true tokIn=A47nds 2026-12-04T00:21 13957760 outTx=42
+   B TnnDL3 0.619% buys=0 sells=39 fund=6LFAEP 2026-08-27T22:07 0.007SOL new=true tokIn=A47nds 2026-12-04T00:21 13093949 outTx=39
+9. CBUCKS 6c4wWi size=29 via=6SLvbfgf wallet 28tx/0.1d
+   A ESHK7y 0.606% buys=0 sells=31 fund=xQAP3A 2026-09-02T16:06 0.442SOL new=null tokIn=6SLvbf 2026-12-04T04:11 10961887 outTx=31
+   B HYGFAu 0.469% buys=0 sells=32 fund=HbaGko 2026-08-18T14:30 0.213SOL new=null tokIn=6SLvbf 2026-12-04T04:11 10822805 outTx=32
+10. MINT 1PPQkx size=11 via=GLKyNWLe wallet 404tx/247.3d
+   A BaDgHy 1.082% buys=? sells=? fund=EAsY4R 2026-11-07T03:47 0.011SOL new=true tokIn=6MM4Xe 2026-11-24T11:06 3641761 outTx=102
+   B 8d1Fib 0.483% buys=? sells=? fund=41PMoU 2026-11-21T02:03 0.014SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 2038268 outTx=29
+11. QI C4e4Z9 size=37 via=A47ndsDp wallet 18tx/0.0d
+   A 7PGogV 0.817% buys=0 sells=42 fund=23zMzp 2026-09-03T19:28 0.008SOL new=true tokIn=A47nds 2026-12-04T00:21 13957760 outTx=42
+   B 3nX13W 0.513% buys=0 sells=36 fund=GCEDHy 2026-09-17T17:20 0.861SOL new=null tokIn=A47nds 2026-12-04T00:21 12087116 outTx=36
+12. MEME FT6bnA size=4 via=GAkCGSxp wallet 1000tx/8.4d
+   A CZLcwk 10.178% buys=28 sells=7 fund=FncazA 2026-11-09T14:09 0.050SOL new=null tokIn=HLnpSz 2026-11-09T14:10 60431597 outTx=14
+   B 7kvZdy 9.431% buys=75 sells=16 fund=is6MTR 2026-10-19T10:30 48.204SOL new=null tokIn=GAkCGS 2026-11-08T12:33 56025620 outTx=45
+13. JOB HieHSq size=37 via=4AShctos wallet 16tx/0.0d
+   A 2mTf4X 0.667% buys=0 sells=31 fund=23zMzp 2026-09-02T23:05 0.608SOL new=true tokIn=4AShct 2026-12-04T07:47 11172812 outTx=31
+   B 2SLTZr 0.567% buys=0 sells=39 fund=6LFAEP 2026-08-27T23:18 0.008SOL new=true tokIn=4AShct 2026-12-04T07:47 13199446 outTx=39
+14. NOAF noafKh size=39 via=BXEbBGfz wallet 16tx/0.0d
+   A 2oXMMP 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+   B 2yR7gR 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+15. GOTF Gotf2j size=39 via=HbR9y2WH wallet 16tx/0.0d
+   A 22FAnh 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+   B 2qogHC 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+16. Blip AZ9LRJ size=29 via=B8AtSBRC wallet 19tx/0.0d
+   A Emwta3 0.943% buys=0 sells=25 fund=2cFZym 2026-09-01T21:39 0.886SOL new=true tokIn=B8AtSB 2026-12-07T02:35 13127695 outTx=25
+   B AuUf8d 0.788% buys=1 sells=16 fund=5sEtgo 2026-09-09T16:51 0.002SOL new=null tokIn=B8AtSB 2026-12-07T02:35 10172386 outTx=16
+17. MINT 1PPQkx size=26 via=6MM4Xe2o wallet 81tx/15.7d
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B 574ZrA 1.107% buys=? sells=? fund=FpwQQh 2026-08-20T11:58 24.320SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 11033136 outTx=0
+18. MINT 1PPQkx size=10 via=3jF9DSZP wallet 921tx/20.9d
+   A 4XPoVR 1.509% buys=8 sells=0 fund=D3Ef6W 2026-05-20T01:17 5.695SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 15001593 outTx=0
+   B C8Yyf5 0.838% buys=? sells=? fund=DNeESC 2026-11-14T21:30 0.020SOL new=true tokIn=6MM4Xe 2026-11-24T11:06 6053399 outTx=29
+19. FOLD E25hS1 size=5 via=4nNXzVMh wallet 333tx/941.4d
+   A 7fEXte 1.500% buys=11 sells=12 fund=8JUEoH 2025-09-27T01:41 0.349SOL new=null tokIn=4nNXzV 2026-12-06T02:40 500000 outTx=5
+   B D8pbe7 1.409% buys=55 sells=1 fund=5UG6nw 2025-03-10T06:06 0.020SOL new=null tokIn=7X13sN 2026-12-01T16:07 1084001 outTx=2
+20. MINT 1PPQkx size=26 via=6MM4Xe2o wallet 81tx/15.7d
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B CpTZjd 0.712% buys=? sells=? fund=none tokIn=6MM4Xe 2026-11-24T11:06 7057363 outTx=0
+21. G0TF Gotf9D size=39 via=9avHdWoE wallet 17tx/4.0d
+   A 2Cm8LU 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+   B 8yKr5E 1.236% buys=? sells=? fund=9avHdW 2026-12-03T17:16 0.001SOL new=true tokIn=9avHdW 2026-12-03T17:16 12360776 outTx=0
+22. MINT 1PPQkx size=26 via=6MM4Xe2o wallet 81tx/15.7d
+   A DNeESC 14.378% buys=? sells=? fund=EofHFQ 2026-11-02T00:20 0.049SOL new=null tokIn=6MM4Xe 2026-11-24T13:59 326526091 outTx=39
+   B 9vJcST 0.382% buys=3 sells=0 fund=AdGhj9>HBQ2TC(1relay) 2026-11-06T23:36 1.100SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 2336021 outTx=2
+23. Blip AZ9LRJ size=29 via=B8AtSBRC wallet 19tx/0.0d
+   A Emwta3 0.943% buys=0 sells=25 fund=2cFZym 2026-09-01T21:39 0.886SOL new=true tokIn=B8AtSB 2026-12-07T02:35 13127695 outTx=25
+   B 72Cswp 0.918% buys=0 sells=24 fund=GCEDHy 2026-08-26T16:41 0.931SOL new=null tokIn=B8AtSB 2026-12-07T02:35 12529166 outTx=24
+24. DELIA 3gZmTY size=4 via=DxSHSNT4 wallet 1000tx/133.4d
+   A E5wqqo 3.340% buys=8 sells=0 fund=zD4355 2026-08-30T02:07 9.030SOL new=null tokIn=7hd1X8 2026-11-30T19:02 3636089 outTx=0
+   B DFQN7g 2.648% buys=? sells=? fund=DxSHSN 2026-12-03T06:26 0.035SOL new=true tokIn=DxSHSN 2026-12-03T06:25 2303805 outTx=0
+25. MINT 1PPQkx size=4 via=AWkk8EtS wallet 1000tx/321.0d
+   A BaDgHy 1.082% buys=? sells=? fund=EAsY4R 2026-11-07T03:47 0.011SOL new=true tokIn=6MM4Xe 2026-11-24T11:06 3641761 outTx=102
+   B G8q9jA 0.614% buys=1 sells=8 fund=8QCVZ7 2025-11-03T20:31 0.291SOL new=null tokIn=6MM4Xe 2026-11-24T11:06 1578952 outTx=14
+26. MINT 1PPQkx size=11 via=GLKyNWLe wallet 404tx/247.3d
+   A BaDgHy 1.082% buys=? sells=? fund=EAsY4R 2026-11-07T03:47 0.011SOL new=true tokIn=6MM4Xe 2026-11-24T11:06 3641761 outTx=102
+   B EQ8XPh 1.004% buys=? sells=? fund=G8q9jA 2026-11-26T03:35 0.070SOL new=null tokIn=G8q9jA 2026-11-26T03:36 1854003 outTx=0
+27. NOAF noafKh size=39 via=BXEbBGfz wallet 16tx/0.0d
+   A 2oXMMP 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+   B 9KqhfY 1.233% buys=? sells=? fund=BXEbBG 2026-11-23T06:44 0.001SOL new=true tokIn=BXEbBG 2026-11-23T06:44 12325500 outTx=0
+28. JOB HieHSq size=37 via=4AShctos wallet 16tx/0.0d
+   A 2mTf4X 0.667% buys=0 sells=31 fund=23zMzp 2026-09-02T23:05 0.608SOL new=true tokIn=4AShct 2026-12-04T07:47 11172812 outTx=31
+   B ARTfGe 0.562% buys=0 sells=34 fund=5L1Y6U 2026-08-27T19:34 3.507SOL new=null tokIn=4AShct 2026-12-04T07:47 11501110 outTx=34
+29. GOTF Gotf2j size=39 via=HbR9y2WH wallet 16tx/0.0d
+   A 22FAnh 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+   B 2E1WSa 1.231% buys=? sells=? fund=HbR9y2 2026-11-23T03:35 0.001SOL new=true tokIn=HbR9y2 2026-11-23T03:35 12310650 outTx=0
+30. FOMOMAS 9Gu5JY size=4 via=BNDoQepQ wallet 367tx/55.1d
+   A 4gau1K 2.880% buys=? sells=? fund=9bc61x 2025-05-01T02:54 1.000SOL new=null tokIn=BNDoQe 2026-11-23T21:21 28801781 outTx=0
+   B E4Ryic 2.797% buys=? sells=? fund=H8sMJS 2025-04-09T01:22 1.228SOL new=null tokIn=BNDoQe 2026-11-23T21:21 32967086 outTx=2
+
+### S3 (44 links in the cohort, 30 sampled)
+1. ASTRO Ane2zs size=3 via=block 47 
+   A Fn9n3f 0.000% buys=3 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T18:27 106 outTx=0
+   B Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T18:27 0 outTx=0
+2. QTC 9Sid1i size=2 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T11:21 0 outTx=0
+   B B4N1hs 16.032% buys=2 sells=1 fund=6QJV79 2026-12-06T07:18 547.033SOL new=null tokIn=HLnpSz 2026-12-06T11:21 447933 outTx=2
+3. T37 CuroPz size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=mqacA2 2026-12-07T10:45 51 outTx=0
+   B 6spFnP 9.319% buys=3 sells=1 fund=6SjS8J>6saKk4(2relay) 2026-12-07T10:44 252.723SOL new=null tokIn=HLnpSz 2026-12-07T10:45 46623 outTx=2
+4. T37 CuroPz size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=mqacA2 2026-12-07T10:45 51 outTx=0
+   B 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=mqacA2 2026-12-07T10:45 101 outTx=0
+5. STRKMARKET 9HEHtu size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T18:36 0 outTx=0
+   B 27HFmP 0.000% buys=2 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=2tPzFE 2026-12-06T18:36 34 outTx=0
+6. abcdef FaHHTK size=2 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T18:39 0 outTx=0
+   B 6EFBki 18.329% buys=2 sells=1 fund=12PKyi 2026-12-06T14:55 212.092SOL new=null tokIn=HLnpSz 2026-12-06T18:39 447933 outTx=2
+7. Satoshi 3rYi88 size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=FBpt3x 2026-12-06T10:57 298 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=FBpt3x 2026-12-06T10:57 497 outTx=0
+8. TURBO 6QuzfF size=3 via=block 47 
+   A 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=Cqw7mx 2026-12-06T18:06 107 outTx=0
+   B Db3vnE 12.265% buys=2 sells=1 fund=Day1UH>DaL3vo(2relay) 2026-12-06T18:05 173.660SOL new=null tokIn=HLnpSz 2026-12-06T18:06 46623 outTx=2
+9. KOLFILES BJZTh7 size=2 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-07T03:30 0 outTx=0
+   B 3ggnBu 8.674% buys=3 sells=1 fund=AXyJxM 2026-12-04T03:30 236.316SOL new=null tokIn=HLnpSz 2026-12-07T03:30 447933 outTx=2
+10. LIANG h649hR size=2 via=block 47 
+   A CrasLJ 2.654% buys=1 sells=1 fund=iGdFcQ 2026-08-06T01:20 3.184SOL new=null tokIn=38fsjp 2026-12-02T23:06 26802596 outTx=1
+   B 3tD6yK 1.099% buys=1 sells=5 fund=CSEncq 2026-11-30T00:57 11.844SOL new=null tokIn=38fsjp 2026-12-02T23:06 25328913 outTx=5
+11. MINT BY3Z3t size=2 via=block 47 
+   A 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=FR96F9 2026-12-06T14:08 2 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=FR96F9 2026-12-06T14:08 2 outTx=0
+12. STRKMARKET 9HEHtu size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T18:36 0 outTx=0
+   B Fn9n3f 0.000% buys=2 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T18:36 91 outTx=0
+13. nSAI 7k35PS size=2 via=block 47 
+   A 2eUTCX 2.128% buys=3 sells=0 fund=DAZtEG 2026-11-25T13:09 9.880SOL new=true tokIn=68dWzo 2026-11-25T14:09 21061350 outTx=0
+   B FVqj6G 0.765% buys=1 sells=0 fund=DAZtEG 2026-11-25T13:09 5.800SOL new=true tokIn=68dWzo 2026-11-25T14:09 7572246 outTx=0
+14. QRL CUfDTY size=3 via=block 47 
+   A 3wySUK 0.000% buys=1 sells=0 fund=5tzFki 2026-09-10T12:53 0.100SOL new=null tokIn=7PYLkm 2026-12-06T12:45 1 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=7PYLkm 2026-12-06T12:45 1 outTx=0
+15. THANOS AsYGGd size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=DbaeiU 2026-12-06T11:48 56 outTx=0
+   B 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=DbaeiU 2026-12-06T11:48 111 outTx=0
+16. Clavicular hGpuA2 size=2 via=block 47 
+   A 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=KdyTku 2026-12-06T19:14 34 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T19:14 48 outTx=0
+17. QRL CUfDTY size=3 via=block 47 
+   A 3wySUK 0.000% buys=1 sells=0 fund=5tzFki 2026-09-10T12:53 0.100SOL new=null tokIn=7PYLkm 2026-12-06T12:45 1 outTx=0
+   B 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=7PYLkm 2026-12-06T12:45 1 outTx=0
+18. ASTRO Ane2zs size=3 via=block 47 
+   A Fn9n3f 0.000% buys=3 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T18:27 106 outTx=0
+   B BEMF4N 17.258% buys=3 sells=1 fund=BEir34 2026-12-06T18:26 262.423SOL new=null tokIn=HLnpSz 2026-12-06T18:27 46623 outTx=2
+19. SOLMAS GETzJb size=3 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-07T05:59 0 outTx=0
+   B Fn9n3f 0.014% buys=4 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-07T05:59 106 outTx=0
+20. Elonmas 3r2mDA size=2 via=block 47 
+   A yyQWDm 1.442% buys=117 sells=43 fund=RCjyRg 2026-09-14T08:48 2.120SOL new=null tokIn=7W2sjd 2026-11-27T08:09 21601670 outTx=43
+   B t16YM5 4.071% buys=128 sells=45 fund=RCjyRg 2026-09-14T08:47 7.273SOL new=null tokIn=3jSQmg 2026-11-27T08:09 793100000 outTx=141
+21. Satoshi 3rYi88 size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=FBpt3x 2026-12-06T10:57 298 outTx=0
+   B 3wySUK 0.000% buys=1 sells=0 fund=5tzFki 2026-09-10T12:53 0.100SOL new=null tokIn=FBpt3x 2026-12-06T10:57 597 outTx=0
+22. T37 CuroPz size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=mqacA2 2026-12-07T10:45 51 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-07T10:45 82 outTx=0
+23. STRKMARKET 9HEHtu size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=HLnpSz 2026-12-06T18:36 0 outTx=0
+   B 3wySUK 0.000% buys=1 sells=0 fund=5tzFki 2026-09-10T12:53 0.100SOL new=null tokIn=HLnpSz 2026-12-06T18:36 32 outTx=0
+24. GNOCCHI D6UwU3 size=3 via=block 47 
+   A FURrDA 0.000% buys=1 sells=0 fund=iGdFcQ 2026-03-23T05:52 2.000SOL new=null tokIn=HLnpSz 2026-12-06T16:30 49 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T16:30 91 outTx=0
+25. Clavicular CM2xce size=4 via=block 47 
+   A 2WpevK 0.000% buys=1 sells=0 fund=AF8Vuw 2026-06-27T02:39 4.575SOL new=null tokIn=HLnpSz 2026-12-06T19:18 286 outTx=0
+   B FURrDA 0.048% buys=2 sells=0 fund=iGdFcQ 2026-03-23T05:52 2.000SOL new=null tokIn=HLnpSz 2026-12-06T19:18 49 outTx=0
+26. CLAVICULAR 3Yq3uc size=2 via=block 47 
+   A H6zpaY 81.857% buys=33 sells=0 fund=CveDVy 2026-01-13T00:04 11.000SOL new=null tokIn=WFhbq4 2026-11-16T23:04 802140927 outTx=0
+   B Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=8a1mP1 2026-11-16T23:04 46 outTx=0
+27. Popdog Zjyz1K size=4 via=block 47 
+   A Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=4ex1vN 2026-12-07T08:37 217 outTx=0
+   B J4ojYp 28.663% buys=1 sells=0 fund=B78Yg9 2026-12-06T16:28 176.792SOL new=null tokIn=4ex1vN 2026-12-07T09:26 286628452 outTx=1
+28. TURBO 6QuzfF size=3 via=block 47 
+   A 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=Cqw7mx 2026-12-06T18:06 107 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=HLnpSz 2026-12-06T18:06 87 outTx=0
+29. Clavicular CM2xce size=4 via=block 47 
+   A 2WpevK 0.000% buys=1 sells=0 fund=AF8Vuw 2026-06-27T02:39 4.575SOL new=null tokIn=HLnpSz 2026-12-06T19:18 286 outTx=0
+   B 27HFmP 0.000% buys=1 sells=0 fund=AC5RDf 2025-04-30T07:51 0.837SOL new=null tokIn=69bUyB 2026-12-06T19:18 60 outTx=0
+30. Gold CUZZEN size=4 via=block 47 
+   A Fs9RN3 0.000% buys=1 sells=0 fund=iGdFcQ 2026-04-24T21:13 7.000SOL new=null tokIn=44tiCN 2026-12-07T03:05 365 outTx=0
+   B Fn9n3f 0.000% buys=1 sells=0 fund=8N4QDR 2026-09-28T04:19 25.000SOL new=null tokIn=44tiCN 2026-12-07T03:05 608 outTx=0

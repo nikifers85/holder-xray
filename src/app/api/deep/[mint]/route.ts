@@ -1,13 +1,13 @@
 import { clientId, json, validMint } from "@/lib/http";
 import { rateLimit } from "@/lib/ratelimit";
-import { deepEligibility, deepResult, runDeep } from "@/lib/deep";
+import { deepEligibility, deepResult, deepState, runDeep } from "@/lib/deep";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ mint: string }> }) {
   const mint = validMint((await ctx.params).mint);
   if (!mint) return json({ error: "Not a valid Solana mint address" }, 400);
-  return json({ eligibility: deepEligibility(mint), result: deepResult(mint) });
+  return json(deepState(mint));
 }
 
 // Starts a Deep X-ray in the background. At most 3 per client per hour; a finished result is reused for 7 days.

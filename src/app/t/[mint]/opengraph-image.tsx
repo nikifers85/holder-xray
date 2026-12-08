@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ mint: string
   const { mint } = await params;
   const r = isSolanaAddress(mint) ? loadReport(mint) : null;
   const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public", "coingecko-logo-dark.png"), "base64")}`;
-  const ev = r ? evaluate(r, { highConfidenceOnly: false, includeNonPersons: false }) : null;
+  const ev = r ? evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" }) : null;
   const m = ev?.metrics;
   const big = (label: string, value: string, color: string) => (
     <div style={{ display: "flex", flexDirection: "column", marginRight: 64 }}>

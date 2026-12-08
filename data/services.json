@@ -1,0 +1,2070 @@
+{
+ "version": "v1.1",
+ "builtAt": "2026-12-08T12:06:23.249Z",
+ "basis": "stored reports of the 280 study tokens and user scans up to 2026-12-08 11:40 UTC",
+ "rules": {
+  "candidate": "funder, relay, root or root's funder seen in >= 3 scanned tokens or funding >= 20 holder wallets",
+  "heuristicService": "candidate with >= 1,000 transactions in one page of history, first activity >= 30 days before T0, and either >= 10 tokens or < 2 funded holder wallets per token on average (global fan-out)",
+  "multiTokenTrader": "person wallet in the top 40 of >= 10 scanned tokens",
+  "minAgeDays": 30,
+  "minSigs": 1000,
+  "fanOutTokens": 10,
+  "maxWalletsPerToken": 2,
+  "traderTokens": 10
+ },
+ "services": [
+  {
+   "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+   "label": "Binance",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+   "label": "Binance",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S",
+   "label": "Binance",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "3yFwqXBfZY4jBVUafQ1YEXw189y2dN3V5KQq9uzBDy1E",
+   "label": "Binance",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS",
+   "label": "Coinbase",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm",
+   "label": "Coinbase",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "GJRs4FwHtemZ5ZE9x3FNvJ8TMwitKTh21yxdRPqn7npE",
+   "label": "Coinbase",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "FpwQQhQQoEaVu3WU2qZMfF1hx48YyfwsLoRgXG83E99Q",
+   "label": "Coinbase",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "D89hHJT5Aqyx1trP6EnGY9jJUB3whgnq3aUvvCqedvzf",
+   "label": "Coinbase",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "AC5RDfQFmDS1deWZos921JfqscXdByf8BKHs5ACWjtW2",
+   "label": "Bybit",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "42brAgAVNzMBP7aaktPvAmBSPEkehnFQejiZc53EpJFd",
+   "label": "Bybit",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "5VCwKtCXgCJ6kit5FybXjvriW3xELsFDhYrPSqtJNmcD",
+   "label": "OKX",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "9un5wqE3q4oCjyrDkwsdD48KteCJitQX5978Vh7KKxHo",
+   "label": "OKX",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "is6MTRHEgyFLNTfYcuV4QBWLjrZBfmhVNYR6ccgr8KV",
+   "label": "OKX",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "FWznbcNXWQuHTawe9RxvQ2LdCENssh12dsznf4RiouN5",
+   "label": "Kraken",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
+   "label": "KuCoin",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
+   "label": "Gate",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
+   "label": "MEXC",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR",
+   "label": "Bitget",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "88xTWZMeKfiTgbfEmPLdsUCQcZinwUfk25EBQZ21XMAZ",
+   "label": "HTX",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "AobVSwdW9BbpMdJvTqeCN4hPAmh4rHm7vwLnQ5ATSyrS",
+   "label": "Crypto.com",
+   "category": "exchange",
+   "source": "seed list of public explorer tags (docs/RECON.md)"
+  },
+  {
+   "address": "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
+   "label": "Kraken (hot wallet)",
+   "category": "exchange",
+   "source": "public Solscan tag, reported in the external review of 2026-12-08"
+  },
+  {
+   "address": "BrGihgGjCmpu2p96rou6GQj3sQpwgeud937jf4RvZP9G",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 20,
+   "wallets": 18,
+   "ageDays": 769
+  },
+  {
+   "address": "GSZEUY51uM4kMxQQZq5Xb7ZV94k4o9hiibZ2KAoCvS8a",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 17,
+   "wallets": 0,
+   "ageDays": 790
+  },
+  {
+   "address": "8DfHuYFv7VQ6wgcGtVDN2vtFn5ezF52hHNtPWYcqm8hU",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 54,
+   "wallets": 81,
+   "ageDays": 37
+  },
+  {
+   "address": "4NyK1AdJBNbgaJ9EsKz3J4rfeHsuYdjkTPg3JaNdLeFw",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 32,
+   "wallets": 33,
+   "ageDays": 687
+  },
+  {
+   "address": "9o3Rhd3MABsmMTMLGVtYPPdJyPymPHtHbuh6AJsc8bSB",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 282
+  },
+  {
+   "address": "DqCuDgjuQA6wfrRiCZMN4tuY1zwcWqFRRCJ3ZnFEWBF3",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 282
+  },
+  {
+   "address": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 102,
+   "wallets": 187,
+   "ageDays": 538
+  },
+  {
+   "address": "ABNL41SwMLVRaCq6okEWsWyvLwm56nazUNwMrTHgmuyf",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 16,
+   "wallets": 28,
+   "ageDays": 1713
+  },
+  {
+   "address": "DScDQ1zV4qVMU8HQmfcJkjZhfo5QqCWdV7dbxkb2gU9C",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 26,
+   "wallets": 48,
+   "ageDays": 979
+  },
+  {
+   "address": "AaZkwhkiDStDcgrU37XAj9fpNLrD8Erz5PNkdm4k5hjy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 18,
+   "wallets": 23,
+   "ageDays": 1655
+  },
+  {
+   "address": "APhyMCpYjQ9RdEBn8cs4ifyBXjxAS5JtM3wYpWMJjsY5",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 42,
+   "wallets": 44,
+   "ageDays": 2168
+  },
+  {
+   "address": "F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 89,
+   "wallets": 121,
+   "ageDays": 867
+  },
+  {
+   "address": "7dm9am6Qx7cH64RB99Mzf7ZsLbEfmXM7ihXXCvMiT2X1",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 78,
+   "wallets": 2,
+   "ageDays": 1701
+  },
+  {
+   "address": "DuSs7rCr7oTLHjM29QQ8NwDViaahTU58qqxaJVyAkgbn",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 26,
+   "wallets": 17,
+   "ageDays": 692
+  },
+  {
+   "address": "6s85Pgnzior5LcA9UyctYndAv6n1aGy9E19ybHY8pufj",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 19,
+   "wallets": 0,
+   "ageDays": 692
+  },
+  {
+   "address": "E9vf42zJXFv8Ljop1cG68NAxLDat4ZEGEWDLfJVX38GF",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 30,
+   "wallets": 16,
+   "ageDays": 1559
+  },
+  {
+   "address": "5RNEgXwftUuwhYm8q3fsy9BYQ88uMVCE48W8RioQ8b2W",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 4,
+   "ageDays": 587
+  },
+  {
+   "address": "DhEsUaJkT1DzkFUWLCkU21VruJQZk1es4zBRhU9QjK9R",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 3,
+   "ageDays": 1787
+  },
+  {
+   "address": "AF8VuwCncKd5ZBnLYYnMjqh4vLch8mjqE75sFe5ZjRFW",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 11,
+   "wallets": 6,
+   "ageDays": 509
+  },
+  {
+   "address": "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1754
+  },
+  {
+   "address": "9WL2A89YBr6X47ABKYNzPentWiBA3H8tpaiuf5CaYHx6",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 3,
+   "ageDays": 751
+  },
+  {
+   "address": "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 33,
+   "wallets": 29,
+   "ageDays": 741
+  },
+  {
+   "address": "95ipm63sgxs1oHtn9rHfuvPKRRA6ZGeL7yBni8aynDW5",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 9,
+   "ageDays": 265
+  },
+  {
+   "address": "9BhkaAybG824w5Hk2A1Np22ZwYN74f6kisJtLEK9C6Ns",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 403
+  },
+  {
+   "address": "FEUhPpy2xxYWjqN28wcUBBW1NjqhVh9u5UZTFcPdH3hP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 405
+  },
+  {
+   "address": "6TeBJ1eXWUNpTBPhyhpCjJBqqQ8hLw5j3NhGPBqBwV2b",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 5,
+   "ageDays": 143
+  },
+  {
+   "address": "DQ5JWbJyWdJeyBxZuuyu36sUBud6L6wo3aN1QC1bRmsR",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 22,
+   "wallets": 20,
+   "ageDays": 1165
+  },
+  {
+   "address": "Grr9WnZdcetQywtFXog81UhqmnJyvFhb4AT3ipw44mZP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 13,
+   "wallets": 8,
+   "ageDays": 279
+  },
+  {
+   "address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 44,
+   "wallets": 51,
+   "ageDays": 543
+  },
+  {
+   "address": "9XdvbM1o68tdtqGySNj1CVjptvLypairRRqPGFnnqBti",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 1,
+   "ageDays": 1088
+  },
+  {
+   "address": "gasTzr94Pmp4Gf8vknQnqxeYxdgwFjbgdJa4msYRpnB",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 15,
+   "wallets": 13,
+   "ageDays": 593
+  },
+  {
+   "address": "2QLX3PNjGyBP7yeVqrmdUmW5PgoCRs5u3ZXCuRr2ckDr",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 913
+  },
+  {
+   "address": "GCRJD52pGwcCSs4oswYxTBCPatxY1P6WpxCC9R9zty6r",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 12,
+   "wallets": 17,
+   "ageDays": 504
+  },
+  {
+   "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 66,
+   "wallets": 89,
+   "ageDays": 261
+  },
+  {
+   "address": "G5GFpTfMFPU31nmXzu5C7198RqXiVC49ToUA1h5pGyph",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 21,
+   "wallets": 14,
+   "ageDays": 271
+  },
+  {
+   "address": "57vSaRTqN9iXaemgh4AoDsZ63mcaoshfMK8NP3Z5QNbs",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1971
+  },
+  {
+   "address": "AafGzY9eiC5Ud3YFZQwkaKApp48cVBAT2kksGvEjhUvH",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 16,
+   "wallets": 18,
+   "ageDays": 504
+  },
+  {
+   "address": "5g7yNHyGLJ7fiQ9SN9mf47opDnMjc585kqXWt6d7aBWs",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 48,
+   "wallets": 34,
+   "ageDays": 687
+  },
+  {
+   "address": "DPqsobysNf5iA9w7zrQM8HLzCKZEDMkZsWbiidsAt1xo",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 37,
+   "wallets": 33,
+   "ageDays": 745
+  },
+  {
+   "address": "FncazAs6omJJjtLVzquzT9KoyXn6tFixr9kGjr42ktLj",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 21,
+   "wallets": 17,
+   "ageDays": 278
+  },
+  {
+   "address": "2sWBQkDB6kSBi9JwchPmyXnT7UeCHbssHAHpVG4hRhUH",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 16,
+   "wallets": 0,
+   "ageDays": 488
+  },
+  {
+   "address": "9obNtb5GyUegcs3a1CbBkLuc5hEWynWfJC6gjz5uWQkE",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 27,
+   "wallets": 25,
+   "ageDays": 747
+  },
+  {
+   "address": "8JUEoHNMbWM4eegcMvx6ZQJt3V3fbo8JNjpWiCtJgxfF",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 20,
+   "wallets": 16,
+   "ageDays": 504
+  },
+  {
+   "address": "DodgqbwtEDLthamywPAz6PcoYZGs7iDu3EjDAKxHqbGP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 169
+  },
+  {
+   "address": "HKoDoV8Wv1zYAZZEhDyMnZBGat8Pnk3LhB2x4NveFSRR",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 116
+  },
+  {
+   "address": "5BCgqYg51CANe8qUMPYWJsqRA4Y8HnyfmvkoJxcEmQfY",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 5,
+   "ageDays": 1474
+  },
+  {
+   "address": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 45,
+   "wallets": 43,
+   "ageDays": 741
+  },
+  {
+   "address": "8N4QDR8m54PuV2KgHSu39QRHrNooNEK667hBeKVokZoc",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 36,
+   "wallets": 1,
+   "ageDays": 89
+  },
+  {
+   "address": "FRoK4LMVwQRrmC9h4YgYzSAB5KJtpGzQM4gKym1iTnae",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 48
+  },
+  {
+   "address": "5ndLnEYqSFiA5yUFHo6LVZ1eWc6Rhh11K5CfJNkoHEPs",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 28,
+   "wallets": 12,
+   "ageDays": 1539
+  },
+  {
+   "address": "HZXdwRRw27kfpYtTqc7bMfrRgK3LSUaiKDFtqoEihik8",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 321
+  },
+  {
+   "address": "HckQ93Xqjjo8mwt5pNPWvyCTZXQZ858rvzmm7ZRrZg9t",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 28,
+   "wallets": 34,
+   "ageDays": 87
+  },
+  {
+   "address": "BsXboXBEDhfkt77JBJwC9W6DacXEt44ZpYtRkSfVCYpZ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 3,
+   "ageDays": 343
+  },
+  {
+   "address": "9pbGjMJxn74Gm3gkcPuoCh7FTNcbLJXEz7FLqKT7AbSg",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 392
+  },
+  {
+   "address": "FhtNZgkWCPkt5MJCuhokqxDbU9Cf5xoRkb38cPWXQtDz",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1419
+  },
+  {
+   "address": "9BFrdv2VKyUbkoreKeS6fnMU1XtTyNvWcRGzS6KNEPJn",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1794
+  },
+  {
+   "address": "CUnovtRHzkLDXhRuJm3a9FjhdVdyY1KcySRPdiomiQDD",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 5,
+   "ageDays": 651
+  },
+  {
+   "address": "AnT3fqrEPSH1poYFNXVvcjoSVgttn2HwURUZoWM8FJv8",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 16,
+   "wallets": 0,
+   "ageDays": 775
+  },
+  {
+   "address": "4gKjjye5GDXR15s1VgB3ZMKVBf97H4DUfAZcst4KSRdW",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 3,
+   "ageDays": 671
+  },
+  {
+   "address": "9bc61xemFMSZBsQZp59zQppw3sGXrPhRkxrdVBtip6om",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 687
+  },
+  {
+   "address": "6brjeZNfSpqjWoo16z1YbywKguAruXZhNz9bJMVZE8pD",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 16,
+   "wallets": 0,
+   "ageDays": 1719
+  },
+  {
+   "address": "EMXJqHznGSnSzeMyigBGQNEFw4EeaNDbj1UwaFTpp3sg",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 21,
+   "wallets": 18,
+   "ageDays": 531
+  },
+  {
+   "address": "HkiCryXaSgvYPHenUv2YYfcoYd8HcNgUUDKZdScpyP6Z",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1076
+  },
+  {
+   "address": "Fo2XGAesgep3Y3astNhxnXhX5YNV9GZQbgnjkX3UdAzT",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1890
+  },
+  {
+   "address": "5XVKfruE4Zzeoz3aqBQfFMb5aSscY5nSyc6VwtQwNiid",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 714
+  },
+  {
+   "address": "8E99UshCqvfG4xeFKetciEt2fd6APVAT8YuWSPBC4SNL",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 1104
+  },
+  {
+   "address": "D8cJRpXaCWVK8c3doDq7Ymoz2XE4WyhFhbgNytWwqptA",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 15,
+   "wallets": 13,
+   "ageDays": 306
+  },
+  {
+   "address": "ALVMJ9bny8tFT7AapoVbbzrgCYzrjy8iHw6EHFaehgZZ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 459
+  },
+  {
+   "address": "Amf2mf2Ciap5wYAEKDtGoQHfHPWaKbyFYhutMK46hTRF",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 2246
+  },
+  {
+   "address": "9bnbmjVwtXsWiyGm4EWZ5DczjR47svENjPdfDXLWdCBC",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 750
+  },
+  {
+   "address": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 43,
+   "wallets": 69,
+   "ageDays": 1663
+  },
+  {
+   "address": "2UL8hbNaoErAYNePqgQYPP9yDCDRZGWbzKW4krLqkhNL",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 5,
+   "ageDays": 584
+  },
+  {
+   "address": "3ddCq8LgnyYiJFfupiNAR8rQ9BshepSMzSwWbNLageTx",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 9,
+   "ageDays": 235
+  },
+  {
+   "address": "W97m2N12NdSgWu3bppYCPHdXNwz15SDUZNoD5jNFaqH",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 438
+  },
+  {
+   "address": "AeBwztwXScyNNuQCEdhS54wttRQrw3Nj1UtqddzB4C7b",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 4,
+   "ageDays": 1656
+  },
+  {
+   "address": "A31jE6TiyNv5XyQUmZNTcqaVha2ExA73WqAKjgGpnC5i",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 3,
+   "ageDays": 924
+  },
+  {
+   "address": "Eo2WP5JUkQbsJbKr3Tnk3mdjD7Pi9bUY7AGR5WCCyPLi",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1013
+  },
+  {
+   "address": "FzZ77TM8Ekcb6gyWPmcT9upWkAZKZc5xrYfuFu7pifPn",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 3,
+   "ageDays": 759
+  },
+  {
+   "address": "UsGASwdfVpXaak8ZjvYEN4CPve91chx7YtUeyrq25ag",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 861
+  },
+  {
+   "address": "8QCVZ7KL65pBhUxbvfwbyyg4ronxNAEXbDrGLYLrRNn5",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 14,
+   "wallets": 11,
+   "ageDays": 623
+  },
+  {
+   "address": "97rSMQUukMDjA7PYErccyx7ZxbHvSDaeXp2ig5BwSrTf",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 0,
+   "ageDays": 509
+  },
+  {
+   "address": "56XxXYFxwJf7kzrGNzV9NxgQjHmCzPFNvoZcdat4RGzx",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1244
+  },
+  {
+   "address": "Hezs2cdPYTDHUT4hC2aXh3XQefvgvExE95YtjvMrergy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 367
+  },
+  {
+   "address": "5saj4bwMpv42RUKGRUtA6neXSYxyVYNDcraZ4epqYzeQ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 500
+  },
+  {
+   "address": "HBQ2TC2gmX9qeNuCsY9gRTk9hiZLRZaKhvHGj2ZbVoWB",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 17,
+   "wallets": 15,
+   "ageDays": 271
+  },
+  {
+   "address": "9LxMdvs1m8QRFvFuhvzzMXykAkpaHTJhktULdpBztUMm",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 340
+  },
+  {
+   "address": "6Ms1onFbwA1J4vMy2BFVTvx1DXgSGNQ119NLTqGDAsUS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 0,
+   "ageDays": 340
+  },
+  {
+   "address": "AxiomRYAid8ZDhS1bJUAzEaNSr69aTWB9ATfdDLfUbnc",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 6,
+   "ageDays": 898
+  },
+  {
+   "address": "GrwuVxpLsTPcvASi3HGLtwsQpzYCyxQgu4DQ9tpmVAW8",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 4,
+   "ageDays": 1470
+  },
+  {
+   "address": "4upjXWEfsCxEBua7xVCuPvryyvk4riLX3iyURTFpEi8Q",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 1795
+  },
+  {
+   "address": "5jahCqsAv9MSDeoE8sAhY2HP1dakWTW2zcpxe63nYsUq",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 4,
+   "ageDays": 438
+  },
+  {
+   "address": "FRBPS12hytf1qhBGDxBX9Tmfzn1PBwJk6yNccoWgpS69",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 4,
+   "ageDays": 1382
+  },
+  {
+   "address": "2UPzAimP45QrxJbp5GvxtGYSgdQ1yxYemL6oZrTgMt4s",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 21,
+   "wallets": 29,
+   "ageDays": 48
+  },
+  {
+   "address": "3AgQMVQ7QyXmwfEcz8UXaGyHRmFuYnnYsaTKvAr6XTi6",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 157
+  },
+  {
+   "address": "GkwXbGYuJ6yb7F2ktsZWqUhBJNahA4Kc9f7YmsUkt2wU",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 725
+  },
+  {
+   "address": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 718
+  },
+  {
+   "address": "2snHHreXbpJ7UwZxPe37gnUNf7Wx7wv6UKDSR2JckKuS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 14,
+   "wallets": 9,
+   "ageDays": 759
+  },
+  {
+   "address": "8d9FNC7AgKLTCPKNd3MMkLLXZYLmiYFYR3vfXMBNJVNx",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 3,
+   "ageDays": 480
+  },
+  {
+   "address": "DwCXJ7cybJ34p3bhmEteZ9ExvkjwH4C3HKASaagTanAy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1022
+  },
+  {
+   "address": "E1mEBbRqBGbVXCFC7qtyUeDFDwRHaBTP9TRFPVyiLFAT",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 3,
+   "ageDays": 98
+  },
+  {
+   "address": "6f96qLyJxMXRv67GnHk1n2renGYcMbu5vAx91k11QoST",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 99
+  },
+  {
+   "address": "FDgZ7aDGmgUazx6nhV3AMAqSjsVV8z8g766qvzTsJ2Nv",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 4,
+   "ageDays": 102
+  },
+  {
+   "address": "6niAYXEYXm15QDXrccpFFPUCRBiUSqk3fCfjLP5k9xXB",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 111
+  },
+  {
+   "address": "9YxA5fQfUFDBYVFP9CoZ69ELTKZM9bvhC8xbqTqsNBc7",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 4,
+   "ageDays": 97
+  },
+  {
+   "address": "ArbFt5d19zHdeKMgcUVyTDZDo9hQ89X412jkgNSePedT",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 111
+  },
+  {
+   "address": "9RvFmTHzefjZ7Wojz9GJYgjb3QF7nbVZ6p7iunBmbD2G",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 99
+  },
+  {
+   "address": "C9dVtGRiqMjCiyuJ3unxLjcpA2JbRu4sasztTospbVtt",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 111
+  },
+  {
+   "address": "GeL6wnVL46NhUg9LCzvidHpeiaqpFMZr9XKZMVMM9SP2",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 5,
+   "ageDays": 81
+  },
+  {
+   "address": "56XCsah9ngky9dsUcUjeD8eheQqzvDJZsAmt89xyZPV4",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 0,
+   "ageDays": 95
+  },
+  {
+   "address": "E6pqmq6CDy3MrjszatmTwSuTEUfifyz6D6wa4qvfnJqL",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 4,
+   "ageDays": 103
+  },
+  {
+   "address": "BF33C2osXPctS6XaK85rEZXwEnYgUnNLjcnQk1CVz3n4",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 3,
+   "ageDays": 111
+  },
+  {
+   "address": "8a3aCRnr6vKJoANuyt8t8QLnhEW4e3HSTyPqs1CJjeDw",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 2,
+   "ageDays": 111
+  },
+  {
+   "address": "DZk4m6tPrLpFri7muajLjpYusfC4vkX7Nh6bxfYQVSu1",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 0,
+   "ageDays": 102
+  },
+  {
+   "address": "7yg5qY9awWkRLHpWdFcpWciXNCy5CWbwkZM4oZCdrQCb",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 89
+  },
+  {
+   "address": "13u3EmAJQkMuup7MPjdQMrnLSeGbUSzZpESJkHUnQXgM",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 99
+  },
+  {
+   "address": "EFzCzBXsctPEbKoEuBVPnxrU4zNSS6iDj1G9yGt9BjH4",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 96
+  },
+  {
+   "address": "3in5LG4aYNeisufSQH3FeiZnLo5xsMCj1gkk95eqpBaP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 112
+  },
+  {
+   "address": "7bLCLYyDqvHFDR7Lx1os29BEy8jU9onw2KENXb5M4mSV",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 117
+  },
+  {
+   "address": "AQkNoSi9d8nyMvaUeATwTK9KJw9M2wooCxBorsrme8Ev",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 111
+  },
+  {
+   "address": "8cWpou6DFzxpCrRrX8sgFmRG4U9cQxntiFNxVqnKNXdZ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 0,
+   "ageDays": 111
+  },
+  {
+   "address": "7AS3i44J9SnUETUHGFzzeHSKmryERRDJZarQTyxeAgyy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 111
+  },
+  {
+   "address": "FV3Ls63RwsSLHzUFsQKMAEna2aGJMMUdzhCekmWaXKFq",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 111
+  },
+  {
+   "address": "HbaGko7f24mGJGBvn41x1vBzSGojRmuje5TXsrrUgFkJ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 111
+  },
+  {
+   "address": "5B9qd7rFw5Mz7ro5ptHh9soLFVMtWZJf7kGpVVfaCnrD",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 4,
+   "ageDays": 99
+  },
+  {
+   "address": "3W7o45GFhoXikQ9YcSnjNbF8T6aDcBB3HZshNbhqKmrW",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 111
+  },
+  {
+   "address": "GCEDHy8r87ie72B8zc1LayNoGZbLGbzCn16cubiRhUe4",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 7,
+   "ageDays": 111
+  },
+  {
+   "address": "3QUD8ruNfRFWUNumvNrFfH7CLLn4S9YKajP1BkSeXkqu",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 111
+  },
+  {
+   "address": "5L1Y6Uisg74RuWXEQAZb6EP8JURrNHKMKk1cWiRrjJ4G",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 3,
+   "ageDays": 102
+  },
+  {
+   "address": "7NoTmeGvYNtRNc48zEVA5EuU9W8aNCA3u6urTbcGYvm5",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 0,
+   "ageDays": 117
+  },
+  {
+   "address": "2GjKjXt2JWL3gy2inDCRzTTsSpL2bCnBaUk7NUrjLQAv",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 4,
+   "ageDays": 77
+  },
+  {
+   "address": "CDHKzqZnd9Jk15QjwkqFuWUFzvLiKwssnZ6a6Y9H6gSM",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 95
+  },
+  {
+   "address": "JhS1jSgdLxUAav1QHTnPYmvteQ46ADWostHFUwK7RAu",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 98
+  },
+  {
+   "address": "2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 1,
+   "ageDays": 447
+  },
+  {
+   "address": "DJ3U2BpeWPgkv61ZebRBKPsGTmngZjPoYjtcUb5xownV",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1852
+  },
+  {
+   "address": "DXenfCJ4ab2fjpfnB4MBh8GsxLqJb5TqFfFeqbz6yDY3",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 14,
+   "wallets": 1,
+   "ageDays": 337
+  },
+  {
+   "address": "7dTubGTCM4JqfpzuejvD147xixDVtrU81Vj8pFMYoWdE",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 763
+  },
+  {
+   "address": "39uy3FmcbYfiAfpGULrJnRPThMFbsJc83rK9jcizRs9z",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1055
+  },
+  {
+   "address": "HBxZShcE86UMmF93KUM8eWJKqeEXi5cqWCLYLMMhqMYm",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1572
+  },
+  {
+   "address": "H13wk1NsagnoFDs3G6PiaCZCnd5k2UwsFosWXE5HUuVv",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 594
+  },
+  {
+   "address": "CqLu65KkFvGi3DUrR9o9aUC4LP2yUywFHZn8WoNLNVgy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1790
+  },
+  {
+   "address": "8MMhsYWJV6Yx7buoVy1PtKkR9rkBnSdAhx2Bmo4FMJTd",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 926
+  },
+  {
+   "address": "8mowmVCEewZ9W2cEaQyQeQEeSxhGr1hvRviLwozwNtBt",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 6,
+   "ageDays": 1887
+  },
+  {
+   "address": "AbhxaEW96JN6YKZ7TAuHBkEkq7BTnoJ2RzPqHgHJYsuS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 1,
+   "ageDays": 699
+  },
+  {
+   "address": "CQrn8SfaP8JHEn2adQhBezuGS2Qge2GqGRkt8eTSCgHe",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 0,
+   "ageDays": 746
+  },
+  {
+   "address": "ALBZGHCfB8v7geJBRs1rmajHBgqrhEnXdQwzmvsENCKY",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 3,
+   "ageDays": 1994
+  },
+  {
+   "address": "fr6yQkDmWy6R6pecbUsxXaw6EvRJznZ2HsK5frQgud8",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 1314
+  },
+  {
+   "address": "GAMXuY94bfnCPp2KCkgg6t7UdhU8jN4TqNHXqn5pnuMH",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 305
+  },
+  {
+   "address": "5kT63Eo9K96w32awZNFYBJ9CRygk4dujzRucf7xGhXWd",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 638
+  },
+  {
+   "address": "8L4HkvCDXUGJRghukT6dwC1X7giMuZHqHzKdE9VM6hHk",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 984
+  },
+  {
+   "address": "H2PVM96jQomH864kZAAxRMFBZaHbdKQG2iG21v52jRxF",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 1489
+  },
+  {
+   "address": "CdcVvn23Bzxj14ibBe7xRcK3g8QbrcXKYYQpqkTrW1KG",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 322
+  },
+  {
+   "address": "EbfgTDLqvQxmAx1i519LPbtVCmZBMcPjfa2tXLP7bTVf",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1355
+  },
+  {
+   "address": "7tzui4b711qAYRuiG6GaqJSk3QZGRm8yL4Ab5rEU1VVh",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 753
+  },
+  {
+   "address": "Tw5uhE2uyApRCt9LqN6qMSiEeLYvzvC3P5ToEvTeGEi",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 1,
+   "ageDays": 545
+  },
+  {
+   "address": "F7RkX6Y1qTfBqoX5oHoZEgrG1Dpy55UZ3GfWwPbM58nQ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 18,
+   "wallets": 1,
+   "ageDays": 746
+  },
+  {
+   "address": "5sTQ5ih7xtctBhMXHr3f1aWdaXazWrWfoehqWdqWnTFP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1799
+  },
+  {
+   "address": "3bwCjRXv4LASkv7DbLRJi7fDXgRRfEZhEstDVoZsjEHR",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 2,
+   "ageDays": 662
+  },
+  {
+   "address": "Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 7,
+   "ageDays": 251
+  },
+  {
+   "address": "CSEncqtqbmNRjve42sNnbs5cCSmrjUNsAEwc17XY2RCs",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 6,
+   "ageDays": 1918
+  },
+  {
+   "address": "jgJtDpx8Vvd7BdXapHMamygH9wJANXtmPHWkAvnnRJc",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 4,
+   "ageDays": 958
+  },
+  {
+   "address": "6pwjkjBzb4w9mNJiUSQSwnaSPRNZZNg9ZQ1xVy6M8MWE",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 1189
+  },
+  {
+   "address": "DwdrYTtTWHfnfJBiN2RH6EgPbquDQLjZTfTwpykPEq1g",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 9,
+   "wallets": 5,
+   "ageDays": 535
+  },
+  {
+   "address": "5zW9zLvL3VsZHMX44qPuYSDyBgua2raVDc3QzQ3iKJdG",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 4,
+   "ageDays": 1382
+  },
+  {
+   "address": "3gHrfi6t4xG2KEH4gga9HxLRYqws9iTKdkLG55NwaTZJ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 510
+  },
+  {
+   "address": "Bw51tSGczfaGmMAyhR9zM2rxJjfYEEaZpsrUTAnLiw6u",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 717
+  },
+  {
+   "address": "BY4StcU9Y2BpgH8quZzorg31EGE4L1rjomN8FNsCBEcx",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 3,
+   "ageDays": 1096
+  },
+  {
+   "address": "2h8JJq1kAsJvKYVrsEqwhQTcy99p465esHUFcJA94QY2",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 10,
+   "wallets": 2,
+   "ageDays": 1832
+  },
+  {
+   "address": "8JXYvM5F1pNLaRM4Da29dnJkeakRvg39hBD23Mq6DGo3",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 314
+  },
+  {
+   "address": "G2YxRa6wt1qePMwfJzdXZG62ej4qaTC7YURzuh2Lwd3t",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 3,
+   "ageDays": 1918
+  },
+  {
+   "address": "9SLPTL41SPsYkgdsMzdfJsxymEANKr5bYoBsQzJyKpKS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 4,
+   "ageDays": 576
+  },
+  {
+   "address": "9jA4MUtsPAXy3ZhsiQUhkSXMop2ogrCWYv7rE9xovsWp",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 388
+  },
+  {
+   "address": "GB7SkZMTwZVZxdXfrsPpQFNqEWV88fK5jwQHsPKJU28G",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1645
+  },
+  {
+   "address": "2nvBrX3EdKqhpqUMAhCu3LcEDno1tkbn8A95aGAocUNQ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1200
+  },
+  {
+   "address": "BzyMJz2jRNDU1Q1GNExPSzbnnnPS3QSgGHZ3ag5pH5Rf",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 728
+  },
+  {
+   "address": "EzcD6Kc7GYBqBdRo6Lnv3YiwpAUtxYtb5xKWw8r7Q7H8",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 2,
+   "ageDays": 945
+  },
+  {
+   "address": "BB5dnY55FXS1e1NXqZDwCzgdYJdMCj3B92PU6Q5Fb6DT",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 0,
+   "ageDays": 997
+  },
+  {
+   "address": "HzkXu3yCu2tSHKiSV2X5fjGUZLzJQvNkBtqseBDy4ecJ",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 452
+  },
+  {
+   "address": "8Czzjeh2igeE7gSsbuuXVZUmZZ42yZTCNUZoZcCGRKdr",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 4,
+   "ageDays": 1711
+  },
+  {
+   "address": "J2XCpwkuvv9XWkPdR7NZyBhajaXA3nt5RGtCnG3JtYiz",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 1917
+  },
+  {
+   "address": "26qv4GCcx98RihuK3c4T6ozB3J7L6VwCuFVc7Ta2A3Uo",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 2100
+  },
+  {
+   "address": "4AcmsW4k1JKCRv9irityUMkJ8eMm1JSqG9rR5FcNdZvy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 369
+  },
+  {
+   "address": "71oJ8Qi8zfjWMfkq8w3McKpiGtkCcMn72jWk2QEsTp1B",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 333
+  },
+  {
+   "address": "DoAsxPQgiyAxyaJNvpAAUb2ups6rbJRdYrCPyWxwRxBb",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 591
+  },
+  {
+   "address": "B88xH3Jmhq4WEaiRno2mYmsxV35MmgSY45ZmQnbL8yft",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 671
+  },
+  {
+   "address": "4iieWMwLjxHpZLfChMTwJaaBnRUVAFQFpFfTuZ7rFLSb",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 1040
+  },
+  {
+   "address": "CZfdFsbycbUhf4Hf1DidAQV4v53gSp4KXNzvuvLFWmKt",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 635
+  },
+  {
+   "address": "B94qPsyDC3vhzRN9n9fPwGcb7yMVejEBXouUVAMyJt63",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 933
+  },
+  {
+   "address": "7mhae8Li1n1uV3jiK9frfqT5RAwnZeLtpy2bQsHJoFHp",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 980
+  },
+  {
+   "address": "3vxheE5C46XzK4XftziRhwAf8QAfipD7HXXWj25mgkom",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 2,
+   "ageDays": 1887
+  },
+  {
+   "address": "Fgej4SPuW282TdrQRfizRHAeRasNqCtAWZizL3jDqMdS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 4,
+   "ageDays": 360
+  },
+  {
+   "address": "max1pq1C9Bxzmy2VtFidxwxFFhjjo9ucNUi1A1w3gwh",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 1,
+   "ageDays": 878
+  },
+  {
+   "address": "WCafqPvUPE89qLEWAD3j92fxaFtRmz571JRMRPmntch",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1076
+  },
+  {
+   "address": "7FfB2zQRYUQwpPzkRxAeg2mCBGeCRKp4PCEeULJA9xTo",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 3,
+   "ageDays": 1438
+  },
+  {
+   "address": "2eMUyRB5DKN13WF5zyisPfXXD1F7bgh9KDYrxUBMBMLP",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 2,
+   "ageDays": 1684
+  },
+  {
+   "address": "DDuinBagPxat6JAmdHn9PzWEZucDAR7r73Sn8D2zwok6",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 0,
+   "ageDays": 1879
+  },
+  {
+   "address": "6QJzieMYfp7yr3EdrePaQoG3Ghxs2wM98xSLRu8Xh56U",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 11,
+   "wallets": 1,
+   "ageDays": 1082
+  },
+  {
+   "address": "59L2oxymiQQ9Hvhh92nt8Y7nDYjsauFkdb3SybdnsG6h",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 15,
+   "wallets": 39,
+   "ageDays": 1868
+  },
+  {
+   "address": "9cNE6KBg2Xmf34FPMMvzDF8yUHMrgLRzBV3vD7b1JnUS",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 14,
+   "wallets": 1,
+   "ageDays": 1014
+  },
+  {
+   "address": "8Tp9fFkZ2KcRBLYDTUNXo98Ez6ojGb6MZEPXfGDdeBzG",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 9,
+   "wallets": 1,
+   "ageDays": 1650
+  },
+  {
+   "address": "5z7gxL5u4jCW9D6acu28LEw4RKTiBSG1EmXbtCX7efg2",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 1,
+   "ageDays": 1795
+  },
+  {
+   "address": "457pyVt8SvR9aa2nvGBguE1maxczcJHHh2oAYgVkXGSX",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 7,
+   "wallets": 1,
+   "ageDays": 1518
+  },
+  {
+   "address": "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 4,
+   "wallets": 1,
+   "ageDays": 577
+  },
+  {
+   "address": "BA7UdvSVywRisn8YLMpg6emrNNk3N3TFqSrKJXmTBKdt",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 6,
+   "wallets": 1,
+   "ageDays": 887
+  },
+  {
+   "address": "9VWD3xbXWtC2aGN1mQcVFwZMRPSjJfknNYq4DqGQ7B8B",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 1387
+  },
+  {
+   "address": "6FEVkH17P9y8Q9aCkDdPcMDjvj7SVxrTETaYEm8f51Jy",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 5,
+   "wallets": 1,
+   "ageDays": 1796
+  },
+  {
+   "address": "689rD478v4XcXNEfpokFNWn7nntpY8cHspXzwXMKWjA1",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 8,
+   "wallets": 1,
+   "ageDays": 2211
+  },
+  {
+   "address": "6fQu8HCjX9RAvijL6CFhLccD2BV2JgkMCeQRtRCBciKM",
+   "label": "high-volume service (heuristic)",
+   "category": "service",
+   "source": "heuristic: global fan-out",
+   "tokens": 3,
+   "wallets": 2,
+   "ageDays": 591
+  }
+ ],
+ "multiTokenTraders": [
+  {
+   "address": "7NNzakXLFv2VfhUuoZ9i4Uy4f63BDJcR96tMCucXa6KL",
+   "tokens": 10
+  },
+  {
+   "address": "27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX",
+   "tokens": 32
+  },
+  {
+   "address": "Fn9n3ftUzjhcmoLwXbTqJdATzamCp3xPEu4LmLSS8ELr",
+   "tokens": 36
+  },
+  {
+   "address": "3wySUKHiD15kUD7sunNe1FQpogv2FK7Tw7TzSJyC9Ft8",
+   "tokens": 33
+  },
+  {
+   "address": "Fs9RN3wAsuJKPbTmtX5eek1bhW5krNH8RkQxkFAtgNfR",
+   "tokens": 36
+  },
+  {
+   "address": "FURrDAcbpHQVW3x4wzzNNKaJuQPqYN6aKHzbb211Dnzn",
+   "tokens": 26
+  },
+  {
+   "address": "6DQAGJT7VZPVBsuG4kn3AvpyHCEi7B2RFFvMZdbqQqqP",
+   "tokens": 10
+  },
+  {
+   "address": "cocoEeheHDDSMmqdH5xJN3QN8ZQpYBQF8tBtTeNtkg4",
+   "tokens": 14
+  },
+  {
+   "address": "F4EdghvYnhtUhSvPoffPweZpg7nHuxTgaWUDrfuWXdEb",
+   "tokens": 23
+  },
+  {
+   "address": "3gd3dqgtJ4jWfBfLYTX67DALFetjc5iS72sCgRhCkW2u",
+   "tokens": 11
+  },
+  {
+   "address": "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG",
+   "tokens": 13
+  },
+  {
+   "address": "EFE3j1pcSP1paUzA86zW7989ZjsFP2J7ginyUqo4ewqR",
+   "tokens": 17
+  },
+  {
+   "address": "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
+   "tokens": 14
+  },
+  {
+   "address": "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH",
+   "tokens": 12
+  }
+ ]
+}

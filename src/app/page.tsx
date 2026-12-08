@@ -3,6 +3,8 @@ import { Search } from "@/components/Search";
 import { Attribution } from "@/components/Attribution";
 import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
+import { operators } from "@/lib/operators";
+import { short } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,7 @@ export default function Home() {
   // Rankings: study cohort only (never the control group) and only tokens with an entity joined through
   // relay wallets or by two independent signals (hotfix 8-dic, until engine v1.1 replaces it).
   const ranked = rows.filter((r) => r.inCohort && r.strongEntities > 0);
+  const ops = operators().slice(0, 9);
   const top = ranked.filter((r) => r.hidden > 0).slice(0, 9);
   const linked = [...ranked].sort((a, b) => b.strongLinkedShare - a.strongLinkedShare || b.hidden - a.hidden).slice(0, 9);
   const updated = rows.length ? Math.max(...rows.map((r) => r.generatedAt)) : null;
@@ -48,8 +51,9 @@ export default function Home() {
             <Attribution />
           </div>
           <p className="mt-1 text-sm text-mute">
-            Study cohort only. Ranked by linked wallet share: the share of the 40 largest person wallets in groups joined through relay wallets or by
-            two independent signals. Linked means probable common control, not identity.
+            Study cohort only, engine v1.1. Ranked by linked wallet share: the share of the 40 largest person wallets in groups joined by first-SOL
+            funding (relays, or one funder creating new wallets within 24 h; never an exchange or service) or by two independent signals. Linked means
+            probable common control, not identity.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {linked.map((r) => <TokenCard key={r.mint} r={r} dup={(symCount.get(r.symbol.toUpperCase()) || 0) > 1} />)}
@@ -73,6 +77,31 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {ops.length > 0 && (
+        <section>
+          <div className="flex items-end justify-between">
+            <h2 className="text-2xl font-semibold">Serial operators</h2>
+            <Attribution />
+          </div>
+          <p className="mt-1 text-sm text-mute">
+            Engine v1.1, exploratory. Tokens whose synthetic holder bases share a funder, relay, token sender or holder wallet that is not an exchange,
+            a listed service or a wallet trading many tokens. Probable common control, not identity.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ops.map((o) => (
+              <Link key={o.id} href={`/operator/${o.id}`} className="rounded-2xl border border-line bg-panel p-4 hover:border-ray">
+                <p className="text-lg font-semibold">{o.tokens.length} tokens · {o.wallets} wallets</p>
+                <p className="mt-1 text-sm text-mute">{[...new Set(o.tokens.map((t) => t.symbol))].slice(0, 8).join(", ")}{o.tokens.length > 8 ? "…" : ""}</p>
+                <p className="mt-2 text-xs text-mute">
+                  Shared: <span className="num">{short(o.shared[0].address)}</span> ({o.shared[0].roles.join(", ")} in {o.shared[0].tokens.length} tokens)
+                  {o.shared.length > 1 ? ` + ${o.shared.length - 1} more` : ""}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-line bg-panel p-6">
         <h2 className="text-xl font-semibold">The study: who really owns Solana&apos;s launchpad tokens</h2>

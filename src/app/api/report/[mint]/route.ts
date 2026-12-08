@@ -10,5 +10,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   const report = loadReport(mint);
   if (!report) return json({ error: "not scanned yet" }, 404);
   const u = new URL(req.url);
-  return json(reportPayload(report, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1" }));
+  return json(reportPayload(report, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1", engine: u.searchParams.get("engine") === "v1" ? "v1" : "v1.1" }));
 }

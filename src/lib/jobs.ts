@@ -2,6 +2,7 @@ import { getDb, heliusCreditsToday, utcDay } from "./db";
 import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
 import { loadReport, scanToken } from "./scan";
 import { HELIUS_CREDITS, ownerBalance } from "./solana";
+import { precomputeDeep } from "./deep";
 import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, pinBaseline } from "./analysis";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
@@ -82,6 +83,10 @@ export async function tick() {
     if (!nb.startsWith("0 ")) log(`entity balances: ${nb}`);
     // Audit data for token families (PREREG change 7-dic): the first funder one hop above each root.
     await collectUpstream(mints.map((m) => m.mint), log, () => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, tickStart + BASELINE_BUDGET_MS + 4 * 60_000);
+    // Deep X-ray precompute (v1.1 synthetic bases), one token per tick, never in the daily study window
+    // (10:53-12:53 UTC) and only under the daily RPC cap.
+    const mins = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
+    if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, log);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);
   } finally {

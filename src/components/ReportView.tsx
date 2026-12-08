@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Attribution } from "./Attribution";
 import { EntityMap } from "./EntityMap";
-import { DeepXray } from "./DeepXray";
+import { DeepXray, type DeepState } from "./DeepXray";
 import { HoldersPriceChart } from "./HoldersPriceChart";
 import { ShareBar } from "./ShareBar";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
@@ -34,6 +34,9 @@ interface ApiReport {
     coverage: { persons: number; traced: number; fundedByService: number; funderUnknown: number; nonPerson: number; coverage: number };
   };
   operators?: Record<string, { id: string; otherTokens: number }>;
+  engine?: "v1" | "v1.1";
+  arrivals?: Record<string, { wallets: number; noDexBuys: number; byTransfer: number; senders: number; senderIsOwnFunder: number }>;
+  coverageEngine?: { total: number; traced: number; unknown: number; service: number; nonPerson: number };
 }
 
 const STEP_LABEL: Record<string, string> = {
@@ -49,7 +52,7 @@ const STEP_LABEL: Record<string, string> = {
   done: "Done",
 };
 
-export function ReportView({ mint, initial = null }: { mint: string; initial?: ApiReport | null }) {
+export function ReportView({ mint, initial = null, deep = null }: { mint: string; initial?: ApiReport | null; deep?: DeepState | null }) {
   const [data, setData] = useState<ApiReport | null>(initial);
   const [state, setState] = useState<"loading" | "scanning" | "ready" | "error" | "limited">(initial ? "ready" : "loading");
   const [steps, setSteps] = useState<{ step: string; detail: string }[]>([]);
@@ -141,7 +144,7 @@ export function ReportView({ mint, initial = null }: { mint: string; initial?: A
       </div>
     );
 
-  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} />;
+  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} deep={deep} />;
 }
 
 function Skeleton() {
@@ -181,7 +184,7 @@ function Progress({ steps, mint }: { steps: { step: string; detail: string }[]; 
   );
 }
 
-function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void }) {
+function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void; deep: DeepState | null }) {
   const { report: r, metrics: m, entities } = data;
   const byAddr = useMemo(() => new Map(r.holders.map((h) => [h.address, h])), [r.holders]);
   const entityOf = useMemo(() => {
@@ -301,6 +304,13 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
                     <p>Unrealized PnL: <span className="num">{usd(e.economics.unrealizedUsd)}</span> · realized <span className="num">{usd(e.economics.realizedUsd)}</span></p>
                     <p>Buys / sells: <span className="num">{e.economics.buys ?? "unknown"} / {e.economics.sells ?? "unknown"}</span></p>
                     <p className="text-xs text-mute">PnL known for {(e.economics.pnlCoverage * 100).toFixed(0)}% of its tokens. Behavior: {e.behavior.basis}.</p>
+                    {data.arrivals?.[e.id] && data.arrivals[e.id].noDexBuys > 0 && (
+                      <p className="text-xs">
+                        {data.arrivals[e.id].noDexBuys} of {data.arrivals[e.id].wallets} wallets: no DEX buys recorded
+                        {data.arrivals[e.id].byTransfer > 0 ? `; ${data.arrivals[e.id].byTransfer} received the token by transfer from ${data.arrivals[e.id].senders} different ${data.arrivals[e.id].senders === 1 ? "sender" : "senders"}` : ""}
+                        {data.arrivals[e.id].senderIsOwnFunder > 0 ? ` (for ${data.arrivals[e.id].senderIsOwnFunder}, the sender is on the wallet's own SOL funding path)` : ""}.
+                      </p>
+                    )}
                   </div>
                   <div className="lg:col-span-2 space-y-2">
                     <p className="text-mute">Evidence</p>
@@ -327,7 +337,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan }: { data: ApiReport; h
         )}
       </section>
 
-      <DeepXray mint={r.mint} />
+      <DeepXray mint={r.mint} initial={deep} />
 
       {/* holders */}
       <section>
@@ -483,6 +493,13 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
           <div><p className="text-xs text-mute">Holders (CoinGecko)</p><p className="num text-3xl">{r.market.holderCount?.toLocaleString("en-US") ?? "unknown"}</p></div>
         </div>
         <p className="mt-3 text-sm text-mute">{checker}</p>
+        {cg !== null && Math.abs(cg - m.naiveTop10) >= 0.05 && (
+          <p className="mt-2 text-xs text-mute">
+            CoinGecko&apos;s top 10 ({pct(cg)}) and the naive top 10 below ({pct(m.naiveTop10)}) differ because CoinGecko counts every address in its own index
+            (pools, exchanges and programs included, updated on its own schedule), while the naive top 10 leaves those out and uses the holder list read at scan
+            time.
+          </p>
+        )}
         <Attribution className="mt-3" />
       </div>
       <div className={`rounded-2xl border p-6 ${a.synthetic ? "border-(--color-hidden)/60 bg-hidden/5" : "border-ray-dim bg-panel"}`}>
@@ -503,6 +520,17 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
           </p>
         )}
         <p className="mt-3 text-xs text-mute">First funder found for {a.coverage.traced + a.coverage.fundedByService} of {a.coverage.persons} person wallets ({(a.coverage.coverage * 100).toFixed(0)}% coverage).</p>
+        {data.coverageEngine && (
+          <p className="mt-1 text-xs text-mute">
+            Top {data.coverageEngine.total} person wallets: {data.coverageEngine.traced} traced to a wallet funder · {data.coverageEngine.unknown} funder unknown ·{" "}
+            {data.coverageEngine.service} funded through an exchange or service (no link possible) · {data.coverageEngine.nonPerson} non-person (service registry).
+          </p>
+        )}
+        <p className="mt-1 text-xs text-mute">
+          Engine {data.engine ?? "v1"}
+          {data.engine === "v1.1" ? " (service registry, stricter direct-funding rule; the study's registered tests use v1)" : " (registered for the study)"} ·{" "}
+          <a href="/method#engine" className="underline hover:text-text">Method</a>
+        </p>
       </div>
     </section>
   );

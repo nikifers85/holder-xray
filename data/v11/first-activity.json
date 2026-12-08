@@ -1,0 +1,2566 @@
+{
+"rule": "new = the wallet's first transaction is its first SOL funding or came at most 1 hour before it (account set-up); gapS = funding time minus first transaction time",
+"measured": "2026-12-08 with getSignaturesForAddress / getTransactionsForAddress (oldest signature)",
+"wallets": {
+"3VyMBZjnhfVSaSd2DWsXJJ3JZU28sxxpzXSaC8YaHuYW": {
+"new": true,
+"gapS": 0
+},
+"8vwXazRBgmKJpZ4YZpy5krgGX46RCyUEanoHi3NzW8mh": {
+"new": true,
+"gapS": 0
+},
+"52WsQ9h1vyCLzirSEFjyPXdMiZPbyYLNoxGwhbe3Vkny": {
+"new": true,
+"gapS": 0
+},
+"5JEtMZPUM2bMBhuEmzWjLpDtRjVtioK46LxjVAHDGqcf": {
+"new": true,
+"gapS": 0
+},
+"5U2HdE4aMHz5WZKRnJ8cqgUi8T1GidB4bNaQ6uPoManA": {
+"new": true,
+"gapS": 0
+},
+"ZjFhUvSfC4fSZUqCUB3mzhwnmP2h2SJL6qYTGcQBh7H": {
+"new": true,
+"gapS": 0
+},
+"3o2399c9gt6gGviMA6DYnoRgp6cjCVvFoa6c46buv9TA": {
+"new": true,
+"gapS": 0
+},
+"BvcKNavxYCwEA6FdKqo8FVUt8hXaXB17HsvQM2iC4PQv": {
+"new": true,
+"gapS": 0
+},
+"ANLqDyUdNrc3b7SgHYLAmXAFMGyowkqd7DLsackpZ2cu": {
+"new": true,
+"gapS": 0
+},
+"GAc8zzYNBvsjcrtoWGncg3PdexfCa9qMoBHfYW13qB6o": {
+"new": true,
+"gapS": 0
+},
+"5JXJzg914Y5iX9MD7wso4fqhhUeb8GvaWd6k3B87ZxhY": {
+"new": true,
+"gapS": 0
+},
+"BVnWTjdnq6JBYf1BosSUjBkHTvXSWVm2iQuCZevsyW53": {
+"new": true,
+"gapS": 0
+},
+"Dmy1qosGw4CUKdtLv2ez16RrQK3TEjVeqh4X5U9ewKqu": {
+"new": true,
+"gapS": 0
+},
+"8Ktf29nxGn9o5LRt4ZNp3i3n54kyvrkqPjWpKAYWJH31": {
+"new": true,
+"gapS": 0
+},
+"C2evyRA3WdKBnGNRKwaC8KCwSbaNqGxr6gp6JQufszyu": {
+"new": true,
+"gapS": 0
+},
+"F5qqk3PcuwDUUd36hgSAzJh5CbyNDvnC7nqRKEihV85Y": {
+"new": true,
+"gapS": 0
+},
+"3HiyZa5j8J4spkSjEn1SPmNAMky2v78a68hztroo4Bdx": {
+"new": true,
+"gapS": 0
+},
+"9GcAitdmqt3G32Xi55kxobrwKV3bgRyrSx5ibmWcAdwF": {
+"new": true,
+"gapS": 0
+},
+"9x3A6fuYp3VXkH6oCabpexVsPXvi6kpDJ2nEXofrKZUk": {
+"new": true,
+"gapS": 0
+},
+"2231Gi6bRHL42FWmPRqWWgboxgeDrQxBSTJuueENZoEr": {
+"new": true,
+"gapS": 0
+},
+"2CUj1vVjp9Qk6j1izdAeHLpoXu5EEZ8QLRDBena2Ks5Z": {
+"new": true,
+"gapS": 0
+},
+"2KiNeBqZ69GYvfadZX3U9hY1h8FYuWyKtQnSbxYDukEs": {
+"new": true,
+"gapS": 0
+},
+"2L6Vmq8P3WFnsHdCcxTDrTV6duuhvCyC5VrfLKgEuc44": {
+"new": true,
+"gapS": 0
+},
+"2XgYn4oobzL7hw6Geyuss9Cw9Ddyfg5seQAkE5vLavrF": {
+"new": true,
+"gapS": 0
+},
+"2dwfY7MQAM2rncjDoQwC4ADVk8EetQ9SYV3WQBzDyoCL": {
+"new": true,
+"gapS": 0
+},
+"2qfBiJfbFWmvB2BBo8NpdqFejCRjHg74MGBgBzATKtSF": {
+"new": true,
+"gapS": 0
+},
+"2rCWzn9vxrAKaY7EiTyBcrYoM5LKsu3XVrLXJsufJF1R": {
+"new": true,
+"gapS": 0
+},
+"2snN2sMGM3xgVCVsDejnCNuzGTJECmLjCwm794yB4jxa": {
+"new": true,
+"gapS": 0
+},
+"2uavhFWKVx7HnnhFVUkzZyTyAbmP3JFGPvbamqjXEfsM": {
+"new": true,
+"gapS": 0
+},
+"3Ax1uNnbyQ2osFt29ngvjLqJ32RP9RgpP4XNEbjg52d6": {
+"new": true,
+"gapS": 0
+},
+"3C5U2uRW5GKq6ZwGSHJJ33XdfUdGfrWvP9XX1Adt2Aqy": {
+"new": true,
+"gapS": 0
+},
+"3TVNVEDSNvJPBwN7TTd9zykKXFwp7XU25AzBBT6EWxzn": {
+"new": true,
+"gapS": 0
+},
+"3UpnkR7L4miEJKQH3w21EhjorWHRYdMXhhME2sQwnE74": {
+"new": true,
+"gapS": 0
+},
+"3i8wx8UQcSpyvmdt9P5hHv6HyA8nBkJgNPxFKV3HYaVd": {
+"new": true,
+"gapS": 0
+},
+"3npnrpXV1QMAD54AQhiVdsHJXv1YyMnbxD64MeEKCUra": {
+"new": true,
+"gapS": 0
+},
+"42AgwwAXQF4TLpyf3Wgd4MvJrVfPnTWoCdoCF9MGEtEA": {
+"new": true,
+"gapS": 0
+},
+"4Aca4fbSyaFigxtvhgUcERJuYHp97YsHwLG46xViLuwj": {
+"new": true,
+"gapS": 0
+},
+"4dgQbcamEKh2TsxguAuLTrugnhA3Zes1aBxEt4XQtjVE": {
+"new": true,
+"gapS": 0
+},
+"4tF5Toru1tvmHKpKNtvddhXLpkmXALEGxQgWHdVTxwgK": {
+"new": true,
+"gapS": 0
+},
+"4wFTea3YJC4MTy75k9GVEEZnyExmNhVpHh674rKbjWSX": {
+"new": true,
+"gapS": 0
+},
+"4zh4Yff2HQ1nmLWFVAds34mbATZEKHVSCP3jsBchDLP8": {
+"new": true,
+"gapS": 0
+},
+"5SAz9Bk53sY1w3c1f5Zrq5wGTxZNJiaGWqQer2CVtC9M": {
+"new": true,
+"gapS": 0
+},
+"5ZqhMQkqMvRbZ3Wiat98VVfx46QeYo9PUnswPkhx7KjK": {
+"new": true,
+"gapS": 0
+},
+"5rYUkN6gd6HUW1WpZ3v3bYuk6HopNo8yhTy6Yu1P8fWg": {
+"new": true,
+"gapS": 0
+},
+"645hCLXhi6MbnEkK81G3vcgjWsYBs9vF8uLiRrF1XVRZ": {
+"new": true,
+"gapS": 0
+},
+"66r8FKQu9JSFRampRsgN7zNUCPyEPn9jeAsQavTUYuM7": {
+"new": true,
+"gapS": 0
+},
+"6BTLcfYEDC6mDFwUSUMV6bMvHeqmRVhttbiXJPaJcaWq": {
+"new": true,
+"gapS": 0
+},
+"6D9GXv1rWxFE2BxqzuAkhWKefQKn7D2n69K19sFApbqg": {
+"new": true,
+"gapS": 0
+},
+"6FNcNk21Et9YssjHBWaE64PG8X5NSLADpDZDb6aHTCnf": {
+"new": true,
+"gapS": 0
+},
+"6FWiCqv4Ha9nufkpYHKP1rK7YNL2UDFt9vBYBm8EoQti": {
+"new": true,
+"gapS": 0
+},
+"6JfXi4R3ye8ZoY7NrjrpPZ26kgMJJ9Pvumuc76YbSCVS": {
+"new": true,
+"gapS": 0
+},
+"717LjCYWxSvMc9cbmzFzWof8PSycb6nDL4soQubWmEN1": {
+"new": true,
+"gapS": 0
+},
+"75aa1qkvjeAFyWrYm45P9RUGSJx83jt43JJiVTc91uAx": {
+"new": true,
+"gapS": 0
+},
+"7G5HzxZFgWwkqCm5imqXnPS1gn6kAMoojQXydGHGRSiC": {
+"new": true,
+"gapS": 0
+},
+"7rDKUgNNdqDu4YsP9QP2wjhhoYLRYnUVB1BDgBRd9j8Q": {
+"new": true,
+"gapS": 0
+},
+"88r8wKQJCAugTvHQE6r8wHLLwfgfuM4RK24CXDdw6YRT": {
+"new": true,
+"gapS": 0
+},
+"8B2f28pWwRYeKL25jLKUHbZ48y9Cocf1qJeHWRr94eiZ": {
+"new": true,
+"gapS": 0
+},
+"8ELWsCecgtBNyXjLP2cH5o5fqdF4mVXkUXeYPhzsZEtz": {
+"new": true,
+"gapS": 0
+},
+"7bffGVfeLRtN8GmECXa8ENgdfF6ioAxBMYUt5cXotfLg": {
+"new": true,
+"gapS": 0
+},
+"2csGpMn5yHhduTz8k9wUo1xCcbwjF1RAhqLmRcZG8M7z": {
+"new": true,
+"gapS": 0
+},
+"7itpHFXxh5YGkmkgqs3QPAYUTEiSHFzndJr2PmZDwpWU": {
+"new": true,
+"gapS": 0
+},
+"7uQSgfjHqfPDbPv1Pc7qKwSugt86ahFdCc3fvx4HMYU1": {
+"new": true,
+"gapS": 0
+},
+"4Pg82JkAvPL9ZemxMnAURfVnD8Tvei83XjShZS5j6oNS": {
+"new": true,
+"gapS": 0
+},
+"8wPz2sSWpKZpaFUX6DkDvZJSveq6boWA5s4pDBnSpPV6": {
+"new": true,
+"gapS": 0
+},
+"5FfsTEXZENFwA8ikCoTeHGUgLBY2Va4z2214VZ6XiUMP": {
+"new": true,
+"gapS": 0
+},
+"HYcvyfn2EfmB82mafd2auJmZ48dbK5yBVn9PCrwHYtAE": {
+"new": true,
+"gapS": 0
+},
+"2j4t58dQEicKjuWT5mGghsTUrQRGRUpSb3jmwocjtFrV": {
+"new": true,
+"gapS": 0
+},
+"4E8uWhuznK18bCVSRZ9fKEBuxbCTwDjcyzN1YJgRv8rj": {
+"new": true,
+"gapS": 0
+},
+"7JpjvXywvTD6Vz1uHqUbNVuEkHq3FPShhB63kW84Eppi": {
+"new": true,
+"gapS": 0
+},
+"4ETqJq8ht4hZCZTtBADfJjvri1x1r7RSwa9Hfb5onR1x": {
+"new": true,
+"gapS": 0
+},
+"CBhWKzPpAsAwPBSWC8sYFMTjBSEr66ujZkpZkRomKJYe": {
+"new": true,
+"gapS": 0
+},
+"7JMQXWb1MhNJuYMB6LcRDPdMJh9bYLSzaQKXCVvcRMBA": {
+"new": true,
+"gapS": 0
+},
+"3g129yFwsyEYoZBAsundg88LxANE3qW1PeqXD53MUUR8": {
+"new": true,
+"gapS": 0
+},
+"79E43TGwwNwZeqxm5eqFX3ugciwG4JDB5bcTQYfXzGu5": {
+"new": true,
+"gapS": 0
+},
+"8UVmDB5FKRku94r1Lo8ZGKEuDD1eL9YRVvxjs2LD8bpW": {
+"new": true,
+"gapS": 0
+},
+"HQcYhoMw963ZyZgi3HUbENCXW7d7Abgo3Uc2wUDb7NZh": {
+"new": true,
+"gapS": 0
+},
+"Frgp6qhAFLJrewNXmn2T7mxZKLMbVYxCSYDCWLLKaDij": {
+"new": true,
+"gapS": 0
+},
+"HY1ZDaSCp9j2bZt5BBFcz1shTR6q9HY7SjTUYHoGumcU": {
+"new": true,
+"gapS": 0
+},
+"8FfNKJMKmgSrR5cgSgeerfY1uhieAqreC4rQpCBDu1Yr": {
+"new": true,
+"gapS": 0
+},
+"WUACjbcUfLZP3CfUkgaXXs7MSAz1ugh3SnEFLYWDtyo": {
+"new": true,
+"gapS": 0
+},
+"2XkiyJXFXZZXq6Yz5AcjWaZEF9QtvPsG4rLiRYeHKe82": {
+"new": true,
+"gapS": 0
+},
+"Ey4JWxmvZUmGrLZ14go7m4M3B1JCqfNRsj9hXqVNJpw8": {
+"new": true,
+"gapS": 0
+},
+"g8PTab7mknLi3VLWVdB3EtxaUorgopBY1ydR3nkH3U7": {
+"new": true,
+"gapS": 0
+},
+"675HoKK4CwN5vFHZ5yrNcaGReafVP8FDb5MfW31Nk16t": {
+"new": true,
+"gapS": 0
+},
+"6ZsWem89PFc4MpfX9TicTi85NUfuaRxh8pXq9cBVhWmz": {
+"new": true,
+"gapS": 0
+},
+"9LmyDmFCcfbretbrXVGM13cFMoc2Fq6aSHUzKzPTUKdv": {
+"new": true,
+"gapS": 0
+},
+"DoSYkpagzmnZnntDaRqYa2gVvficCoBsCpMxUUUyaX3w": {
+"new": true,
+"gapS": 0
+},
+"HpprH7ZPdzBXjfe7qJFMjAexKQtr9xR9dSqgTXFAkUDU": {
+"new": true,
+"gapS": 0
+},
+"FxQhAR4PH67bfksnKbuJpHvY4ho67hFJ2PGo9Q4orMhY": {
+"new": true,
+"gapS": 0
+},
+"GZEFSrjn1sq7sLTZHJA4rs3rqopnt3gnopZUxEqj391k": {
+"new": true,
+"gapS": 0
+},
+"9NcmqyyEDxVE9opy13wdPAmttQR9Qz6sp1j5YmUyZuaZ": {
+"new": true,
+"gapS": 0
+},
+"DKixv9rtKojXwdZnZjhqqTd4YJxukUCz5Xo4RQMxnw35": {
+"new": true,
+"gapS": 0
+},
+"AFJuoYEo3rD9QTQLeiiPAEDDGWAKs5sCg4gAULWuJqV3": {
+"new": true,
+"gapS": 0
+},
+"DVqtUUbwhFbr5gNW6oYHmzXmA1fhpBFEsU5nbw1tUXoq": {
+"new": true,
+"gapS": 0
+},
+"25GW7EpXuNLkDiiDiQtGSQvwd6vdaZBacQTJeoTJ53dD": {
+"new": true,
+"gapS": 0
+},
+"51xkxap39fJXa3SnrjgDEoxUT1Qj6EcTHBcpa1dA1ybE": {
+"new": true,
+"gapS": 0
+},
+"CWfWvEk7S9DWpXGczpLZnaR1qXFtqQQjjt9qCmv6LARN": {
+"new": true,
+"gapS": 0
+},
+"4p76mPko64QAofzxYpoi9wY2VcJCZccrhiq9cBFB88ob": {
+"new": true,
+"gapS": 0
+},
+"G5pKHZ2TP686Xy5wZa4SmYSA3wQEjpuvyqMwr7bDCFPn": {
+"new": true,
+"gapS": 0
+},
+"FMRSnf7snbpDcZZz54WqbgHxpTyMArj75cv2oNd6y8QC": {
+"new": true,
+"gapS": 0
+},
+"FXojnAzDsrSS855hnHvBt1oeCstzKEt2bWwwrTUVrTGv": {
+"new": true,
+"gapS": 0
+},
+"6BcXi31DXLHaDZZmYkVVaerc7WE5pL7TMB811wHtdfCT": {
+"new": true,
+"gapS": 0
+},
+"TfzryjUym4QrTp2rHfZdjFAznpR5narzQRS3AQnjrj1": {
+"new": true,
+"gapS": 0
+},
+"DVRyTrFaigsHbFZ727KP8c1xhc13CSA8Lx5fz31KCLDF": {
+"new": true,
+"gapS": 0
+},
+"Cth9JSFc4aPjVugMLS4PsphyBViJBRoVj5R6fWJjVAyp": {
+"new": true,
+"gapS": 0
+},
+"BJjgX3V8sAYhStMMnPwRxzLWsH87gCVBjsVgDLxyKxtw": {
+"new": true,
+"gapS": 0
+},
+"2C4GFkt4wEtsemaZhMvgPDMJtmn9Ydh7dtcMAmfY6qda": {
+"new": true,
+"gapS": 0
+},
+"Hxa7znVVKK2NYUa1k4QoKEQ8DvMTdQxRt8onxs6maX5G": {
+"new": true,
+"gapS": 0
+},
+"5Wq6qNN5qCrj9JDEBBMkcWMkvPKZamXqHXVqGz1E944q": {
+"new": true,
+"gapS": 0
+},
+"4kP7hgH7koYK5Ht59iX8FKNPX8XdzWmeFdvdYwB41uuW": {
+"new": true,
+"gapS": 0
+},
+"CxiWzyKuRmiyG8rSqymsUJiabzj9m2Pw9RXLA7PxZzo9": {
+"new": true,
+"gapS": 0
+},
+"8dtGNtM8ps5ifaWob8pDzdUyHyfLvqLtBH1VAibQuZZX": {
+"new": true,
+"gapS": 0
+},
+"EB1VwyjhLfYw1aWe9MNLg5vJ9EeUyKPqJne5hyACpULv": {
+"new": true,
+"gapS": 0
+},
+"CXNi3n7PuJDoyYCs8noS9Es7mwUUDFw8qDnHMcZLNG7S": {
+"new": true,
+"gapS": 0
+},
+"469L1V6aze6m3eUf7B7dfJr9WiXhvUbE3DAkcJAZHs6c": {
+"new": true,
+"gapS": 0
+},
+"BfmtEQDJPAb76cmvzFz5fBifR3C887RqBv6wMhgsm98V": {
+"new": true,
+"gapS": 0
+},
+"HAki4VUKgpxVcwLoXhpcQ6xW1GAMxnDmVdjoLGxsfeKA": {
+"new": true,
+"gapS": 0
+},
+"BdR9W28TSGGHVDfEHN2eMcWfDQigoLaSjqSZwfwQTHiG": {
+"new": true,
+"gapS": 0
+},
+"C21qRHzPrARdtS8vUoDmAQuswssqaSiEyHUnkjcNjHyr": {
+"new": true,
+"gapS": 0
+},
+"FRC7TRf4z51nrzHHeDDq4h5vH7FpHJwbgAYpaMcnWAR5": {
+"new": true,
+"gapS": 0
+},
+"Eq3RvcS3smHksscuJVSgf5t5rCxsj9GwXvCfJwGxUoeR": {
+"new": true,
+"gapS": 0
+},
+"GmbwV721eLYSUTLkhhy9dwawLooLQ2hf8RHqsQtq5YYR": {
+"new": true,
+"gapS": 0
+},
+"C8mmLHnZN8Z5a7tTpu3YqCM8NTJtT8wkzmQtCPWKFSvr": {
+"new": true,
+"gapS": 0
+},
+"Go683p6kspLsP3jX1zui69uyG34ig3dn7VjHWw71F6MV": {
+"new": true,
+"gapS": 0
+},
+"JCLfp2iTp9tSQyA9dCbbN6jijFDDzEtCaHibALmChCY5": {
+"new": true,
+"gapS": 0
+},
+"3CbwYxJqGH5s9fzdpiNU8wAmDa75McZJoKKPdkdmGon3": {
+"new": true,
+"gapS": 0
+},
+"H7K2qytMnD3amXai3MgwM44M6CrH8btNWqjRsLiPmN4j": {
+"new": true,
+"gapS": 0
+},
+"9kwFh7YRRreurfA2FbmrpURsdSz9YpCxGDDE7sEvuByM": {
+"new": true,
+"gapS": 0
+},
+"5TJBprTPGKiAJbihedvZAxrQqJfpHcfPcRnCz4iWKNcV": {
+"new": true,
+"gapS": 0
+},
+"HENodphsyLbeNN7txeALtkBkpRyQi1CZ1YjmYt8MkTKp": {
+"new": true,
+"gapS": 0
+},
+"EAm7xZdSiXG3BkYkUw5HWQoevFx31uSotDJNLFwvmsr5": {
+"new": true,
+"gapS": 0
+},
+"6aHiiXb4bAAXZsJymHEjwQAgaLmo4qteYkEcYYNvuoMA": {
+"new": true,
+"gapS": 0
+},
+"6JbE7xrfVzdkRKXfPmeoDJULxpex58h7V3uy49wWtRqu": {
+"new": true,
+"gapS": 0
+},
+"4L5zTJrMb7ozBKBSepQPFKpkLJ3XKZzW7HdcAshUCAGS": {
+"new": true,
+"gapS": 0
+},
+"66xcEocMaix5vi18BA7LMBdf8Wjw9tnjAekCt5gGWms9": {
+"new": true,
+"gapS": 0
+},
+"4hZm4heigfUNqG6YqwjrdHYeNQHPE9rW7AqRc15HFGJU": {
+"new": true,
+"gapS": 0
+},
+"9eiSxHA6vGVdCSGwbcnK367uyqb3RiTETnBVk3J42aTw": {
+"new": true,
+"gapS": 0
+},
+"53VzhNSXGiJtvjMbAYUBoLsTwgMU6MpHxGVirAtrsyLT": {
+"new": true,
+"gapS": 0
+},
+"CmVBETPDrzKTu21Csq2cuaZ6sdSpQoCWmtu2Dw5qmk5q": {
+"new": true,
+"gapS": 0
+},
+"9GfHmy9DZYnH81VYWgaYMHz6cjCA8XYxv3qcaKGfjzC8": {
+"new": true,
+"gapS": 0
+},
+"2ndEDNNb3aYG9rDi4KVfM249gPtSqH9eh21u78GqoXdG": {
+"new": true,
+"gapS": 0
+},
+"B1bT8J84kb3ceFZ9merSkfSiU6QyVyomzW7C1pEs5TLf": {
+"new": true,
+"gapS": 0
+},
+"AfhPgNMezAZ4aAKdCo1FdvmNhMCM1byBxMUuZ7KpCdef": {
+"new": true,
+"gapS": 0
+},
+"EDQMQJ7BqPYyFZKzuSTzKhsw8bJJw6ARNkXwCz7sT83n": {
+"new": true,
+"gapS": 0
+},
+"6ZtBwHBMHHqqbottCzTVLpEjyUsTdjEuoA2D72WazTvN": {
+"new": true,
+"gapS": 0
+},
+"B3ekcBSS5hYzpXMaWqHj2HSSmRB3cDkNwM98VfQAQEAr": {
+"new": true,
+"gapS": 2681
+},
+"9uXKfPwJynDw25f824MA9tz8ssNvkoadsUufR4HSjzdF": {
+"new": true,
+"gapS": 2678
+},
+"6nMZ6Vf41xjECZGyjFkHfdeLGJyFhutuHPW5TJLZTPca": {
+"new": true,
+"gapS": 2680
+},
+"5riEfaMDSBwuGWU7iyuNQQpFDvBH6MBQP8Yob4B9r5xo": {
+"new": true,
+"gapS": 2678
+},
+"3XNSiey1omDezQYG9NoKtYFFbp5WXuvkytQvs56tVcFm": {
+"new": true,
+"gapS": 2681
+},
+"AnC7mZmRTFSoRCYqoM8Z9GGU4LUpbo4MGEaxgKvHx39X": {
+"new": true,
+"gapS": 2679
+},
+"J8zcg33NSo1LqyXHrxMcrzKfCgH8dwCWLENUmP59Sjpe": {
+"new": true,
+"gapS": 2681
+},
+"Hn8x7p8nadAwznQtRSGcpaH9BvSXGmTSUt8J7mMPq5kD": {
+"new": true,
+"gapS": 2679
+},
+"AcqEDMNbc3WYqnkZ8deexvqoyuv3ouy9JixBUccqvZNm": {
+"new": true,
+"gapS": 2681
+},
+"CLQGZLsbSyPNcCQKaDwdta9efABbXstBsBSa1reWv4EV": {
+"new": true,
+"gapS": 2681
+},
+"cvjRdCZfk5psDkR4QczVnFPgXJtbSNvU8oyWFntHxjf": {
+"new": true,
+"gapS": 2684
+},
+"JBfPeAmgLUmQzp6xnju5T9yR9DCqEbPESEciPESw1eQv": {
+"new": true,
+"gapS": 2679
+},
+"BU19zepC8pRpJLy71md5f3krYf1e15XMaG1RALAL8JZH": {
+"new": true,
+"gapS": 2680
+},
+"E8hT3uWzbEPo6Cb3KRvyTSyCbrnqVagN6LjYUG5BKqGa": {
+"new": true,
+"gapS": 2684
+},
+"5H6kAzrcQP8AcFDuT3bK84pjiJMwajNUdcFHet6QDbYv": {
+"new": true,
+"gapS": 0
+},
+"BNGwNczDpZ6audk9kvcPQUPZ7wAVAdVGxyXrTDGdMNAe": {
+"new": true,
+"gapS": 2681
+},
+"FXj9ggbRgwnALC9mufBFoza2M2VFesJw4eYK284PXftK": {
+"new": true,
+"gapS": 2680
+},
+"9pSQGLMLbtt7NZrZuotJp1ucBT4n2XNXdAbXU99zXjdY": {
+"new": true,
+"gapS": 0
+},
+"CJD2Bvw2oN2X5sGaLxCgbnwMBw935V56PsLHtvxhXTQh": {
+"new": true,
+"gapS": 2679
+},
+"A6uFxhD7xpuYoXJ4JMagkfvuDgo6KGs9UXM3MuMM2tHK": {
+"new": true,
+"gapS": 2678
+},
+"GvZjyhJYgwpnzPmdS5US2b15yv53wbEPMja9TmWuHcUF": {
+"new": true,
+"gapS": 2686
+},
+"25JUgajr5mo3jJwNpjCJVbqKg2byGMb9u6PKiiJvGqHA": {
+"new": true,
+"gapS": 2684
+},
+"12YTwx6HPNoRYt5oaZoJGptMtsVCrKvifAgsEnMntwjs": {
+"new": true,
+"gapS": 2681
+},
+"6YFgEza79fJQQKfvisLkDMPC8HC8SH8vZgdSXy4rWcU6": {
+"new": true,
+"gapS": 2678
+},
+"J3NwzjtCobS8dekpZNBc4LsYMGDZFEetJkdVJ96MPfme": {
+"new": true,
+"gapS": 2681
+},
+"6B5vf23qQZFenq1yyV6WA3eW8xGatn5tnwday2CnZaGT": {
+"new": true,
+"gapS": 2684
+},
+"83xpcZYYM21XkP55Nf9Z5tTJKHK1BUHrom8iYjELbHjb": {
+"new": true,
+"gapS": 2681
+},
+"FxM1yQvuj4wupmcgo7obXaaFxp7wtBZXGGXNpu9WK3Hf": {
+"new": true,
+"gapS": 2681
+},
+"HShsEe3A9YuvXJZPyXnBksoBmBgWW2L4h7ZWM8nhbxRF": {
+"new": true,
+"gapS": 2679
+},
+"GeB1Pvmbm7YKEYC6bNhKC7tLWnAWTN1MRTL9X1Hoi7ec": {
+"new": true,
+"gapS": 2687
+},
+"EdA1vLUh6zpuBW3d8vkVNmkfGXtxRLpTrBv57wnJ7vcF": {
+"new": true,
+"gapS": 2684
+},
+"7iNiqYKcEUZ5rAkavBU3JKUXds3FeRAeT2HJvn6W3D5o": {
+"new": true,
+"gapS": 2681
+},
+"38PhhLG63wJux1tfPk9FCSR4fHWvcyMzF3CgQPjVZ16S": {
+"new": true,
+"gapS": 2680
+},
+"Aiiw48s2yhDquqaoVP39hYXaYWNtoM1rMEBJa6ZzNVpo": {
+"new": true,
+"gapS": 2680
+},
+"AxBRYBSHGhaP5NbKkEQFK83QEhhA7YJCBjGGuSEadWhn": {
+"new": true,
+"gapS": 2681
+},
+"G2HUsRPL7Bo3EfvnbB2KPz9qSoAaKWV21vWGCLdUkcUn": {
+"new": true,
+"gapS": 0
+},
+"8avBfHTiKLrXwqkwc9RD4gdMjUN7TBPpYZBmsNynxGXM": {
+"new": true,
+"gapS": 2680
+},
+"9XZshoXWiASZkN92yA949KN1aTyjkGzferSBt2PydJ4F": {
+"new": true,
+"gapS": 2680
+},
+"9k3MpBPRk8zvfk2XRyugy4NqGoiBR386obdaUeJz9sYN": {
+"new": true,
+"gapS": 2678
+},
+"2vTyZonZBYHeCMzVg4amMvcqBabef2GYQChLAYGYY6q5": {
+"new": true,
+"gapS": 0
+},
+"FjkZTGQvaGsRHnGGyFdhPE1E9kvG4CdfEyApyrkxhrA6": {
+"new": true,
+"gapS": 0
+},
+"2eUTCX8FoYDxLqijfGmYw9QuoeYeEQcA68WhcC7YxA31": {
+"new": true,
+"gapS": 0
+},
+"2hGh5oyRap78ovJYpsXX2bxGdBVsgVSbYncmZjeLH7Bj": {
+"new": true,
+"gapS": 0
+},
+"eABVmfYjfQeEFCGZR5KoyAaJsWPwui1cxBfnngRovdc": {
+"new": true,
+"gapS": 0
+},
+"FVqj6GHe1KXZ7k9SQheEpWMcz9uTZwjaVkPRwj5bXmdi": {
+"new": true,
+"gapS": 0
+},
+"9eEq3F5isUJ7quzVsjmp8Joy76epC81hbftiD2RfXmRS": {
+"new": false,
+"gapS": 6671
+},
+"J3obi5jY9f7ZWoymHnj5jt1MnoPqo1yPBqsxPxnurUpt": {
+"new": false,
+"gapS": 57726
+},
+"8DsSvbmenCWwSzeTQGS92whdm3wCMGvmXa5J8et6DRJ6": {
+"new": true,
+"gapS": 0
+},
+"Ez1J5UU5zizH9zF2auPezPRAEpk4UtiMW5jga44Pf2yK": {
+"new": true,
+"gapS": 0
+},
+"3mh8PofocGow8StjJFSQrv5CuVMouHpU4pDWmgYB8PnG": {
+"new": true,
+"gapS": 0
+},
+"2mTf4XpYanRLWgQbCFQ7DuBX4Son8uyqJLLxpYcqSa24": {
+"new": true,
+"gapS": 0
+},
+"2i3PCjEvgz6C88wxaoGoc6yaNQVfhhbheX2KMVdudmuu": {
+"new": true,
+"gapS": 0
+},
+"HXVt6joz5XpnkYxdZHycZCyLEMPvCV1aRRQikQGZD3i6": {
+"new": true,
+"gapS": 0
+},
+"6onUk2hqA1PGRxM4NU1bti4mLGj7fY2f6bJQXJggtaax": {
+"new": true,
+"gapS": 0
+},
+"2SLTZr4Ko7dnmBv1xcFdqmnf7xb6wszmmB71HRkvopu1": {
+"new": true,
+"gapS": 0
+},
+"8srukFuftJ6DKiNDz9ZMFqfS6EiZijzi98tYAHLMysUA": {
+"new": true,
+"gapS": 0
+},
+"Gkz6k6PeePUxhYQi4CM2L6nYE81r1o9dYAfNXMXDszq6": {
+"new": true,
+"gapS": 0
+},
+"AeW4VXdmX5DuRvcg5E2PSamrFTdup9CX3qnmVQqAumrA": {
+"new": true,
+"gapS": 0
+},
+"G6vx5rd788qtPanznjhcExmw2MLG5iBEzUpq1L1ErYDV": {
+"new": true,
+"gapS": 0
+},
+"C1ZPjPwpcRBhUKEsWzJJNqVVyviWrn9GJRh7gL2kwWm4": {
+"new": true,
+"gapS": 0
+},
+"9aKX6rDfF1Fg2jMkJiKKQ5NHjSV3RDZr6rNYw9UUwhCu": {
+"new": true,
+"gapS": 0
+},
+"6XQR8cJaStAkagGmJpMhTuurxT4WEmRxyiKwfE5KaYet": {
+"new": true,
+"gapS": 0
+},
+"HNv2iV2iPec8oTHdQ53U1iywG7jHaK9vnFWxKFHQqmYE": {
+"new": true,
+"gapS": 0
+},
+"JCh23r1bJY3HURm6N3rFAoDkFZsFMTGiU67E1bfhfLzz": {
+"new": true,
+"gapS": 0
+},
+"HJ3sP7VDL1tD7EAyudxCGrE6LtUbs4jxv9P9pzDtmeg7": {
+"new": true,
+"gapS": 0
+},
+"9P192rrJwDu95LAmQeJTeekaK41BbHtT7MWcVxrtzAje": {
+"new": true,
+"gapS": 0
+},
+"A8dvSD52BmXZDUsGq21s4LGn7r4R5fAX3zCmZbK6DyKC": {
+"new": true,
+"gapS": 0
+},
+"Emwta3Q8ek3YswDNZRv9qVV6PVKwDwyNNquVwzHtQo6C": {
+"new": true,
+"gapS": 0
+},
+"65P27gTKe4vnRk8Zpp6P8EPQJn8G5akQEYXZA9gLfaBH": {
+"new": true,
+"gapS": 0
+},
+"7vaK1ELtfW4BQtXD6zyRoYwreLPwQn1BCMNhkr2i6JAK": {
+"new": true,
+"gapS": 0
+},
+"4sF1ajb3P37UFqFDMAZoCjUVfzzEjwsM6kaVsEcu8nkf": {
+"new": true,
+"gapS": 0
+},
+"7VNphQqWekfoRWWJxjbKCRdWEuQP8ZTL9GBZGrUeudbB": {
+"new": true,
+"gapS": 0
+},
+"D2FumyAUx7XfSmqLsLGdreaVTqS2aN9VFPLD4gMjpMR": {
+"new": true,
+"gapS": 0
+},
+"4c8iip2CD5NAHwj9ii29PYcQDgkXvqyr2FMPQMY57s1n": {
+"new": true,
+"gapS": 0
+},
+"G63CqLXHTrCqRmYMbjgsvX4hJ3nZjUV9XGpCUMweoy1F": {
+"new": true,
+"gapS": 0
+},
+"BZVe41iQEJp7D11FrveRNPy3CMY3u3gn3anAnaHTiqNT": {
+"new": true,
+"gapS": 0
+},
+"7PGogVHUb4YLj4hw6z7vz7oEv4rX4YPiwKg18Q17yeQZ": {
+"new": true,
+"gapS": 0
+},
+"AxoBh29gXhivN8Dk1ijptryBvobCMSqaaHdRjtX1Xp5c": {
+"new": true,
+"gapS": 0
+},
+"3dQp6dn3bUu8XHWgFEtJa1RYBRABuP7rCCMfx9BtTPRv": {
+"new": true,
+"gapS": 0
+},
+"2xBUDrKn6PW3pk1dZP2TxZFFSPcqv9mzrx27FsuqFFyK": {
+"new": true,
+"gapS": 0
+},
+"HQrgkeZo9LhoNfJvk5eDxYLru85wxcPKkuw7EwaCAjrv": {
+"new": true,
+"gapS": 0
+},
+"5xABciAooi1bMMaZH2sjaxXyoNXkfVZX1pVYPk3AHRZB": {
+"new": true,
+"gapS": 0
+},
+"TnnDL3mBwYFtm3Qpqs4jwRHviJHGv8RQppAxXupSuyB": {
+"new": true,
+"gapS": 0
+},
+"DSYmMQCbJmCRXNikctFf1bJtdeE6kLfs787SoXKyafY4": {
+"new": true,
+"gapS": 0
+},
+"4i5beBpwPbWqRHVyvcSCo7xcHJohG8LaS5h9jcecDGFE": {
+"new": true,
+"gapS": 0
+},
+"7c6de9qoSS6wpgyQs4crwAY1rGvWwvMuLAycH89oFLg3": {
+"new": true,
+"gapS": 0
+},
+"Hfac2hknvki8bqJ2rbxrq5c1wQu1hrzNqJMqNzkeHmSe": {
+"new": true,
+"gapS": 873
+},
+"YdCyn8uwTJWdq3gi9dGtzWxj3Uhf9dNKB81XZcRfP4i": {
+"new": true,
+"gapS": 0
+},
+"32VN2LT77bF68mVuVPXeUakPQTReeqWf2UCu6d5yn614": {
+"new": true,
+"gapS": 0
+},
+"7utUUsqFyjnYQZvsMGcmjzbhUKkDS6yA6hhLM9h9nAnq": {
+"new": true,
+"gapS": 0
+},
+"22FAnhEy6HWSFL4dzuYRzVWXNLqX42ubBPKyiUWxsLGs": {
+"new": true,
+"gapS": 0
+},
+"2AALzyGkHfogLAnnEZQr7EYa17G7Bc4HYPNGWbPEaWA2": {
+"new": true,
+"gapS": 0
+},
+"2Aeob1xQghSNmoYgjZvnvPKfcrog6pfKKSs6L1w3wYrU": {
+"new": true,
+"gapS": 0
+},
+"2Ck1UcfUEdsGgavijAZZhMirWkQgADW4zTrtd61uMiAf": {
+"new": true,
+"gapS": 0
+},
+"2E1WSaYPjBtqzVtjysimukMG4SnkmekujW2PwEjw837A": {
+"new": true,
+"gapS": 0
+},
+"2HxGC7jpr7U4Jbh3iVGpuuL1ZHA12icX2qE8qEdSLW1S": {
+"new": true,
+"gapS": 0
+},
+"2JLaMDsqBddmaf3jApYSpm3HGMAoKz2PspPn7YuZ8s7f": {
+"new": true,
+"gapS": 0
+},
+"2RaiCBjM5Hcx5d9EvR8Xu6HTRNJmkex6cEeYK3TPxnfs": {
+"new": true,
+"gapS": 0
+},
+"2nzKEYqadpU4LEVrnrLDnF4sqfoYMGqrz4RSptqcuYma": {
+"new": true,
+"gapS": 0
+},
+"2qogHCxPqxjeNXByha8zDQeZhwjYnTFBuHFuySJGPnkt": {
+"new": true,
+"gapS": 0
+},
+"364s5zPp3FdKbg8XqX3AQmw77wkEZi2KQGJzcbJHVLY8": {
+"new": true,
+"gapS": 0
+},
+"3A2FLREQQYq4tngmTRbPBti2jQQU1y1HteCoSF5VbuKc": {
+"new": true,
+"gapS": 0
+},
+"3EZQMv34PR3VxvMhyf1snU7N8ecUSuTMts83WDsM5QJ6": {
+"new": true,
+"gapS": 0
+},
+"3HRNY7zGWTSSfGwzRHxzeLT3Y2gZQbAWEqGaEqQoggM7": {
+"new": true,
+"gapS": 0
+},
+"3qoWxEphdhEiHPRQtA5MaBbjiL7jHDnVrZFCjjfdK2NM": {
+"new": true,
+"gapS": 0
+},
+"48E5JE4L8mJ5uyUAjgxfafujGQM8b6mmc3Rf1ZMua7BH": {
+"new": true,
+"gapS": 0
+},
+"4Ddpt7kZsjn4PF2vCtFjLKxnyYuqyQ6gvLYdgMMTjGLD": {
+"new": true,
+"gapS": 0
+},
+"4HrvjeUkQG7kRfkaBoQKZezk3x3hYdgUqLBuMsBak2ZW": {
+"new": true,
+"gapS": 0
+},
+"4V2t9WpGx4JgqUci4dP7Ka7ss48qyT6r9Hi8WRKPrGHb": {
+"new": true,
+"gapS": 0
+},
+"4sZuAJgeiffEas5WUEW75bRwpm254CqWeTu1iv63EVtn": {
+"new": true,
+"gapS": 0
+},
+"4x1gobcFqTRhUrBoxuCJywYVNpWbo1gqVfE7hWNbUndi": {
+"new": true,
+"gapS": 0
+},
+"5M7R32GxwaC5B6brc4i6wuGoRerqaXQCGR1Mbw3ouRkE": {
+"new": true,
+"gapS": 0
+},
+"5R1Y4NEJYZujejyDZHYQJpcjqkm1HdfUi4zfnK7yUcHZ": {
+"new": true,
+"gapS": 0
+},
+"5vZVEhknaXDv9wrS834m1R1VTLBDif3CMtRnnMe9yFy3": {
+"new": true,
+"gapS": 0
+},
+"5yLDBrHfN4pg3vLqr7NhgRDrLZxUs8Jm7yK42hy1WDpL": {
+"new": true,
+"gapS": 0
+},
+"63i9nk2eM1A3k2JpnwUceMW5zaEnwfUQz4UW6eGwx8uj": {
+"new": true,
+"gapS": 0
+},
+"67JVyf6sA5EEV4o6hbcrVKktRuHtywbBo4ZrfDGinxiF": {
+"new": true,
+"gapS": 0
+},
+"69rBapREPqm6mebpvJF7LcynVCUgSWmqyW5nxKUWsdmF": {
+"new": true,
+"gapS": 0
+},
+"6Fjm8q8mDDeLP9Pk8KwuGC4zYe3kLUGZLhDNF5gFdBwz": {
+"new": true,
+"gapS": 0
+},
+"6FyfYjo8xyR1B9hDhWCnSUofhwLw9q2yp1CypLCBE2x5": {
+"new": true,
+"gapS": 0
+},
+"6UowdcR9e4PYJD6iYv9SBuVDGZfxgHWsmaeRdWEvHHJj": {
+"new": true,
+"gapS": 0
+},
+"6VedQ9yyzQw6fhTq5htdU1fAbgPYHZW4FfVcAUwn1w9h": {
+"new": true,
+"gapS": 0
+},
+"6WgtvL8qJ5exqFpLFzeazZiyka1vpVTA9KzDLRENU27P": {
+"new": true,
+"gapS": 0
+},
+"6gS1Q5iBiuRPLvSCGmEHjYnZUx4qH84PbZL3CBw34Ziw": {
+"new": true,
+"gapS": 0
+},
+"6jgTq1Cb7spqGwZVyZYCgcTs4iwqWKdMUkiqTxhtMVSy": {
+"new": true,
+"gapS": 0
+},
+"72gKcjNuKY1EqvPpQEck1ueapYdEzeFNRwHfzg3ZwGfs": {
+"new": true,
+"gapS": 0
+},
+"74ASeUuLnp7r9cp6BbBXxBrezp2s2ft1zNCbRy6UxZ2i": {
+"new": true,
+"gapS": 0
+},
+"7Cq9pY5wj4kiY5E73Tei5EGPLHsqGWXhDVervZYFioSQ": {
+"new": true,
+"gapS": 0
+},
+"7K1NmRrD1J9kSiya2BXi1YYjGTotkfnxrApsqYzhCj2j": {
+"new": true,
+"gapS": 0
+},
+"cjL5az7QnY7vLzk4cXYqLYNtFB9jSqR5W3Ai4jiSM1u": {
+"new": true,
+"gapS": 0
+},
+"CrRFi3cEVfufLYDfRL76GxV5C78Z6HzGSj3GXaMobxDj": {
+"new": true,
+"gapS": 0
+},
+"CPnc5aPJ5tKJvgRryLRWa9EAVwMQqSGSt4r4JHkUNqVk": {
+"new": true,
+"gapS": 0
+},
+"8NKh6mDpBUhimk3i5eJXDdiR4T9RCw8GFaK6Zvx67ttG": {
+"new": true,
+"gapS": 0
+},
+"8QUYa1sKM1SbPhRnd9R2x2JpCr5xm4VrbLW9PFXPvaQf": {
+"new": true,
+"gapS": 0
+},
+"A5H47SBr2xZBfMhX11RyB7UDQ6VihkSRLrW3GzNK5tks": {
+"new": true,
+"gapS": 0
+},
+"6J47UGdoCZUuoQjzxeD1GtruGgGtkrE1VXjSKuyTXwue": {
+"new": true,
+"gapS": 0
+},
+"Cce1D95ARCcrjey9vd8LgUAnPq8768v3X3QXxJzH8uh1": {
+"new": true,
+"gapS": 0
+},
+"4daoEaQctpvv31tscNkeefJgoiYfNUqXuZXctv7zeyMc": {
+"new": true,
+"gapS": 0
+},
+"4VpPLFd5Nt3aymJcNvGUqjrso9t1TZ8iVdSgLiqfgmSy": {
+"new": true,
+"gapS": 0
+},
+"7U7XKz5jUWc55RNEcofNaYcdMLa4BpvkjbuHtebp9gsX": {
+"new": true,
+"gapS": 0
+},
+"2rWiZ9maEWpcrSDwhYCTwMkJA2G5VxgL9FHXpH3qmXHQ": {
+"new": true,
+"gapS": 0
+},
+"GECzaib67CgkX7q7CZKyTz1dq4Qz1ioGQoUCaUpshYfU": {
+"new": true,
+"gapS": 0
+},
+"Bf6EdWW6fy48CeBiBbwPDSwhMmpDs1QfR1WUsUXw8Lis": {
+"new": true,
+"gapS": 0
+},
+"2Ncp5rcKLGcKbr2PgTwg9bZcVUPcJsABYj6YVioPByz2": {
+"new": true,
+"gapS": 0
+},
+"2qM4czTieHLfChzh9gWb81QtuMafnX8mJTYHF6go5y4L": {
+"new": true,
+"gapS": 0
+},
+"9YcvYGAngL4ZtXtorq3tamEqcbEzGrQHechVWgcNU6n3": {
+"new": true,
+"gapS": 0
+},
+"EdJ9ChrpNDzFGc9kWKsJ9K6wwossAb5QR88XEhmqUVRb": {
+"new": true,
+"gapS": 0
+},
+"J1VHHoXMiss6jVSfVtiCK4amozztpyfGH39HuocBxQCu": {
+"new": true,
+"gapS": 0
+},
+"FmUBGmb1oGUM9xD3URY7v4m6WwyBirChaL9BBuXw1kdd": {
+"new": true,
+"gapS": 0
+},
+"HLQzqYipuiqRxyVdDSbPvxB81GPoRTXN1YbsnoTMNrio": {
+"new": true,
+"gapS": 0
+},
+"Apfe9Xn5vdpHgDiA6ye1dZMX2Adqp5ckjq2kHeouWaXg": {
+"new": true,
+"gapS": 0
+},
+"5XtPH2grzkte8XrjDFvAKcD4TkbkJcMVg2iugmAzNxmV": {
+"new": true,
+"gapS": 0
+},
+"58vPEFDhFgezFn8jYPEeM1P1x1fK5SX6XJVrqhU9ABHA": {
+"new": true,
+"gapS": 0
+},
+"E96FTSXCXVQoy6sK3zd4nkxtXSWADMN5SD8RB6kEWdfG": {
+"new": true,
+"gapS": 0
+},
+"4MvW8JYRAFchHQQj3y8MyYt5ahdBYe67DtM5EsZWa4K8": {
+"new": true,
+"gapS": 0
+},
+"Ddy8ee7Ja4PLSuUNSCFRyhiT354dT6BD7TRDMso3gDUx": {
+"new": true,
+"gapS": 0
+},
+"2c6RxMfZGGGcseMupBW3RzQgNyhZtEHd8fQXYTvpz5Z3": {
+"new": true,
+"gapS": 0
+},
+"6Tvy6G1sbUJgprWwj36D5MHkjsUBXHSqnZ3xZqq94Agf": {
+"new": true,
+"gapS": 0
+},
+"EductA9dW6ykHH8TaF1mEuGVHyajSj4ajZqz7TMsLcYX": {
+"new": true,
+"gapS": 0
+},
+"B4pWyzvdZJtTfLqNp66k2B79YYXxVgZwxtzuf6KNKcpf": {
+"new": true,
+"gapS": 0
+},
+"Hjk3ecwNMyNf1vzVM3YD2tLzZUwSqUS98aUzzgLXXcFX": {
+"new": true,
+"gapS": 0
+},
+"BWnY4xmNB2qsJ1Jm5bf5SVhxS3J2qPcL7iiJSxoWW5WZ": {
+"new": true,
+"gapS": 0
+},
+"EFqgJUhCWJvkJN2EmudccXtTLKUy7qxm7xGKPeu2U8vB": {
+"new": true,
+"gapS": 0
+},
+"85dvFKQG7F7wUU2uEhgSPQGbVDzAfifPzU3DRDAhdvVK": {
+"new": true,
+"gapS": 0
+},
+"AKNTwk4q4n6rU1RXyQBHnJ1pFH6Ee27AxZgMq5sYsUnu": {
+"new": true,
+"gapS": 0
+},
+"26QnF8wH6wtbPR346VKhYeEGcUJdc2sPyE1azMUrnNzR": {
+"new": true,
+"gapS": 0
+},
+"8ygy2caGGJVzcobYiAQqBH85XT3ZpDrPDaCJWzSrY3Gn": {
+"new": true,
+"gapS": 0
+},
+"ENcqsRwVGSJcGAZTzGUSyG94Ef89RbVYWCtCvpBP4f7Z": {
+"new": true,
+"gapS": 0
+},
+"9Lwyv5ExyuJftzChxvscLsFAujoXNVDxXAMQXZ2jzj2N": {
+"new": true,
+"gapS": 0
+},
+"7hGnnt87VLVY62kEphVbLaNLKFozShEhcZ3LgLRKPr4w": {
+"new": true,
+"gapS": 0
+},
+"4cqGnwU2EZLqxZBCcrasD22R6jgow2fa25DM5LSQ1Pcv": {
+"new": true,
+"gapS": 0
+},
+"H9a2CVRLjP1L79iFVRuaXukdDCcW3u5WoFrsKvXdjfQC": {
+"new": true,
+"gapS": 0
+},
+"GYBh4KeoP1HPJhx8ioPMqyjiZnSGLrj7KyPQN2s96RTA": {
+"new": true,
+"gapS": 0
+},
+"F4ShFjf517Mwv4CUwPL3Mtm9uGBsF8Z8gCkdJGHLgN8d": {
+"new": true,
+"gapS": 0
+},
+"C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo": {
+"new": true,
+"gapS": 0
+},
+"8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW": {
+"new": true,
+"gapS": 0
+},
+"EhDyxGpEz9hryw6MwiBB7898WEzcoGTCAjVQMHbo6Q1M": {
+"new": true,
+"gapS": 0
+},
+"CxHdnSMzYZvnofLa8Z5hZa9ko8bv9hstKKZV4YSQ8EKD": {
+"new": false,
+"gapS": 136829
+},
+"81r8nz4FFwcupwctuT8q5vC2gqwXPP8oVpsCVPc4MhAC": {
+"new": false,
+"gapS": 136913
+},
+"Sk5yPwwznPpPEvjbwwXgjX8mPDUL8Aa3z48DeL7cvhD": {
+"new": false,
+"gapS": 136950
+},
+"EkeqooAzxR44BVE9XWzMRozeHPpvJhCjpf2B5tqaQ9RJ": {
+"new": false,
+"gapS": 136922
+},
+"oV3sV1qQrz76S5vsrAiGuqTvjuhqZXDGs4yWYsaeVYX": {
+"new": false,
+"gapS": 136988
+},
+"DSrETkzghz4H6JcwPVgko9CvCTm5azD8kpvzfii3FrzC": {
+"new": true,
+"gapS": 0
+},
+"2oXMMPu2MXEQ5PdD8ZFYr1g3RBACNpT9n4A8hvyc8CT5": {
+"new": true,
+"gapS": 0
+},
+"2sEjgBDGTRStYGme38eBMPPwn5Lx3HZya6nHxG2MC5Bw": {
+"new": true,
+"gapS": 0
+},
+"2yR7gRCCwFViotnvn9K1HShBSc8TvLEDWXfAkj8ZztDN": {
+"new": true,
+"gapS": 0
+},
+"35137U5Fr5wukz8r6m3Uq53VLgrNUA9GWUUPn3BkPeiy": {
+"new": true,
+"gapS": 0
+},
+"4M8FphJpyU1yzunU29wosHx45PoEHi8LwH7Tfwsc1D3U": {
+"new": true,
+"gapS": 0
+},
+"4NbdA5zVf6VZYJ4C7rsgVNHkZSqN2Xy6dzv2pm49Swpw": {
+"new": true,
+"gapS": 0
+},
+"4S9YaH6RRuxVGjxWRmCi57PNTZfPv3FZr7jB8zvn2mkR": {
+"new": true,
+"gapS": 0
+},
+"4eXn8Uuu1Za1NwC8EeB8BTtEeDq1kCfbVgP5n3fmf56A": {
+"new": true,
+"gapS": 0
+},
+"5ErFgJYJxZThPq4s5osufEfgxeXXuJZUhNre3okUkoqQ": {
+"new": true,
+"gapS": 0
+},
+"5Gf4fAAGDWSyTnGs9f3J178tRDK7ectyqUJFLk6JKH2F": {
+"new": true,
+"gapS": 0
+},
+"5KyokWGXcKhr6pyiParAz7vpBoEu1hGN71KoWhHLeCqC": {
+"new": true,
+"gapS": 0
+},
+"5VVeQWY8FBMVx6ByEz1W3J33AcWn4hENbU4ZRJtUNSpx": {
+"new": true,
+"gapS": 0
+},
+"5YgNT1BcrNr9CeiHTkeRoPorqFM4Cy3J6gxY64KnwMbg": {
+"new": true,
+"gapS": 0
+},
+"5nfq9Dju5QKvvfc9W1DvukD7mGBDRrqoDYXEByKrJgvS": {
+"new": true,
+"gapS": 0
+},
+"6pM67K4zd97PTDbnjtJiAZLwayjFF7MBKsfATDchUagS": {
+"new": true,
+"gapS": 0
+},
+"6tejsVzxMz5RpEBPbEtK1Z4b1tP6HTUUR1tRrP7Wrsts": {
+"new": true,
+"gapS": 0
+},
+"7DmGvEs8uvoaSBpKW2m2iT3z2bakW5fLpm5Zc9YDoxVY": {
+"new": true,
+"gapS": 0
+},
+"7wxZkf997DNA4i6MziMhG8o3NegVgnfFyMQc3tA5g6rS": {
+"new": true,
+"gapS": 0
+},
+"7ypuhEq6qdTfaTxttogbEMMc3oMcRpwLAYkxVSzEtsqu": {
+"new": true,
+"gapS": 0
+},
+"84TFSM6S1xz1i91JcWSZ5Y75M6C39nVshpXggq9wyZwP": {
+"new": true,
+"gapS": 0
+},
+"8FyGP2WFeCmjPaCmrcytnUVC3Cq3iRCtgSvEX7i3pV2c": {
+"new": true,
+"gapS": 0
+},
+"8ryTSRRfszsXd62RSCQBYEhsadgihJZqbq3vsYS8N9pX": {
+"new": true,
+"gapS": 0
+},
+"8sFzJJ8rYqS6wVAPb3jAmEa6qBaxyN9urEf6YgWzUff7": {
+"new": true,
+"gapS": 0
+},
+"8uAcu6PBXap3PceYW9X4RdvAiTubYyo43kwDcUb7RMar": {
+"new": true,
+"gapS": 0
+},
+"8wT2rQvkxpaTbwaApSMri94pTW4g1EhaFVrBFQ9TvvF7": {
+"new": true,
+"gapS": 0
+},
+"92mZrcbNXt4FTKod4RBLYj8b6gWYVhmgd28X5bVv8P7j": {
+"new": true,
+"gapS": 0
+},
+"9A7svkR5BzNsniGD4WhTvyHJqhph1vgjFFnkRVZoU6yu": {
+"new": true,
+"gapS": 0
+},
+"9AHs42DZbcpiy4VJnTGAuxskSesNjHViAqUyi6YmGURS": {
+"new": true,
+"gapS": 0
+},
+"9AbotgHMcKhpmY67pydLSeUYyhzC5fL1EBSX3X1YdDFT": {
+"new": true,
+"gapS": 0
+},
+"9KqhfYgmMq7qXkaJHa1MicbCfgPG7oj9cd9phUnKwHvq": {
+"new": true,
+"gapS": 0
+},
+"9MgbLV3XjLjvk6uWbG8SEMdozAhtwn3G5pkHWiGPQzmC": {
+"new": true,
+"gapS": 0
+},
+"9MvtqWGf2vXkmxpqdXxKeDKLafChUSW1L8TVPt6oDd59": {
+"new": true,
+"gapS": 0
+},
+"9ZJvRi885r35bKy5sc8xwKzcYfAKXEUPaJk7s5AtNEtv": {
+"new": true,
+"gapS": 0
+},
+"9gyHEfjNTf3rziogo1tFR7RqwoLmR3DaqWZiJTCshsYG": {
+"new": true,
+"gapS": 0
+},
+"9qAtksFkdv4DGWN6cE5dcJXRZtowFmet7H5PpvjDNNgo": {
+"new": true,
+"gapS": 0
+},
+"ACKLFo2yH4UyXWsv8EfSxucUzKbntRmprgYsHj2543Vq": {
+"new": true,
+"gapS": 0
+},
+"AgndTA8Pf3Z5YHvrsTzu3pCanCTqDmqPNqG2XbMzgeiL": {
+"new": true,
+"gapS": 0
+},
+"BNbLrGcPv4ruwDZ5eNioCbyZk5MfTyCpH9k44A7Knr11": {
+"new": true,
+"gapS": 0
+},
+"BNt2cYh5st2cEf47GfYZ84DwA7czvuYnVcuHuSDU5bwK": {
+"new": true,
+"gapS": 0
+},
+"FXC1UZmAbE2xk45VLnTu3MEvSptegCkPKRUCn6zjeMpz": {
+"new": true,
+"gapS": 0
+},
+"42o58aeD4JGfgnCjThe3CSM83WXQFRjU8XfiCfhCbqaq": {
+"new": true,
+"gapS": 368
+},
+"63K249qszz2HcBs7hCXcCD5MuWF3YP3dShgJrrwXX6Pu": {
+"new": true,
+"gapS": 0
+},
+"36KWg6u9kvdrp41JyWgBHrKCzLcdJLhpV2nkNsMJboCJ": {
+"new": true,
+"gapS": 0
+},
+"5Y9dUsDK846X1LKynKnLESVSPDu79xho48rnJftr3W9U": {
+"new": true,
+"gapS": 0
+},
+"31dWFQNdDWLnigJVZ5AhvpA1DzZZM3Zm4GJj5HNGJb8w": {
+"new": true,
+"gapS": 0
+},
+"FYQqxfozWGvEqjkownFZYqsYSfbfau6ZQgQbaxxNfqsM": {
+"new": true,
+"gapS": 0
+},
+"zvh7ZT3KYcGaobAUDXvehCJWroF8PSaAkWg83KvCn3c": {
+"new": true,
+"gapS": 0
+},
+"3LYaLMnmx2ubS9M3WDJx6hPm61MDEcom2hCbankoWwgo": {
+"new": true,
+"gapS": 0
+},
+"7LTGWyg4WPedcvRjytLzdssuqEtGeZHLd5mZXQdga4qo": {
+"new": true,
+"gapS": 0
+},
+"nhBcjguS1y6RYMjkec89q9EBwyyUvX7U2Lozg68zXWF": {
+"new": true,
+"gapS": 0
+},
+"FQHpaADwBeGDQPKKTNDJCVRR9xWP5DUosThEDoAa6pXy": {
+"new": true,
+"gapS": 0
+},
+"5H9FnXUZgaRPZVgyheUFjDiAeFJcWFFkHXWCtdzGhSc1": {
+"new": true,
+"gapS": 0
+},
+"CQka7coXPoPN5xvxc86TJ485Bxm2qjsyTnxZTLATrBfB": {
+"new": true,
+"gapS": 0
+},
+"GeCm9nZEcvDFE8U7yN8wgnkvyGVS6D5hjA4kTsSp5ViJ": {
+"new": false,
+"gapS": 16308
+},
+"5ACKd5bgjNd5Ukv2efhnnY1FA3obSQX5LLhYJCyJsLm5": {
+"new": true,
+"gapS": 0
+},
+"BiHAVnEfPw3ZLUHVmgLfvY5ZQbEPUa8in9DfYTjGdi8P": {
+"new": true,
+"gapS": 0
+},
+"Di1ckNddZoDPq6tZBemQtHqeLWk7zxVTDAXyY7FazC1Y": {
+"new": true,
+"gapS": 1601
+},
+"FuLZnodHZ862JyqrKztj1fJiPrR8m4RnKCeMswaF5wRm": {
+"new": true,
+"gapS": 868
+},
+"7KSowryQPtATdwVwr31tHi9Vax1E32uzM7gESR9QpVAw": {
+"new": true,
+"gapS": 1044
+},
+"5L4SkpUKQtEY64md2QTBAHyYpj1YYijochN3XdMfqxXU": {
+"new": true,
+"gapS": 1020
+},
+"CqgeRhXsTbYLY539tucA9MjR4j8mMu2D95YKNcZu6doX": {
+"new": true,
+"gapS": 0
+},
+"F3oN1YA6x954GSDhaYkEEXiH7P2WEg7eCRaDNsRuPFxD": {
+"new": true,
+"gapS": 60
+},
+"5Yd75wQZNdH8xie8JcnQZUVt2TZgTY8M5e67d7bU8Lp9": {
+"new": true,
+"gapS": 0
+},
+"8EtsgbwfYzxWXdWd6wrnA87ejyxSUvXAevuoc17VYJEC": {
+"new": true,
+"gapS": 0
+},
+"4bzkaWrR6bwdrWWGaHN7VW3Cn9LAy5riHJax7GkCiitk": {
+"new": true,
+"gapS": 0
+},
+"6J5MHoooRo5N3wP78N2WSztbD3nMp3p6RGfQWHrCQaWJ": {
+"new": true,
+"gapS": 0
+},
+"CHeoY3es5YpYYbSeswuP5ZJKmVEufivVZZvkehsspPJ2": {
+"new": true,
+"gapS": 0
+},
+"Fi6NUK5LVNhFmnkmyhcFF17xVnTvAWCmYjo6WSY49sZX": {
+"new": true,
+"gapS": 0
+},
+"HDLapsUHsagmSMohcrwSADwu5FezJiLxMCmw4uEKNorM": {
+"new": true,
+"gapS": 0
+},
+"36TnbSBLK9DdYRpCbEzgbr8rpmywumXyF5zcfTLXbUQy": {
+"new": true,
+"gapS": 0
+},
+"ENsp2ayB6DKNR7WbXxZFWrB9hhFGiLcMBs2Rq8AoFacC": {
+"new": true,
+"gapS": 0
+},
+"8abSKT9wntLL5RbPj1DNyQmzTk1W5ZhCncnH62SNCjaF": {
+"new": true,
+"gapS": 0
+},
+"44XjQtWLPtYASikBU2RotBRaDwMaug1XeT3PJvYXJNwH": {
+"new": true,
+"gapS": 0
+},
+"45xE9eJfSW3RaKeTyGvtLwRf4UY87e5vRpGYSMWmqrPS": {
+"new": true,
+"gapS": 0
+},
+"AvQXnMTBoVdvcpBgfnPDg7rTRyt8jVjjmnPXsucKgp65": {
+"new": true,
+"gapS": 0
+},
+"856XQiXj9tDZx1mnu5ZfUQ5TEEuL31cYcx6NnQXq5Y3X": {
+"new": true,
+"gapS": 0
+},
+"45fVA5C6KkhHfDVvBfu6Lji51snUiac4rggBLZG4gHHJ": {
+"new": true,
+"gapS": 0
+},
+"H2yMm2cjgmMRqDPRpJqncyr4NMvg4Psco8jJ1DBp59Nj": {
+"new": true,
+"gapS": 0
+},
+"C6sz9sXRBFk7mR3Mk11So122iF2VKkTwVMHneJp2pFDL": {
+"new": true,
+"gapS": 0
+},
+"9RiAjZRnv9yyT8uYhXApPsFEvgN5T1PgssnqPsEKtsK2": {
+"new": true,
+"gapS": 0
+},
+"F7kZcdFwxPPEiz1U33xKYyTnfW4mCUysPkUsAXd8m6f2": {
+"new": true,
+"gapS": 0
+},
+"BeLH1BQ17tK6dhFpKA3g7icuhSHC7qHzV8kevb54wrML": {
+"new": true,
+"gapS": 0
+},
+"46urGrsivZnbmTm66dJWPgUdgKWXfZwz9VGxdVDgNSoW": {
+"new": true,
+"gapS": 0
+},
+"Hm1qmrFxiQ1R3APLiU5THmWwYSMxQY9t6VPwLNEEmHUx": {
+"new": true,
+"gapS": 0
+},
+"BfbHjquYzEHubJcgUwcVEzi7v8WRaSJP9MnCQYzXwkhb": {
+"new": true,
+"gapS": 0
+},
+"4LGWgq7WxWk3ugLQUukBR2Gsk9xCM6UEXB7oNPa9Chw9": {
+"new": true,
+"gapS": 0
+},
+"B3wGde2qxT6fbWWszM39Yh9sqinA6xieLo48UePZLjRB": {
+"new": true,
+"gapS": 0
+},
+"Bg5J1UikaETu33zfcAsJoW76BWHST662QNMkbRfQy78X": {
+"new": true,
+"gapS": 0
+},
+"CMe9S1QcP74i316ZrXV2B2RGp97Um2aeWyRNWD8vfwRK": {
+"new": true,
+"gapS": 0
+},
+"H2tUmBA5swScVTm5xhCKfCbvZTYyfDH1z96WcV3qLb3E": {
+"new": true,
+"gapS": 0
+},
+"2LQv34eYKhg9ARGaQQtZPuYdDPZZP1mVCufs48pVavkv": {
+"new": true,
+"gapS": 0
+},
+"6GmZ2PSBhFrQsqkPkgB2Ad4JDv6yajNfvCTPsBD1jMk4": {
+"new": true,
+"gapS": 0
+},
+"2dJ9ZQ4qXi9ey8LJ8TQsVTvAzGrTt5wE1WH7j7s24qix": {
+"new": true,
+"gapS": 0
+},
+"GXpYZceC5j66F7PhYTB3Py77DL9vSVPf2JTJvskoRLb1": {
+"new": true,
+"gapS": 0
+},
+"5a5DxYGM2SRVcHJq8VNnu88a2qXa9LxqYLGrDmcAw4bn": {
+"new": true,
+"gapS": 0
+},
+"9iXzVMtnYpo9Kw6Pr377iBo6UL5w2UHHDUSFfxUUQy3w": {
+"new": true,
+"gapS": 0
+},
+"BGHtesSpg8LbHnqVf79B48KshUd2e8FA1ZQ2MPLdcpB9": {
+"new": true,
+"gapS": 0
+},
+"2tRhNF3sQ932FpPJA8Uhiz9Vby4xpAbH7eYA56wpS7xe": {
+"new": true,
+"gapS": 0
+},
+"3KqiXkapV5veDHMJFdNkSqBjmTiYL37Znfs4R1V8kify": {
+"new": true,
+"gapS": 0
+},
+"8Z98mNxU5K4TnW4Y2gJSHotTtGYKEYPiFuxQLxTTvVMc": {
+"new": true,
+"gapS": 0
+},
+"8Gv8kMrkWQHVH14gBHUVt42z53k14JHMkTf3D6XyzFUk": {
+"new": true,
+"gapS": 0
+},
+"EvWmVQefdD9HebJinxtJib8nvvLRKTUEawKR7r9fm57X": {
+"new": true,
+"gapS": 0
+},
+"GC9zYcHzftMBCNHQM1VYFPgDvrdPsX5vJPtAXsVdo6zL": {
+"new": true,
+"gapS": 0
+},
+"Huik7HJZ155FB3cEVe3DRZdxTwiqQDgQFvnEEAww1SPt": {
+"new": true,
+"gapS": 0
+},
+"DFQN7gnqMg9RYxHftgq8zpYeP5J9vqGC7Hrv6pHzxU8b": {
+"new": true,
+"gapS": 85
+},
+"5gZdB7X3e2AAQcpgszXQYoL1c4Lgzza5rozNUzNe82r5": {
+"new": true,
+"gapS": 1626
+},
+"FRcj5BThFDvdCSZjB5Ww5WVuCPw8w2FJ4vthxBmjMx99": {
+"new": true,
+"gapS": 21
+},
+"sssssVx7D5Rdpxc5sG9dScUpRpa7jvZfGVkGiQZWwFk": {
+"new": true,
+"gapS": 0
+},
+"sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ": {
+"new": true,
+"gapS": 0
+},
+"sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi": {
+"new": true,
+"gapS": 0
+},
+"4pqtVJaTmUr7Z4cqbiYBDGCyju4V3sseP35Q5nBJCMfT": {
+"new": true,
+"gapS": 0
+},
+"7RNCPn2dEF8NsB21Bng6pb2nPtm9ZSmfrpgkV3UbBCyB": {
+"new": true,
+"gapS": 0
+},
+"EBGSYfx5rcthSpJYPLA3PYTZE6afhS1ABj4PGxR59kbh": {
+"new": true,
+"gapS": 0
+},
+"29AuBVf96xBy6sSdrFN59dq2cjQtmUrgdMx5iG8LuHAJ": {
+"new": true,
+"gapS": 0
+},
+"CUKFKdJw7F91bZBbtAJMrLLxqtVigVSJhx644EFnCnw": {
+"new": true,
+"gapS": 0
+},
+"BhXYXHBVmeZMMaNYg57Po2gLR7ccLVn2Bz2THtYLZdna": {
+"new": true,
+"gapS": 0
+},
+"8xSeTaWg4m2nSG7L2yRRGh2jAgfwSjzgNxGBatdT2rpf": {
+"new": true,
+"gapS": 0
+},
+"DZXcA3x7SLhJxrL9LBJJa6xHLXVf1DKKvYJZptf3PVpY": {
+"new": true,
+"gapS": 0
+},
+"BaDgHy8QHEBura6SHYrykiN8Gq5ESThhZctRabmK9W9K": {
+"new": true,
+"gapS": 1358
+},
+"68c9s2qa1VLsJf9xvhLa7QyRp4TNoZWL6FDU4puJgcv9": {
+"new": true,
+"gapS": 114
+},
+"EAsY4Rs5ZgW8WdyWhLWbYQk5475yy3Mu6TrJZgbx3p2s": {
+"new": true,
+"gapS": 0
+},
+"B9gybpm44cyjsccswq4LRLDHPo3osYfAyHDLGwdooq6f": {
+"new": true,
+"gapS": 18
+},
+"C8Yyf5tYgVJ5QLRTDYxiiehGRg1XAoBKFyafErp45bXf": {
+"new": true,
+"gapS": 0
+},
+"CBDHaemFar1Qjj9U48hV1LndNwwMURHvNG5CLuGXg5KC": {
+"new": true,
+"gapS": 0
+},
+"GdSM5n1NEsVamLbjdHE3uncVrzrRDqJUY4HSPj5QCKC1": {
+"new": true,
+"gapS": 0
+},
+"2Cm8LUHQsf8BWzVmhdahgMYiu3LSUpVCtKhybPyVijGd": {
+"new": true,
+"gapS": 0
+},
+"3JrrZCvigWkSE5rsjLWjtit6aj1Saip9QwejywPq9NH7": {
+"new": true,
+"gapS": 0
+},
+"3M8NfxmkWT5g8E84TpxaMdLGLoKtJyUhLGCQVuCWX3yk": {
+"new": true,
+"gapS": 0
+},
+"3b6PdS9WZu2e5YuAkDNA3Nvxwj1bE1JDiCa6t6PYizjS": {
+"new": true,
+"gapS": 0
+},
+"46UoCoRbykeh6fSyhErBqqKv3ti1AvqPzu1FMUCzW6zc": {
+"new": true,
+"gapS": 0
+},
+"4Pku5H7v1hNNx2EpneAsf2wKPM7bxMwnZifggRN9mQUe": {
+"new": true,
+"gapS": 0
+},
+"4UJb2dUHFTJbmETkiTnekE8ouBwcEHmNZNCKZTYc8gL2": {
+"new": true,
+"gapS": 0
+},
+"578VHWDXQioTNWQHtExiwW7YJAzGL1emxq9sxhxB6i97": {
+"new": true,
+"gapS": 0
+},
+"5hwZDxGDJMr6iqweeHknfUDsgM8CrKT8jinvynDXzuGv": {
+"new": true,
+"gapS": 0
+},
+"5rUupKmj9E9Pnqoar6kpTiYDTnmSeCY2kmQv5ntC8KkN": {
+"new": true,
+"gapS": 0
+},
+"65U7r6USLiCTr1bbmSgWeSNcgBVdA3eZgsWzfrxNfxu4": {
+"new": true,
+"gapS": 0
+},
+"65q2yWnMXgYppRy2poUUL3vL3iqbjtwHfQ53QqPqpoJv": {
+"new": true,
+"gapS": 0
+},
+"6c4EiZWZJ1fuE3ELscH25wtN46FmCgpH7LwBdDB8CaL2": {
+"new": true,
+"gapS": 0
+},
+"72o6Ts14mEra8BiFDaSbvPs6CAcjnjKDoHwWjZr6fwpZ": {
+"new": true,
+"gapS": 0
+},
+"7R8LMGUAwCo5a2eZvRYebzPMA8tPEFmvqSXr6vjXxAzS": {
+"new": true,
+"gapS": 0
+},
+"7T8L5KAup1wLWbmHfAtWUzA12ZiWx8EfUhyC79qfs7xp": {
+"new": true,
+"gapS": 0
+},
+"7Wp3RFckTHnZrHiB1o8kYeAXjw5SKRQCAg9ghWEucZyP": {
+"new": true,
+"gapS": 0
+},
+"7YDr7eJ5rF7KQho7Quswkww5w35XmVuudRHD5KiJ8XrK": {
+"new": true,
+"gapS": 0
+},
+"7eQnFYtVha8SiCCQTTXP7fSQkbnrSNHmfWFuwhGpigN9": {
+"new": true,
+"gapS": 0
+},
+"7ps5x5y7PTsUPV7BxsBBbboywNKE2p1MCxWWC4qR8BCd": {
+"new": true,
+"gapS": 0
+},
+"7qzP3fZXe6oQ7ifqzuNUxWeC4g5t1VpWCuFu5oSSZzBo": {
+"new": true,
+"gapS": 0
+},
+"7yJwSLJpw5sHgqqLypLmhpLrsgoi58ZoGVh2HmbsEAvq": {
+"new": true,
+"gapS": 0
+},
+"81ssEaRKnqmsRsEe1tgyyAmVC8i7Xde5EZtvEGNNE7iH": {
+"new": true,
+"gapS": 0
+},
+"87pBRduD9zU2Aoda4t3eHZvMzLeEJEB2DCcm3xQtrcbc": {
+"new": true,
+"gapS": 0
+},
+"8Qkg1bSaEmcbeY5A79MtXY24eaQNh1HkgM9jrWYNcmGj": {
+"new": true,
+"gapS": 0
+},
+"8assR3y8vRqBAHunA9aBrZ1Ynw88KE6hRSyvdJZCDinm": {
+"new": true,
+"gapS": 0
+},
+"8ujeC8USghivoU6Mx2oKWrz1ggZMu4JKdG2DX5BcC86U": {
+"new": true,
+"gapS": 0
+},
+"8xUCfomaCE6KGSBmHUj84EkwiqCpU4RAxZYcnaaDn8c3": {
+"new": true,
+"gapS": 0
+},
+"8yKr5ESETVq4F7JzMJH3jT3kBz6g7Qkf91LG7Bycaidv": {
+"new": true,
+"gapS": 0
+},
+"93qT29wbtHapWgAeABKWHT4YMkkQCikAzJ5S85GN1xxg": {
+"new": true,
+"gapS": 0
+},
+"9Lm8r9rmYMn7zCCUmigNTEmd14XMsKGhrnYstagLzJDG": {
+"new": true,
+"gapS": 0
+},
+"9MZhFfxE38zgLmL412tsyokbeJqzrCZ7coPPS23NYSGJ": {
+"new": true,
+"gapS": 0
+},
+"9ReLCwShWqQsQC2zoKJr3eryDwQWc72o2LzAKkGAgZF5": {
+"new": true,
+"gapS": 0
+},
+"9W1oKPGdM9rHMxPeDcDfGftw2RRwMiyroq8bW82UGeDF": {
+"new": true,
+"gapS": 0
+},
+"9X8XWkxWiymRSK1F4vXZspG6GhCDJ8ipXaNRWFrtW4q3": {
+"new": true,
+"gapS": 0
+},
+"9YoCTRBAo2e1TueUSomWg6dBdDroUcULWef4RHaJv2gj": {
+"new": true,
+"gapS": 0
+},
+"9inUPPT5LasWvY7yxj7dj43bQ3yBNyLoLfkCEwJbW2te": {
+"new": true,
+"gapS": 0
+},
+"9tbWTw2arNJS4CeYo3ipz7oUc3wHAmGNpWc5hUeheMRN": {
+"new": true,
+"gapS": 0
+},
+"A6NfnwVzWFckUfTfEsAwBKViptv2bnWUQg9XXmgjg89e": {
+"new": true,
+"gapS": 0
+},
+"JBZaVPSfdZRp3yCLxLddjmG4RfQMWmsNcRkQe7thT67G": {
+"new": true,
+"gapS": 0
+},
+"2ajuXgYgktzUMEp4evckLy9H2WP1dnixmDa1FXHAPVBC": {
+"new": true,
+"gapS": 0
+},
+"v8xQJH1Q6s7GrNAmbNWoUThduuZoCsobSzQgErmkodY": {
+"new": true,
+"gapS": 777
+},
+"8717qWeWX13bKRG69UsqphfXeeAFZgBDA8vdXnZVHMxE": {
+"new": false,
+"gapS": 70807
+},
+"FRxNKHBRafGFSPTF4AcSHtbEC21me53mEwhkmAfKbFXg": {
+"new": true,
+"gapS": 0
+},
+"BDoU93kquU53EDjFDRhuGpDsEnoGA2qPFaGT6jCuq8aM": {
+"new": true,
+"gapS": 0
+},
+"5aradeNTRkAnDhEct9jj1K2qVSU8oE19gdVuqufJKWaK": {
+"new": true,
+"gapS": 0
+},
+"2Ybeb5QiRqjU9uZB8yobxQYb47jTRcmh6BH6aCNj6aZA": {
+"new": true,
+"gapS": 0
+},
+"7C7h8hWebmXJLihkyeYsTVtimCphUBQTksU5kNrstuM": {
+"new": true,
+"gapS": 0
+},
+"BVJw3BJVtQVrWibrCcq5UzkZCrCt5oVRCfY1BuqUMHQF": {
+"new": true,
+"gapS": 0
+},
+"CATJ2Ss9fumemx5GGn1mojka26aFticc7nsFhU9xc4zZ": {
+"new": true,
+"gapS": 0
+},
+"98CzZrQ7yZge11cYWA52dtWFeTDPtNERYaZn97ofLfL3": {
+"new": true,
+"gapS": 0
+},
+"2cGJ2sV3NHsuKtcHxFALVUCe7JGaitxLGk6HLhQbi8Xm": {
+"new": true,
+"gapS": 0
+},
+"6yiENg8zQoSnjn9AkNqphTC1uBDhnWR5BgaX7b1D6Yc2": {
+"new": true,
+"gapS": 0
+},
+"J5CTTSksAJzM3Hgank85vE5t91eNwyRE8MvGiZFtG1m1": {
+"new": true,
+"gapS": 0
+},
+"Q2uH91dLruaTLGn44D8RMbj217d3tqBfc8fUZ9WKDsK": {
+"new": true,
+"gapS": 42
+},
+"3Q2S94ZKmxtN4P7HVTxSTmZt6fYdRL5t84qEtpE9ahtc": {
+"new": true,
+"gapS": 42
+},
+"CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG": {
+"new": true,
+"gapS": 0
+},
+"tUitCs7qQVxmJx5x9C4eKz5UEdonFFmsU2ufeLCFS7f": {
+"new": true,
+"gapS": 2789
+},
+"EALVBPVj4iAdivQ1hA7J1LRr2WaMTcZTwwLZFKA4zh2C": {
+"new": true,
+"gapS": 0
+},
+"DoC9N9Y4xnH8QswXka3R33fxFzfZ5FizgairAG1hDf4n": {
+"new": true,
+"gapS": 0
+},
+"Gn99HFFkQM9r3GNgNZb5SRdCoN9hVysVYQAnpJcdx5G8": {
+"new": true,
+"gapS": 0
+},
+"8gQjn3qPAcKXpDpcGSLKXetTSG4zFgeWcAVnNAy9ru2f": {
+"new": true,
+"gapS": 0
+},
+"6XHzigwW96CXM98L19CMfphFfnW1e7Yn9JLFjtkdoGLh": {
+"new": true,
+"gapS": 0
+},
+"FcmiyrjpbPXQA1nTo8ntGRYAsZR8pSmL5uVpmXLUt6Bs": {
+"new": true,
+"gapS": 0
+},
+"82P4QkJ3rdXVeEduue29H19EHvuQG1r2dA4ndup1Ahya": {
+"new": true,
+"gapS": 0
+},
+"4yqgcP2EvCyyE14Zd9H2jPFMK59q67YUz7bBnUcKcfVE": {
+"new": true,
+"gapS": 96
+},
+"FH5aVFSE226Eoqprhn29yDY9TGHUGZrxqEwpzzMe16Ru": {
+"new": false,
+"gapS": 1850695
+},
+"58zKN2jTQ5DF1fuvWgXaPwNtfWerXdUoZjeBgo3YCfY8": {
+"new": false,
+"gapS": 2350367
+},
+"Ew6iUFb1dwu2fy1apprCJBa27mnpV6rZTe9XYeDnfQZc": {
+"new": true,
+"gapS": 0
+},
+"CXHJdp7G8zu3emvZrSoAwDMEsGtA9MPxWfb8KTH5zSJ9": {
+"new": true,
+"gapS": 0
+},
+"3PDHJ8Q86occuwGotygugo1K8TJi672xYUJ5KpnEfW3w": {
+"new": false,
+"gapS": 2574550
+},
+"3QfYNrzU3442GwtJPTc3rCXSrkDar1px1fnhWSp85qKQ": {
+"new": false,
+"gapS": 8564840
+},
+"7nbMeG2NYr5vqrmGZiecxw2x3VFUmeCisvVnDjHE9LcY": {
+"new": false,
+"gapS": 2603085
+},
+"9HRJDpJiEeQYiwvZ2XmLMhteLX9fxzP9pzYhMNEeGjLE": {
+"new": true,
+"gapS": 86
+},
+"CEQWqRK3Er2YFLCnVWYoKG6TuJDeeWdhJ5cUTqHviHHH": {
+"new": true,
+"gapS": 54
+},
+"C4MTncLUm31VeUS7jV9i73rgPJYfBc6irivmzqMJqbrS": {
+"new": false,
+"gapS": 9176195
+},
+"5VhVwDifYdDFg6DyHoBfVX1aT3X6t7fzX5QnnZUKNLnL": {
+"new": true,
+"gapS": 0
+},
+"9HpcTaz3Tu9BCDQtxFA7FhGuDat1fsGV94DbEQosm3zT": {
+"new": false,
+"gapS": 25823
+},
+"GDtCDf2dD2vpKjSKSyqnJAmEFoKhGYfaC9iwTx1GzBwZ": {
+"new": true,
+"gapS": 43
+},
+"EAPPAv4hyZGhF7AkwtYtxKcypSQ7QVXrY8dFhLcKgUwq": {
+"new": false,
+"gapS": 3032875
+},
+"6QRx9ufVKD55vvtv2FeCR3YzqSfHcnJiKVqHBy4CuhVQ": {
+"new": false,
+"gapS": 21431874
+},
+"DZSYVRY23vJLrZyFSJPLEPn7KcHS4E36a8LtUP7XNZns": {
+"new": false,
+"gapS": 50040310
+},
+"6SN9Tmn1D8JR7Q3icjWpzPdC8Ec8xAnU9JrdsM8bMGJ3": {
+"new": false,
+"gapS": 31185364
+},
+"2xhqu5XJRsXgq8JCDjxCMRVugdMEp9XBRr6SHgn5NaG6": {
+"new": false,
+"gapS": 4671907
+},
+"BZDjqaU1XvNWiyr2Vrc4jAVrXwk7JaMGukTfdJ4azjET": {
+"new": false,
+"gapS": 15139236
+},
+"AEM1FLUPyKogDupCMw6u7pNczZeC2iKq82koVWmqfNaR": {
+"new": false,
+"gapS": 15116772
+},
+"Ckqr8v1HkV7BZ8hLMVs7qFhhXSqmSiojJEtKZxJiABFT": {
+"new": false,
+"gapS": 10026581
+},
+"8EFULDcGpRgorevyLgj5VPb6bcb8V89rbtKQ4dYnwogX": {
+"new": false,
+"gapS": 150644
+},
+"8tHM3jGyCurFQZPVP5uS79iP9bGNugiitDZ5H2hjKRGh": {
+"new": false,
+"gapS": 151014
+},
+"55RjK7u8WGpeZNCZLNe5ECxViW7LMH3hink1yAzysHR9": {
+"new": true,
+"gapS": 0
+},
+"7xDbVZyJLq3kgno9UDGxwaNrhEwoiVyhFWHGZncn6pJp": {
+"new": true,
+"gapS": 0
+},
+"4cqN771FiDpLY1TduCGama9MnbtvMAnS6bcakXSSmHD4": {
+"new": true,
+"gapS": 0
+},
+"6FAxBAiewu9rAZ6yPfoeyoPsitrQraMXpjFDEUny2Zab": {
+"new": true,
+"gapS": 0
+},
+"DWoAnUKE1dTR6vXrxg2hGG94HVMLyMnvg3P44irWGzFh": {
+"new": false,
+"gapS": 44203299
+},
+"EVGxdr9eQo1upAGqGaqULFX1mhRFRqjQgbgH8DBv6Ycy": {
+"new": false,
+"gapS": 25056045
+},
+"CuYasyaxgs9qidMPT2T2Csi1anB9xSSDxy5FZoGB4kVq": {
+"new": true,
+"gapS": 0
+},
+"7hTwLkFKNjxxw665CSb1xNS3psctuKKgm9afUfjxvuxH": {
+"new": true,
+"gapS": 0
+},
+"HTxKm9TkVP6Z6u23S2Mi3T35o5DVHdZ4ty3MHHhCULRF": {
+"new": true,
+"gapS": 0
+},
+"2c8qHaWz8brknbL6jxQH3WbN396pKSSeNZULXi6oXqDQ": {
+"new": true,
+"gapS": 0
+},
+"GPdHif6uJQ4827bkDyE3BUDtWs3R57SyFKNFF2tcfW4U": {
+"new": true,
+"gapS": 0
+},
+"uvRHjU9LvWjATc4mw35V2Cid2KLCGPh9iiGoevVDqxd": {
+"new": true,
+"gapS": 0
+},
+"BDNeARK5QEPaWcKsGx9UjPmCqsvSauYMe8Vufr3gD5er": {
+"new": true,
+"gapS": 0
+},
+"EW6UDkgemNfYS6FKjh4K2obspUMJWuxvvCYfZSMeneZv": {
+"new": true,
+"gapS": 0
+},
+"5m8W2DuXak7RdW4aLVgV2FLJHxC28fpfYZPcbBzU38uq": {
+"new": true,
+"gapS": 0
+},
+"2cBiP3haiqHzoQfBVH48BJutLmetMCN7VbYV64vUQMdU": {
+"new": true,
+"gapS": 0
+},
+"DHa7fekicC4hPLzb5cBHznWqqRVTN1RUeAPC6My9dMJK": {
+"new": true,
+"gapS": 0
+},
+"FJXTYLTQdHE2PYfAAhh1DCwe6XWjvZ535t1xPkoH26Y7": {
+"new": true,
+"gapS": 0
+},
+"81egsYaDspiYFQDEZRefQrGEUYM4JF8USPLeAZFr1Z8C": {
+"new": false,
+"gapS": 255908
+},
+"7Dzr9kKcpAQyzNTRZAB6KqoyTBm4oz8FRXLdVTDMZ5Gc": {
+"new": false,
+"gapS": 255907
+},
+"A2hTks4uPSQHrxBtyiRBhFpWREFY8ccHK5YBwUmnxdaj": {
+"new": false,
+"gapS": 256251
+},
+"5Je5sHZL5HrF8YDiwZDbpnsRSzzbeNYAjQSx4e2U5Uxd": {
+"new": true,
+"gapS": 0
+},
+"FSXJcr1E7HCEFZ9GVigpDpj9uaFGNn9Uk4zU7rHyWZhT": {
+"new": true,
+"gapS": 0
+},
+"754rCJJjHcsjMhDVkHuefjV1irgHePeq1QWBrYw7G7rJ": {
+"new": true,
+"gapS": 0
+},
+"3FVMTFo2UJkxhtmgSrwUbTNYpozLju7ZwPYaw9w3ubvP": {
+"new": true,
+"gapS": 183
+},
+"3RQUyimJSDvNE5Z5rdhwWgaGGdxmbWCVwQtbU38op6kL": {
+"new": true,
+"gapS": 39
+},
+"4epvX72CucssxWpqVwKj5M2EA3jT5zqvfnS4wCmjFRkr": {
+"new": true,
+"gapS": 0
+},
+"6knM94BZdw4yCem7US72mS5Bn1FkZPG26Wf5eW2bpzhV": {
+"new": true,
+"gapS": 0
+},
+"7rxYs5EwQdn9JTVspuW75dLLELwLAqwHr9A7RNyD4ijD": {
+"new": true,
+"gapS": 197
+},
+"BJ33a2WzVjo9d54E8E9fqQN5EfgJxTSyJZkBfdx6rqhf": {
+"new": true,
+"gapS": 280
+},
+"BMfiaZgLNGu7LdgH24UBj6rjpuM5gStDbeLKd4it1hWn": {
+"new": true,
+"gapS": 180
+},
+"VhPvsaquKQDwZfRciDuCVUQKF5ZPS1fJUNKL2q4o2Ns": {
+"new": true,
+"gapS": 99
+},
+"4gmymJBwvnGjshuVcjW4DGVqNCVT8HLoUiVtv6Q1uZEm": {
+"new": true,
+"gapS": 208
+},
+"7DbUaRtmRz3QXmiJaoyybySiLWQ5dFiVhpsU8gnkMXWC": {
+"new": true,
+"gapS": 0
+},
+"GbP4r4jJk9GyZf3X4iSsw8iGwQGGaLnzwiJ8m1jEjagE": {
+"new": true,
+"gapS": 0
+},
+"i8amfHbnv8rmNCtdXDEvZYBNyjYdxbbTYw9Y7y3Yhyk": {
+"new": true,
+"gapS": 0
+},
+"9DjN7Znn9SPxHbKv4G4SDZH63WbSWBc9fF5j9hXdHbi1": {
+"new": true,
+"gapS": 0
+},
+"HrZJ93XU2f5bH5DUjfH8hHAbeCST1bFdTWN6Yjt81Zaz": {
+"new": true,
+"gapS": 0
+},
+"GqbpYeJGEopLQUFjPN23kEvaP85wUNfuQq1UGBV1inzk": {
+"new": true,
+"gapS": 0
+},
+"Fc5gjrqAhhFdCk1RonCMjtEvonCFxHY9L82pLVw8qkLx": {
+"new": true,
+"gapS": 0
+},
+"UsGg7JWr3tSLWVejzJzGHkMDVAPq1v1GHE49wVAXvWR": {
+"new": true,
+"gapS": 0
+},
+"J4tU69T3QdLmidGPkhPbg67LZCvWQ88aTTugaaip1HBp": {
+"new": true,
+"gapS": 0
+},
+"EVCWYC1jFN7VUZvabX7f2p2Jv1zqP5aEyvuqGJwWJ2zx": {
+"new": true,
+"gapS": 0
+},
+"44TZUgEviCzMkY1m7aevyENkzt2q6PQTkzHJ5eZQdXri": {
+"new": true,
+"gapS": 0
+},
+"2KjZaU5F1MuYTntXGv87xCNt7bDrcDWcD6hwfEewjZQZ": {
+"new": true,
+"gapS": 0
+},
+"FeZihW3YwzXzbUUX632RcsttXF9XV8UH3mqGWxyV4xjY": {
+"new": true,
+"gapS": 0
+},
+"4t3AXbjjP26cCgBXwnJwT5LPuCgbH4SrYcHYSYhFCngc": {
+"new": true,
+"gapS": 0
+},
+"Ft6Fm3He74FQd2iDeJdyaQjAVR1PdfTQfzfYk9guyZd9": {
+"new": true,
+"gapS": 0
+},
+"Fc3VH5Bd8uf5nNE4PCW1DEBGHdZXMuopwhP4KUG3ghCb": {
+"new": true,
+"gapS": 0
+},
+"7ymZpn4rucJ7EnbmB6zV6KcZoJFDxbCMy4nS8NX3hFpJ": {
+"new": true,
+"gapS": 0
+},
+"2gMZYbFipB4Mm9KUWknBggmMQqheAaiGRcFwS4i3M9Hh": {
+"new": true,
+"gapS": 0
+},
+"EAZUB5m3rZEtfoqxD8p1y1u2K9oAbCgT7m1n45weogHV": {
+"new": true,
+"gapS": 3162
+},
+"41yYnrnNnDvdgh7SmTBrCKXSdt7LnvcADnzfjDbMSjFH": {
+"new": false,
+"gapS": 10445183
+},
+"H77Q4dGhPV5s1r29yRBRzDQ9WiuFNa3BYQoK2yDtwQb6": {
+"new": true,
+"gapS": 0
+},
+"8i6QYMqNAhnwfPhLGw11d1RKuXTyw6h6Q3cEh127aBCX": {
+"new": true,
+"gapS": 0
+},
+"8HjtFycatdRoHnLfF4XAykEQDHCqxtNK44JTFEDCnKLd": {
+"new": true,
+"gapS": 0
+},
+"6t7M23XRdN9HBGJKu1Ro1biv8tsWwVoWFQPQJnWwBrXE": {
+"new": true,
+"gapS": 69
+},
+"J2z567JEtmDBiLe48QJqV4kQhHV6FNm4CXFoGyZhBtoy": {
+"new": false,
+"gapS": 2585513
+},
+"EdCHs3vGC1Us9yKTjZRDaPtt3okKYBxRrmvUW1BA65FX": {
+"new": false,
+"gapS": 1747105
+},
+"D6Zcswxp4jMj1WUKtkPn2zVrV8Tk1VGP8GncS9FoigDH": {
+"new": false,
+"gapS": 23339517
+},
+"Au18XdifS5hBiZUir3XriG6VFaaXxPLCQsBNuwFPjgnF": {
+"new": true,
+"gapS": 0
+},
+"HA3mNkQnfn9Ab1QjBX3ENbUeVig5e5m8r9u3YTpjyyz5": {
+"new": true,
+"gapS": 947
+},
+"HXphmiD4ajwjrergPwqqS9cdTxEJHaeuopr78sNmSH9R": {
+"new": false,
+"gapS": 46390
+},
+"5r6ECdNbxxoS4p26wwMDpxmsQubdaSp2dAEs6wLbgTe": {
+"new": true,
+"gapS": 0
+},
+"Aszt3a6iBoZ8NvCguBdQXg13JaHBdmBkdjBJEAE5NarQ": {
+"new": true,
+"gapS": 765
+},
+"3YNjAahWuoKa62HM5c4mbqANy5bbd5ouWavDNvPfy3kg": {
+"new": true,
+"gapS": 1171
+},
+"2uXEPFnSRRsvHKKDEg8MKoJhwvH37CndR85eGMcUfBJJ": {
+"new": true,
+"gapS": 0
+},
+"7j8munpeHViQL7Q7NVwYJwkfheJLYeiNxDgSFxo5LudW": {
+"new": true,
+"gapS": 0
+},
+"HWcKCVy8iLUYPi1VJCoCkGiybNRghacvcjB5Cs47d8d3": {
+"new": true,
+"gapS": 0
+},
+"DXUaqgwUxdXwohHQ8LZpWKJtsGeHy3FcXg3186QsBUiy": {
+"new": true,
+"gapS": 0
+},
+"22KqpYfGC4pxXovvnPgXt8QbbnKQ2XJRHouhPGNDRaAV": {
+"new": true,
+"gapS": 0
+},
+"49NpW15ihKDJzSBnc3RXVRh4Vm1c6xeHShRXJs74HSiC": {
+"new": true,
+"gapS": 0
+},
+"5Cq2P1mhqUQxop3RfCSNrscXoUUUUr1aR2nBWn6wLqu4": {
+"new": true,
+"gapS": 0
+},
+"DrGqNssWfHgy5dvbShsfbRu5cskjDiVVZzRM1nvhBnFm": {
+"new": true,
+"gapS": 0
+},
+"GSHc1Qy5NtqxSjsmVktViaXyuJzJskKoDRjryNrhnkFf": {
+"new": true,
+"gapS": 0
+},
+"14Cewtieu3775p3NdGFG6wWwGWJdWavqkkvcfqJF9vS9": {
+"new": true,
+"gapS": 0
+},
+"29cfXCyRc1ob89YjMjkHrzWAideir7MBKNMTnaq2bzjL": {
+"new": true,
+"gapS": 0
+},
+"4ijH28fUhPKuNnACor8yrcrjjYEk9u2VJAUVRQPE138W": {
+"new": true,
+"gapS": 0
+},
+"4soHvFPaHdypMkCfNond37a8XkKcK5uzPqVABkhWMGun": {
+"new": true,
+"gapS": 0
+},
+"68eQwTPfoE2FXsbFfwgQnpYauuRzEw7RpWwyNAvSAZvH": {
+"new": true,
+"gapS": 0
+},
+"6CmpYk61UzbaUBWBVrHz1dio5AiiVk9sPcMpZVqCAx95": {
+"new": true,
+"gapS": 0
+},
+"6eh7He1KahTTBsevSF5bfEPgf3jXfmec5vaGmdjJ2nxY": {
+"new": true,
+"gapS": 0
+},
+"7TS1vVFuVEXstT5csyccEWciAQUVKYiHq2WMoYK9aWCY": {
+"new": true,
+"gapS": 0
+},
+"99zVCNsAobH7pqcdF8jNNn7ESYHiSnNkuDJCziiwmPd": {
+"new": true,
+"gapS": 0
+},
+"9KdicPXrifxEGUAPRSrv6VEVAFeKUSkswvhQv44LKA1h": {
+"new": true,
+"gapS": 0
+},
+"9doVyPHCj63dcHHeFpqWM4eTf8ad8CT36iP6c87KhGd3": {
+"new": true,
+"gapS": 0
+},
+"AGWFC5BogMSUZytwEn5N6PDAaJ7DMLDYpx2PW8PCnmzT": {
+"new": true,
+"gapS": 0
+},
+"Ac1vwByZ7qtzERx6GBQZrgwTgGahxQi4yYx6UvyeSr3u": {
+"new": true,
+"gapS": 0
+},
+"E1pXRzA3HxAzWXF9LbExQwGVeVnbRz3M6ygFtqB4wV8w": {
+"new": true,
+"gapS": 0
+},
+"EX1Sfs7uCyXxggdNYsYkP5Av6977tBykYzoNo7S2gRJq": {
+"new": true,
+"gapS": 38
+},
+"Gkh92nFacpZDDBCLdYeifRZtdUaaXcvLRoWHHe87CoDW": {
+"new": true,
+"gapS": 0
+},
+"HarHm35a9eQ9B6wWeMC7eqG5x92orpZGgpvRnCYu5Lni": {
+"new": true,
+"gapS": 0
+},
+"HhJNeWLL4B7H2CNJGAjz5xZstpSPyquGLe7Jty6B5caa": {
+"new": true,
+"gapS": 0
+},
+"u8Qp6FhNEBtgrjSDXQ9iwoqYuPZcRdxi5XNNusJsoeD": {
+"new": true,
+"gapS": 0
+},
+"vjxFWoNAKfZUMXUBtHpevxSeH6GoTterSXY8iDKxzgc": {
+"new": true,
+"gapS": 0
+},
+"7pTdhx5gHQeMFrRYFD3XJR7S1oczVbWJJf6HcBUwxep1": {
+"new": true,
+"gapS": 0
+},
+"Bu6UHy12umnfqAYeQxkMARxF84wN9wKevJ4KAQc9HyTL": {
+"new": true,
+"gapS": 0
+},
+"CMTKviffaFrc1BXBy7pVEWo5bcaVem41yRfYYaYhXqRN": {
+"new": true,
+"gapS": 0
+}
+}
+}

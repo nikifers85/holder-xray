@@ -3,6 +3,7 @@ import { Attribution } from "@/components/Attribution";
 import { getDb } from "@/lib/db";
 import { cachedStudy, HORIZONS } from "@/lib/analysis";
 import { loadCohortFile } from "@/lib/study";
+import { median } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Study — Who really owns Solana's launchpad tokens · Holder X-Ray" };
@@ -15,7 +16,8 @@ export default function ReportPage() {
   const c = loadCohortFile();
   const d = getDb();
   const days = d.prepare("SELECT day, COUNT(*) AS n FROM snapshots WHERE mint NOT LIKE '%:%' GROUP BY day ORDER BY day").all() as { day: string; n: number }[];
-  const s = c ? cachedStudy() : null;
+  const s = c ? cachedStudy("v1") : null;
+  const s11 = c ? cachedStudy("v1.1") : null;
   const t0 = c ? Date.parse(c.t0) : 0;
   const due = (h: number) => new Date(t0 + h * 86400_000 + 3600_000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
@@ -24,6 +26,7 @@ export default function ReportPage() {
   const binLabel = ["< 0.01", "0.01–1", "1–2", "2–5", "5–10", "10–20", "≥ 20"];
   const hist = binLabel.map((_, i) => (s?.distribution || []).filter((v) => (i === 0 ? v < bins[1] : v >= bins[i] && v < bins[i + 1])).length);
   const maxH = Math.max(1, ...hist);
+  const pad11 = (p: string) => s11?.launchpads.find((x) => x.launchpad === p) ?? null;
 
   return (
     <div className="space-y-10">
@@ -37,7 +40,7 @@ export default function ReportPage() {
         </p>
       </header>
 
-      {!c || !s ? (
+      {!c || !s || !s11 ? (
         <p className="rounded-xl border border-line bg-panel p-6 text-mute">The cohort has not been frozen yet.</p>
       ) : (
         <>
@@ -45,17 +48,19 @@ export default function ReportPage() {
             <section className="rounded-2xl border border-line bg-panel p-6">
               <p className="text-sm uppercase tracking-[0.18em] text-hidden">Headline so far · exposure only, no outcomes</p>
               <p className="mt-2 text-2xl font-semibold leading-snug">
-                In {s.headline.synthetic} of {s.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
+                In {s11.headline.synthetic} of {s11.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
               </p>
               <p className="mt-2 text-sm text-mute">
-                Median linked wallet share: {s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`} of the top-40 person wallets.
-                Baseline scans continue until all {s.n.cohort} cohort tokens are done; numbers change until then.
+                Engine v1.1. The registered engine (v1) gives {s.headline.synthetic} of {s.n.scanned}. Median linked wallet share:{" "}
+                {s11.headline.medianLinkedShare === null ? "unknown" : `${(s11.headline.medianLinkedShare * 100).toFixed(0)}%`} of the top-40 person wallets (v1:{" "}
+                {s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`}).
               </p>
               <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-sm">
-                Precision check: in the registered engine (v1), 78% of wallets linked by the same-first-funder signal (S1) are corroborated by
-                independent evidence. This figure includes links made through exchange wallets and other services, which should not link anyone. A
-                corrected figure (engine v1.1) is on the way; the registered tests stay on v1.{" "}
-                <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">Audit</a>
+                Precision check (manual sample of 30 links per type, engine v1.1): same first funder through relays 30/30; one funder creating new
+                wallets within 24 h 30/30; direct token transfer between holders 21/30; common token sender 18/30; launch-block buyers 2/30. In v1,
+                78% of first-funder links were corroborated, including links made through exchange wallets. The registered tests stay on v1; v1.1 is
+                published next to it as robustness.{" "}
+                <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-v1.1.md">Audit v1.1</a>
               </p>
             </section>
           )}
@@ -109,10 +114,34 @@ export default function ReportPage() {
           </section>
 
           <section>
+            <h2 className="text-2xl font-semibold">Engine v1 (registered) and v1.1 side by side</h2>
+            <p className="mt-1 text-sm text-mute">
+              v1.1 (8 Dec): exchanges and high-volume services never link wallets, direct funding links only new wallets funded within 24 h, wallets
+              in the top 40 of many tokens never connect tokens. Same stored evidence, no new data. <Link className="underline" href="/method#engine">Method</Link>
+            </p>
+            <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Measure (exposure at T0)</th><th className="text-right">v1 (registered)</th><th className="text-right">v1.1</th></tr></thead>
+                <tbody>
+                  {[
+                    ["Synthetic holder bases, cohort", `${s.headline.synthetic} / ${s.n.scanned}`, `${s11.headline.synthetic} / ${s11.n.scanned}`],
+                    ["Median linked wallet share, cohort", sh(s.headline.medianLinkedShare), sh(s11.headline.medianLinkedShare)],
+                    ["Median hidden concentration, cohort (pts)", f2(s.headline.medianHidden.median), f2(s11.headline.medianHidden.median)],
+                    ["Synthetic holder bases, control group", ctl(s.rows), ctl(s11.rows)],
+                    ["Median linked wallet share, control group", sh(ctlShare(s.rows)), sh(ctlShare(s11.rows))],
+                  ].map(([k, a, b]) => (
+                    <tr key={k} className="num border-t border-line"><td className="py-1.5 font-sans">{k}</td><td className="text-right">{a}</td><td className="text-right">{b}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
             <h2 className="text-2xl font-semibold">By launchpad</h2>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">Scanned / in cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">Median linked share</th><th className="text-right">Synthetic holder base</th></tr></thead>
+                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">Scanned / in cohort</th><th className="text-right">Median hidden (pts)</th><th className="text-right">Median linked share v1 / v1.1</th><th className="text-right">Synthetic holder base v1 / v1.1</th></tr></thead>
                 <tbody>
                   {s.launchpads.map((r) => (
                     <tr key={r.launchpad} className="num border-t border-line">
@@ -120,8 +149,8 @@ export default function ReportPage() {
                       {r.enough ? (
                         <>
                           <td className="text-right">+{r.medianHidden!.toFixed(2)}</td>
-                          <td className="text-right">{(r.medianLinkedShare! * 100).toFixed(0)}%</td>
-                          <td className="text-right">{r.pctSynthetic!.toFixed(0)}%</td>
+                          <td className="text-right">{(r.medianLinkedShare! * 100).toFixed(0)}% / {pad11(r.launchpad)?.medianLinkedShare !== null && pad11(r.launchpad) ? `${(pad11(r.launchpad)!.medianLinkedShare! * 100).toFixed(0)}%` : "—"}</td>
+                          <td className="text-right">{r.pctSynthetic!.toFixed(0)}% / {pad11(r.launchpad)?.pctSynthetic != null ? `${pad11(r.launchpad)!.pctSynthetic!.toFixed(0)}%` : "—"}</td>
                         </>
                       ) : (
                         <td colSpan={3} className="text-right font-sans text-mute">insufficient sample (N &lt; 20)</td>
@@ -190,6 +219,7 @@ export default function ReportPage() {
                     <li>H3 difference of median 7-day returns: {ci(s.robustness.clusterBootstrap.h3MedianReturnDiff, true)}</li>
                   </ul>
                 </div>
+                <TestTable title="Robustness: engine v1.1 (PREREG change of 8 Dec), all scanned cohort tokens" t={s11.tests} h3={s11.h3} />
                 <p className="text-xs text-mute">α = 0.05 after Holm correction: H1–H2 (three tests) and H3 (two tests) are separate families. Confirmatory tests use engine v1 (commit {s.engine.commit}). A correlation is not a cause.</p>
               </div>
             )}
@@ -237,6 +267,12 @@ export default function ReportPage() {
     </div>
   );
 }
+
+const sh = (x: number | null | undefined) => (x === null || x === undefined ? "unknown" : `${(x * 100).toFixed(0)}%`);
+const f2 = (x: number | null | undefined) => (x === null || x === undefined ? "unknown" : `+${x.toFixed(2)}`);
+type Row = { group: string; synthetic: boolean | null; linkedShare: number | null };
+const ctl = (rows: Row[]) => { const c = rows.filter((r) => r.group === "control" && r.synthetic !== null); return `${c.filter((r) => r.synthetic).length} / ${c.length}`; };
+const ctlShare = (rows: Row[]) => { const v = rows.filter((r) => r.group === "control" && r.linkedShare !== null).map((r) => r.linkedShare!).sort((a, b) => a - b); return v.length ? median(v) : null; };
 
 function Card({ label, value, note }: { label: string; value: string; note?: string }) {
   return (

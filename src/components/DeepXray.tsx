@@ -9,14 +9,18 @@ interface Deep {
   roots: { root: string; sampled: number; topEntity: boolean }[];
 }
 
-export function DeepXray({ mint }: { mint: string }) {
-  const [res, setRes] = useState<Deep | null>(null);
-  const [elig, setElig] = useState<{ ok: boolean; reason?: string } | null>(null);
+export interface DeepState { eligibility: { ok: boolean; reason?: string }; result: Deep | null; precomputed: boolean }
+
+export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState | null }) {
+  const [res, setRes] = useState<Deep | null>(initial?.result ?? null);
+  const [elig, setElig] = useState<{ ok: boolean; reason?: string } | null>(initial?.eligibility ?? null);
+  const [pre, setPre] = useState<boolean>(initial?.precomputed ?? false);
   const [err, setErr] = useState<string | null>(null);
   const refresh = useCallback(async () => {
     const j = await fetch(`/api/deep/${mint}`).then((r) => r.json());
     setElig(j.eligibility);
     setRes(j.result);
+    setPre(!!j.precomputed);
     return j.result as Deep | null;
   }, [mint]);
   useEffect(() => {
@@ -26,9 +30,10 @@ export function DeepXray({ mint }: { mint: string }) {
       const r = await refresh().catch(() => null);
       if (!stop && r?.status === "running") t = setTimeout(loop, 5000);
     };
-    loop();
+    // With server-rendered state, poll only while a run is in progress.
+    if (!initial || initial.result?.status === "running") loop();
     return () => { stop = true; clearTimeout(t); };
-  }, [refresh]);
+  }, [refresh, initial]);
   const start = async () => {
     setErr(null);
     const r = await fetch(`/api/deep/${mint}`, { method: "POST" });
@@ -51,10 +56,11 @@ export function DeepXray({ mint }: { mint: string }) {
       </p>
       {!res || res.status === "error" ? (
         <div className="mt-4">
-          {elig?.ok ? (
+          {pre && !res && <p className="mb-2 text-sm text-mute">Queued: this token is one of the largest synthetic holder bases, so its Deep X-ray is computed in the background.</p>}
+          {elig === null ? null : elig.ok ? (
             <button onClick={start} className="rounded-lg border border-ray-dim px-4 py-2 text-sm hover:border-ray">Run Deep X-ray (about 2–5 minutes)</button>
           ) : (
-            <p className="text-sm text-mute">Not available: {elig?.reason ?? "checking…"}</p>
+            <p className="text-sm text-mute">Not available: {elig.reason}</p>
           )}
           {res?.status === "error" && <p className="mt-2 text-sm text-warn">Last run failed: {res.error}</p>}
           {err && <p className="mt-2 text-sm text-warn">{err}</p>}

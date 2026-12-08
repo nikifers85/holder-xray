@@ -45,27 +45,97 @@ export default function Method() {
         slower exchange wallets that the hub rule alone would miss, which is why the list is needed on top of it. The check script and its output are in the
         repository (<a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/RECON.md">RECON.md</a>).
       </p>
+      <h2 id="engine" className="text-2xl font-semibold">2b. Engine v1.1 (8 December)</h2>
+      <p>
+        Token pages, rankings, operators and the home page use engine v1.1. The study&apos;s registered tests stay on v1; v1.1 results are published next
+        to them as robustness. v1.1 was written after an external review found that v1 treated an exchange hot wallet (Kraken) as the common funder of
+        unrelated holders, because v1 keeps a busy address as a link when the SOL reached the holders through relays. It was defined from funder and wallet
+        properties only, without looking at any price or outcome. Changes:
+      </p>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>
+          <b>Service registry.</b> An address in the registry never links wallets, at any step of the funding path, and a top-40 holder that is in the
+          registry counts as non-person. See below.
+        </li>
+        <li>
+          <b>S1 by direct funding</b> links wallets only when the funder is not a service, every funded wallet was <i>new</i> (its first transaction is
+          that funding, or came at most one hour before it, which covers an account set up just before the SOL arrives) and the fundings fall within 24
+          hours. Otherwise the link is <i>weak</i>: drawn on the map, never merged. <b>S1 through relays</b> is unchanged.
+        </li>
+        <li>
+          <b>Multi-token traders.</b> A wallet in the top 40 of ten or more scanned tokens can be part of an entity inside one token but never connects
+          tokens.
+        </li>
+      </ul>
+      <h3 id="registry" className="text-xl font-semibold">Service registry</h3>
+      <p>
+        Built on 8 December from every funder, relay, root funder and the funder one step above it that appears in 3 or more scanned tokens or funds 20
+        or more holder wallets (479 candidates). Labels: the 21 exchange wallets of the seed list plus the Kraken hot wallet (public Solscan tag): 22
+        exchanges. CoinGecko&apos;s top-holder labels name no funder among the candidates, and the RPC provider&apos;s identity lookup is not available
+        on our plan. A candidate is a <i>high-volume service</i> (207 addresses) when it has at least 1,000 transactions, its first transaction is at least
+        30 days before the cohort was frozen, and it funds holders across 10 or more tokens or fewer than 2 holders per token on average. The thresholds
+        come from the audit: the distributors behind wallet farms were 27–62 days old and funded about 40 wallets in 1–3 tokens; exchange-like addresses
+        were months or years old and funded 1–2 holders in dozens of tokens. A long-lived distributor that funds many wallets in few tokens is not labelled.
+        The registry is public: <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/data/services.json">data/services.json</a>.
+      </p>
+      <h3 id="operators" className="text-xl font-semibold">Operators (exploratory)</h3>
+      <p>
+        An operator groups tokens whose synthetic holder bases share a funder, a relay wallet, a wallet that sent them the token, or a holder wallet,
+        provided that address is neither in the service registry nor a multi-token trader. Each operator page lists the shared addresses, their role and
+        the tokens they touch, with Solscan links. It is descriptive and not part of the pre-registered study.
+      </p>
+      <h3 className="text-xl font-semibold">How tokens reached the linked wallets</h3>
+      <p>
+        For each entity the token page reports how many wallets have no DEX buys recorded in CoinGecko&apos;s wallet PnL, and how many received the token by
+        transfer, from how many senders (CoinGecko wallet transfer history). In wallet farms the tokens often arrive by transfer from a different wallet
+        each time, frequently the relay that funded that wallet with SOL. S2 needs a sender shared by two holders, so it does not fire there; S1 is what
+        links them.
+      </p>
       <h2 className="text-2xl font-semibold">3. Confidence</h2>
       <p><b>High</b>: same funder with all fundings within 24 hours, or two independent signals on the same wallets. <b>Medium</b>: one strong signal (S1, S2 or S3). An entity is a connected group over high and medium links. An unknown funder is never guessed.</p>
       <h2 className="text-2xl font-semibold">4. The numbers</h2>
       <p><b>Naive top-10</b> adds the 10 largest wallets. <b>Real top-10</b> adds the 10 largest entities. <b>Hidden concentration</b> is the difference, always a lower bound. <b>Overhang</b> is the value held by holders at 3× or more over their average entry, divided by pool liquidity.</p>
-      <h2 className="text-2xl font-semibold">5. Coverage and the second axis</h2>
+      <h2 id="definitions" className="text-2xl font-semibold">5. Coverage and the second axis</h2>
       <p>
         <b>Coverage</b> is the share of the top-40 person wallets whose first funder was found (including wallets funded by an exchange or service). A
         token with coverage below 50&nbsp;% is treated as unknown in the study. <b>Linked wallet share</b> is the share of the top-40 person wallets that
         belong to a multi-wallet entity. A <b>synthetic holder base</b> is a token where one entity holds 20 or more of the top-40 person wallets: the
-        holder count looks wide, but much of it is one operator.
+        holder count looks wide, but much of it is one operator. On a token page the top-40 person wallets are split into: traced to a wallet funder;
+        funder unknown; funded through an exchange or service (no link is possible); and non-person under the service registry.
+      </p>
+      <p>
+        <b>Deep X-ray</b> goes past the top 40. It reads every holder of the token on chain (tokens with up to 20,000 holders), draws a fixed random sample
+        of the smaller holders (60 wallets, same sample every time for a given token), traces each one&apos;s first SOL funder and estimates, with a 95&nbsp;%
+        Wilson interval, the share of smaller holders that share a funder with the token&apos;s linked entities or with each other. It is an estimate, not a
+        measurement, and it is not part of the study. It is computed in the background for the 30 largest synthetic holder bases and on request for others.
       </p>
       <h2 className="text-2xl font-semibold">6. Validation</h2>
       <p>
-        On 7 December we audited the first 28 study scans by hand, without looking at any price after the cohort was frozen (
-        <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">AUDIT-2026-12-07.md</a>). In those 28
-        tokens about 97&nbsp;% of linked wallets were corroborated by features the engine does not use (same funding minute, same funding amount, same
-        balance). Over the full cohort of 250 the check corroborates 78&nbsp;% of wallets linked by S1 alone: above 90&nbsp;% when the funding went
-        through relay wallets, but only 13&nbsp;% when a busy, long-lived wallet funded the holders directly, the case most likely to produce false
-        links. The precision of S2 and S3 links is not measured by this check. The audit also found false negatives: in 11 of 28 tokens wallets with identical balances and synchronized
-        funding were not linked, mostly because their funders were created hours earlier (outside the 10-minute relay rule) or the relay chain was longer
-        than 2 steps. A token with no link is therefore not proof of independent holders.
+        Two methods, both without looking at any price after the cohort was frozen. <b>Corroboration check</b>: a linked wallet counts as corroborated when
+        its entity shows at least 2 of 3 features the engine does not use (fundings within 10 minutes, mostly the same funding amount, mostly the same
+        balance or the same token arrival window). It suits funding links and cannot judge S2 or S3. <b>Manual sample</b> (v1.1): 30 links per type drawn at
+        random (fixed seed) from the 250 cohort tokens and read one by one; a link counts as plausible when a fact outside the signal supports it (same
+        funding minute or amount, one wallet funded the other, the receiver had no SOL and only received tokens from the sender, identical amounts or
+        trade counts).
+      </p>
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-mute"><tr><th className="p-2">Link type</th><th className="p-2 text-right">v1 corroborated</th><th className="p-2 text-right">v1.1 corroborated</th><th className="p-2 text-right">v1.1 manual sample</th></tr></thead>
+          <tbody className="num">
+            <tr className="border-t border-line"><td className="p-2 font-sans">S1 through relays</td><td className="p-2 text-right">0.95</td><td className="p-2 text-right">0.99</td><td className="p-2 text-right">30/30</td></tr>
+            <tr className="border-t border-line"><td className="p-2 font-sans">S1 direct funding</td><td className="p-2 text-right">0.47</td><td className="p-2 text-right">0.60</td><td className="p-2 text-right">30/30</td></tr>
+            <tr className="border-t border-line"><td className="p-2 font-sans">S2 direct transfer between holders</td><td className="p-2 text-right" rowSpan={2}>0.29</td><td className="p-2 text-right" rowSpan={2}>0.27</td><td className="p-2 text-right">21/30</td></tr>
+            <tr className="border-t border-line"><td className="p-2 font-sans">S2 common sender</td><td className="p-2 text-right">18/30</td></tr>
+            <tr className="border-t border-line"><td className="p-2 font-sans">S3 launch-block buyers</td><td className="p-2 text-right">0.03</td><td className="p-2 text-right">0.03</td><td className="p-2 text-right">2/30</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        S3 is the weak spot: most launch-block links join sniper bots that buy the first block of many tokens, which is not evidence of one owner. S2-only
+        and S3-only entities are therefore not used in the home rankings. Weighted by the number of links, the manual sample gives 0.84 for v1.1. Full
+        audits: <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">AUDIT-2026-12-07.md</a> (v1)
+        and <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-v1.1.md">AUDIT-v1.1.md</a>. The first audit also
+        found false negatives (funders created hours before, relay chains longer than 2 steps): a token with no link is not proof of independent holders.
       </p>
       <h2 className="text-2xl font-semibold">7. Limits</h2>
       <p>Linked wallets mean probable common control, not identity. We only see the top holders; links through wallets we did not trace, off-chain coordination, or funding through exchanges are invisible. CoinGecko&apos;s top holders endpoint is in beta and can lag the chain by minutes.</p>

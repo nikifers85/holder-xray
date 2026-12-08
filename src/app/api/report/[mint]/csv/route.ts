@@ -13,7 +13,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ mint: string }
   const mint = validMint((await ctx.params).mint);
   const report = mint ? loadReport(mint) : null;
   if (!report || !mint) return new Response("not scanned yet", { status: 404 });
-  const ev = evaluate(report, { highConfidenceOnly: false, includeNonPersons: false });
+  const ev = evaluate(report, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
   const entityOf = new Map<string, string>();
   ev.entities.forEach((e) => e.members.forEach((m) => entityOf.set(m, e.id)));
   const rows = [

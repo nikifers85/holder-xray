@@ -1,59 +1,78 @@
-// Operators across tokens (B3): multi-wallet entities in different tokens are the same operator when they
-// share a root funder (S1, after relays) or a member wallet. Built from stored reports only (no API calls).
+// Operators across tokens, engine v1.1 (exploratory, PREREG 8-dic point 4). Tokens whose v1.1 synthetic
+// holder bases (largest entity >= 20 of the top-40 person wallets) share a funder, relay, distributor
+// (common sender of the token) or member wallet that is neither a registry service nor a multi-token
+// trader. Built from stored reports only (no API calls).
 import { getDb } from "./db";
 import { evaluate, type Report } from "./scan";
+import { holderAxis } from "./payload";
+import { SYNTHETIC_MIN_WALLETS } from "./analysis";
+import { isMultiTokenTrader, isService } from "./engine/v11";
 
-export interface OperatorEntity { mint: string; symbol: string; name: string; entityId: string; wallets: number; pct: number; roots: string[]; generatedAt: number }
-export interface Operator { id: string; addresses: string[]; entities: OperatorEntity[]; tokens: number; wallets: number }
+export type LinkRole = "funder" | "relay" | "distributor" | "member";
+export interface OperatorToken { mint: string; symbol: string; name: string; entityId: string; wallets: number; pct: number; firstFunding: number | null; lastFunding: number | null; generatedAt: number }
+export interface SharedAddress { address: string; roles: LinkRole[]; tokens: string[] }
+export interface Operator { id: string; tokens: OperatorToken[]; shared: SharedAddress[]; wallets: number }
 
-let cache: { at: number; byAddr: Map<string, Operator>; byEntity: Map<string, Operator>; list: Operator[] } | null = null;
+let cache: { at: number; byMint: Map<string, Operator>; list: Operator[] } | null = null;
 
 function build() {
-  if (cache && Date.now() - cache.at < 120_000) return cache;
-  const ents: (OperatorEntity & { keys: string[] })[] = [];
+  if (cache && Date.now() - cache.at < 300_000) return cache;
+  const bases: (OperatorToken & { keys: Map<string, Set<LinkRole>>; members: string[] })[] = [];
   for (const { json } of getDb().prepare("SELECT json FROM reports").all() as { json: string }[]) {
     let rep: Report;
     try { rep = JSON.parse(json) as Report; } catch { continue; }
-    const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false });
+    const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.1" });
+    if (!holderAxis(rep, ev.entities).synthetic) continue;
+    const e = [...ev.entities].sort((a, b) => b.members.length - a.members.length)[0];
+    if (!e || e.members.length < SYNTHETIC_MIN_WALLETS) continue;
     const by = new Map(rep.holders.map((h) => [h.address, h]));
-    for (const e of ev.entities.filter((x) => x.members.length >= 2)) {
-      const count = new Map<string, number>();
-      for (const m of e.members) {
-        const f = by.get(m)?.funding;
-        if (f && f.rootKind === "wallet") count.set(f.root, (count.get(f.root) || 0) + 1);
-      }
-      const roots = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([a]) => a);
-      ents.push({ mint: rep.mint, symbol: rep.token.symbol, name: rep.token.name, entityId: e.id, wallets: e.members.length, pct: e.pct, roots, generatedAt: rep.generatedAt, keys: [...roots, ...e.members] });
+    const keys = new Map<string, Set<LinkRole>>();
+    const add = (a: string, r: LinkRole) => { if (isService(a) || isMultiTokenTrader(a)) return; (keys.get(a) || keys.set(a, new Set()).get(a)!).add(r); };
+    const ts: number[] = [];
+    for (const m of e.members) {
+      add(m, "member");
+      const f = by.get(m)?.funding;
+      if (!f || f.rootKind !== "wallet") continue;
+      if (f.ts) ts.push(f.ts);
+      f.hops.forEach((a, i) => add(a, i === f.hops.length - 1 ? "funder" : "relay"));
     }
+    const inEntity = new Set(e.members);
+    for (const g of ev.groupsUsed) if (g.signal === "S2" && g.via && g.confidence !== "weak" && g.members.some((m) => inEntity.has(m))) add(g.via, "distributor");
+    bases.push({
+      mint: rep.mint, symbol: rep.token.symbol, name: rep.token.name, entityId: e.id, wallets: e.members.length, pct: e.pct,
+      firstFunding: ts.length ? Math.min(...ts) : null, lastFunding: ts.length ? Math.max(...ts) : null, generatedAt: rep.generatedAt, keys, members: e.members,
+    });
   }
-  // Union-find over entities through shared keys (root addresses or member wallets).
-  const parent = ents.map((_, i) => i);
+  const parent = bases.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
   const owner = new Map<string, number>();
-  ents.forEach((e, i) => e.keys.forEach((k) => { const j = owner.get(k); if (j === undefined) owner.set(k, i); else parent[find(i)] = find(j); }));
+  bases.forEach((b, i) => b.keys.forEach((_, k) => { const j = owner.get(k); if (j === undefined) owner.set(k, i); else parent[find(i)] = find(j); }));
   const comps = new Map<number, number[]>();
-  ents.forEach((_, i) => comps.set(find(i), [...(comps.get(find(i)) || []), i]));
-  const byAddr = new Map<string, Operator>();
-  const byEntity = new Map<string, Operator>();
+  bases.forEach((_, i) => comps.set(find(i), [...(comps.get(find(i)) || []), i]));
+  const byMint = new Map<string, Operator>();
   const list: Operator[] = [];
   for (const idx of comps.values()) {
-    const es = idx.map((i) => ents[i]);
-    const addrs = [...new Set(es.flatMap((e) => e.roots))];
-    const id = addrs[0] || es[0].keys[0];
+    if (idx.length < 2) continue;
+    const bs = idx.map((i) => bases[i]);
+    const shared: SharedAddress[] = [];
+    const all = new Map<string, { roles: Set<LinkRole>; tokens: Set<string> }>();
+    for (const b of bs) for (const [k, rs] of b.keys) { const x = all.get(k) || { roles: new Set(), tokens: new Set() }; rs.forEach((r) => x.roles.add(r)); x.tokens.add(b.mint); all.set(k, x); }
+    for (const [a, x] of all) if (x.tokens.size >= 2) shared.push({ address: a, roles: [...x.roles], tokens: [...x.tokens] });
+    shared.sort((p, q) => q.tokens.length - p.tokens.length);
     const op: Operator = {
-      id, addresses: addrs.length ? addrs : [id],
-      entities: es.map(({ keys: _k, ...e }) => (void _k, e)).sort((a, b) => b.pct - a.pct),
-      tokens: new Set(es.map((e) => e.mint)).size, wallets: new Set(es.flatMap((e) => e.keys.filter((k) => !e.roots.includes(k)))).size,
+      id: shared[0].address,
+      tokens: bs.map(({ keys: _k, members: _m, ...t }) => (void _k, void _m, t)).sort((p, q) => (p.firstFunding ?? 0) - (q.firstFunding ?? 0)),
+      shared,
+      wallets: new Set(bs.flatMap((b) => b.members)).size,
     };
     list.push(op);
-    for (const e of es) { for (const k of e.keys) byAddr.set(k, op); byEntity.set(`${e.mint}:${e.entityId}`, op); }
+    for (const b of bs) byMint.set(b.mint, op);
   }
-  list.sort((a, b) => b.tokens - a.tokens || b.wallets - a.wallets);
-  cache = { at: Date.now(), byAddr, byEntity, list };
+  list.sort((a, b) => b.tokens.length - a.tokens.length || b.wallets - a.wallets);
+  cache = { at: Date.now(), byMint, list };
   return cache;
 }
 
-export const operatorByAddress = (addr: string) => build().byAddr.get(addr) ?? null;
-export const operatorForEntity = (mint: string, entityId: string) => build().byEntity.get(`${mint}:${entityId}`) ?? null;
-/** Operators seen in two or more tokens. */
-export const serialOperators = () => build().list.filter((o) => o.tokens >= 2);
+export const operators = () => build().list;
+export const operatorById = (id: string) => build().list.find((o) => o.id === id || o.shared.some((s) => s.address === id)) ?? null;
+export const operatorForMint = (mint: string) => build().byMint.get(mint) ?? null;
