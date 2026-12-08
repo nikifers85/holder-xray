@@ -2,15 +2,28 @@
 
 Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cada sesión.
 
-## Estado (8-dic-2026, ~13:45 UTC)
+## Estado (8-dic-2026, ~22:10 UTC)
 - Producción: https://web-production-233c3bc1.up.railway.app (Railway, proyecto `holder-xray`,
   servicio `web`, volumen `hx-data` en `/data`). Repo público: https://github.com/nikifers85/holder-xray
 - Railway: project e8bc90f4-5755-43a9-bc7c-95a8a42666da · env dd82b264-486f-4e1a-8d7b-c41a7aeeb5ea ·
   service f1fff367-111e-4d0d-91e6-25506bc64980. Variables: COINGECKO_API_KEY, HELIUS_API_KEY (por CLI, sin
-  mostrarlas), DATA_DIR=/data, PORT=8080, PUBLIC_URL, HELIUS_DAILY_CREDIT_CAP=80000, CG_CALL_BUDGET=200000,
+  mostrarlas), DATA_DIR=/data, PORT=8080, PUBLIC_URL, HELIUS_DAILY_CREDIT_CAP=12000 (desde 8-dic 21:42 UTC; diciembre ≤ 350k), CG_CALL_BUDGET=200000,
   FREEZE_COHORT=0 (el congelado ya se hizo; con cohorte existente no se repite nunca).
 
 ## Hecho
+- **Addendum 8-dic (2)** (commits 41d41ae, 26e654a, e177f8f, cbe481c):
+  - Motor **v1.2** (producto, congelado hasta después del envío): solo fusionan señales con precisión ≥ 0,9
+    (S1 relés y S1 directo nuevas 24 h); S2/S3 solas débiles; S3 nunca con traders multi-token; dos señales
+    independientes fusionan (auditoría 29/30, docs/AUDIT-v1.2.md); S3+S4 no. Sintéticas cohorte 42/41/30
+    (v1/v1.1/v1.2), entidades multi-wallet 247/199/122. Nota PREREG con horas reales (git).
+  - docs/EXPLORATORY.md + computeExploratory (E1–E4, bilateral, Holm sobre 8, tests solo a 7 d).
+  - Página de token: "Since this scan", barra de mercado ahora vs escaneo con fechas, jerarquía sintética,
+    sin "unknown" en PnL, corroboración S1, enlace a operador. Job de salidas (src/lib/exits.ts, tope
+    EXITS_DAILY_CG_CALLS=3000/día): venta DEX (trades o transferencia al pool) vs transferencias.
+  - Home: ejemplo en vivo sinp3F, figura del estudio, ranking con pestañas, Entities on the move.
+  - /report: etiqueta de motor, v1/v1.1/v1.2, sección de control, tabla final H1–H3 × (v1, v1.2), bloque
+    exploratorio. Registro: 5 wallets `issuer` (PRIZE, OZA) → control sintético 0; cohorte sin cambios.
+  - Deep X-ray: sinp3F y 6Yn92E primero (6Yn92E ya hecho 14:31 UTC: 17/38 trazadas).
 - F0 recon completo → docs/RECON.md (límites medidos, costes, decisiones).
 - Motor de entidades (src/lib/engine): S1 (primer fondeador + relés), S2 (transfers), S3 (bloque de
   lanzamiento), S4 (co-movimiento, débil), corroboración → alta, componentes conexos, naive vs real top-10,
@@ -61,7 +74,8 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 ## Pendiente
 - Vigilar: precálculo Deep X-ray (≈2–3k créditos/token, se reparte en 1–2 días por el tope de 80k), snapshot
   diario, H2 a T0+48 h (9-dic 10:53 UTC; reintento hasta 12:53). No desplegar 10:53–12:53 UTC.
-- Posible v1.2 (decidir): ningún S3 a través de un trader multi-token (hallado en la muestra; no aplicado).
+- v1.2 congelado: no cambiar reglas de vínculo hasta después del envío.
+- Exploratorio E1–E4: solo publicar a 7 d (14-dic 11:53 UTC); no añadir análisis.
 - C: F3 12–13 dic (resultados a 5 d, plantillas a 7 d); 14-dic desde 12:00 UTC tests a 7 d, /report,
   README, capturas, vídeo; envío antes de 14-dic 20:00 UTC.
 - [F3] VALIDATION.md (≥12 tokens), Playwright e2e, Lighthouse, prueba del juez, README, vídeo, SUBMISSION.md.
@@ -81,6 +95,9 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - Skills de CoinGecko (global) y MCP `coingecko-docs` (ámbito usuario) para próximas sesiones.
 
 ## Llamadas de CoinGecko consumidas
+- 8-dic ~22:00 UTC: Helius diciembre ≈ 171,6k (7-dic 80.301 + 3.959 local; 8-dic 80.014 + ~7.366 local).
+  Restan ~178k para 9–22 dic → tope 12.000/día (14 × 12k = 168k → ~340k en diciembre). Precálculo Deep: 13
+  de 31 tokens hechos; ~18 restantes × 1,5–2,5k ≈ 35k (3–4 días bajo el tope).
 - 8-dic ~13:40 UTC: app 22.130 en total (15.449 el 7-dic, 6.681 el 8-dic). v1.1 no hizo llamadas a CoinGecko.
   Helius 8-dic: 71.157 créditos en producción + 7.366 de scripts locales (registro y wallets nuevas).
 - 7-dic ~11:15 UTC: **4.484** en la cuenta (`/key`, script `npx tsx scripts/key-usage.ts`), de 500k;
