@@ -3,22 +3,21 @@ import { Search } from "@/components/Search";
 import { Attribution } from "@/components/Attribution";
 import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
-import { serialOperators } from "@/lib/operators";
-import { entityMoves } from "@/lib/moves";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
   const rows = listReports().sort((a, b) => b.hidden - a.hidden);
-  const top = rows.filter((r) => r.hidden > 0).slice(0, 9);
-  const linked = [...rows].filter((r) => r.linkedShare > 0).sort((a, b) => b.linkedShare - a.linkedShare || b.hidden - a.hidden).slice(0, 9);
+  // Rankings: study cohort only (never the control group) and only tokens with an entity joined through
+  // relay wallets or by two independent signals (hotfix 8-dic, until engine v1.1 replaces it).
+  const ranked = rows.filter((r) => r.inCohort && r.strongEntities > 0);
+  const top = ranked.filter((r) => r.hidden > 0).slice(0, 9);
+  const linked = [...ranked].sort((a, b) => b.strongLinkedShare - a.strongLinkedShare || b.hidden - a.hidden).slice(0, 9);
   const updated = rows.length ? Math.max(...rows.map((r) => r.generatedAt)) : null;
   // Tickers repeat across tokens (copycats): show the mint so two "ACR" cards are distinguishable.
   const symCount = new Map<string, number>();
   for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
-  const serial = serialOperators().slice(0, 6);
-  const moves = entityMoves(0.1).slice(0, 6);
   return (
     <div className="space-y-14">
       <section className="scanlines rounded-3xl border border-line bg-panel px-6 py-14 sm:px-12">
@@ -49,8 +48,8 @@ export default function Home() {
             <Attribution />
           </div>
           <p className="mt-1 text-sm text-mute">
-            Ranked by linked wallet share: the share of the 40 largest person wallets that belong to a group linked by on-chain evidence. Linked means
-            probable common control, not identity.
+            Study cohort only. Ranked by linked wallet share: the share of the 40 largest person wallets in groups joined through relay wallets or by
+            two independent signals. Linked means probable common control, not identity.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {linked.map((r) => <TokenCard key={r.mint} r={r} dup={(symCount.get(r.symbol.toUpperCase()) || 0) > 1} />)}
@@ -74,50 +73,6 @@ export default function Home() {
           </div>
         )}
       </section>
-
-      {rows.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold">Entities on the move</h2>
-          <p className="mt-1 text-sm text-mute">
-            Linked entities whose summed balance changed by 10% or more since their scan, from a daily on-chain balance read of every member wallet.
-          </p>
-          {moves.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-line bg-panel p-4 text-sm text-mute">No entity has moved 10% or more since its scan.</p>
-          ) : (
-            <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-panel p-4">
-              <table className="w-full text-sm">
-                <thead className="text-left text-xs text-mute"><tr><th className="py-1">Token</th><th>Entity</th><th className="text-right">Wallets</th><th className="text-right">Held at scan</th><th className="text-right">Change</th><th className="text-right">Read on</th></tr></thead>
-                <tbody className="num">
-                  {moves.map((m) => (
-                    <tr key={`${m.mint}:${m.entityId}`} className="border-t border-line">
-                      <td className="py-1.5 font-sans"><Link className="underline hover:text-ray" href={`/t/${m.mint}#entities`}>{m.symbol}</Link> <span className="text-xs text-mute">{m.mint.slice(0, 6)}…</span></td>
-                      <td>{m.entityId}</td><td className="text-right">{m.wallets}</td><td className="text-right">{m.pctBefore.toFixed(2)}%</td>
-                      <td className={`text-right ${m.change < 0 ? "text-warn" : "text-ray"}`}>{m.change > 0 ? "+" : ""}{(m.change * 100).toFixed(1)}%</td>
-                      <td className="text-right text-xs text-mute">{m.day}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-
-      {serial.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold">Serial operators</h2>
-          <p className="mt-1 text-sm text-mute">The same root funder or the same holder wallets behind linked entities in more than one token.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {serial.map((o) => (
-              <Link key={o.id} href={`/operator/${o.id}`} className="rounded-xl border border-line bg-panel p-4 hover:border-ray-dim">
-                <p className="num text-sm">{o.id.slice(0, 6)}…{o.id.slice(-4)}</p>
-                <p className="mt-2 text-lg"><span className="num text-hidden">{o.tokens}</span> tokens · <span className="num">{o.wallets}</span> wallets</p>
-                <p className="mt-1 truncate text-xs text-mute">{[...new Set(o.entities.map((e) => e.symbol))].join(", ")}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="rounded-2xl border border-line bg-panel p-6">
         <h2 className="text-xl font-semibold">The study: who really owns Solana&apos;s launchpad tokens</h2>
@@ -151,7 +106,7 @@ function TokenCard({ r, dup }: { r: ListedReport; dup: boolean }) {
         <div><div className="text-xs text-mute">naive</div><div className="text-lg">{r.naive.toFixed(1)}%</div></div>
         <div className="text-mute">→</div>
         <div><div className="text-xs text-mute">real</div><div className="text-lg text-ray">{r.real.toFixed(1)}%</div></div>
-        <div className="ml-auto text-right"><div className="text-xs text-mute">linked</div><div className="text-lg text-hidden">{(r.linkedShare * 100).toFixed(0)}%</div></div>
+        <div className="ml-auto text-right"><div className="text-xs text-mute">linked</div><div className="text-lg text-hidden">{(r.strongLinkedShare * 100).toFixed(0)}%</div></div>
       </div>
       <p className="mt-2 text-[11px] text-mute">Scanned {utc(r.generatedAt)} · hidden +{r.hidden.toFixed(1)} pts</p>
     </Link>

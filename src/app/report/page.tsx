@@ -51,6 +51,12 @@ export default function ReportPage() {
                 Median linked wallet share: {s.headline.medianLinkedShare === null ? "unknown" : `${(s.headline.medianLinkedShare * 100).toFixed(0)}%`} of the top-40 person wallets.
                 Baseline scans continue until all {s.n.cohort} cohort tokens are done; numbers change until then.
               </p>
+              <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-sm">
+                Precision check: in the registered engine (v1), 78% of wallets linked by the same-first-funder signal (S1) are corroborated by
+                independent evidence. This figure includes links made through exchange wallets and other services, which should not link anyone. A
+                corrected figure (engine v1.1) is on the way; the registered tests stay on v1.{" "}
+                <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/AUDIT-2026-12-07.md">Audit</a>
+              </p>
             </section>
           )}
 

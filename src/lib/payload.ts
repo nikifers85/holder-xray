@@ -33,7 +33,8 @@ export function reportPayload(report: Report, opts: ReportOpts) {
   const groupsUsed = ev.groupsUsed.map((g) => ({ ...g, evidence: { ...g.evidence, accounts: [...new Set(g.evidence.accounts)] } }));
   // Cross-token operator per entity, only with the default options (entity ids match the stored scan's).
   const operators: Record<string, { id: string; otherTokens: number }> = {};
-  if (!opts.highConfidenceOnly && !opts.includeNonPersons)
+  // Hotfix 8-dic: cross-token operators are under review (engine v1.1), so none are attached.
+  if (process.env.OPERATORS_V1 === "1" && !opts.highConfidenceOnly && !opts.includeNonPersons)
     for (const e of ev.entities) {
       const op = operatorForEntity(report.mint, e.id);
       if (op) operators[e.id] = { id: op.id, otherTokens: op.tokens - 1 };

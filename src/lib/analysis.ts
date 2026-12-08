@@ -145,6 +145,9 @@ export async function collectUpstream(mints: string[], log: (s: string) => void,
 function putRow(key: string, day: string, value: unknown) {
   getDb().prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES (?, ?, ?, ?) ON CONFLICT(mint, day) DO NOTHING").run(key, day, Date.now(), JSON.stringify(value));
 }
+function replaceRow(key: string, day: string, value: unknown) {
+  getDb().prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = ?").run(JSON.stringify(value), key, day);
+}
 function getRow<T>(key: string, day: string): T | null {
   const r = getDb().prepare("SELECT json FROM snapshots WHERE mint = ? AND day = ?").get(key, day) as { json: string } | undefined;
   return r ? (JSON.parse(r.json) as T) : null;
@@ -207,6 +210,30 @@ export async function collectOutcomes(log: (s: string) => void): Promise<string>
   return `${n} outcome rows`;
 }
 
+/**
+ * H2 flag for one token. true: some entity with every balance known fell to <= 90 % of its T0 balance.
+ * false: every entity is fully known and none fell. null (unknown): otherwise. A balance that could not
+ * be read is null, never 0 (a read that finds no token account is a real 0).
+ */
+export function h2FlagFor(
+  entities: { members: string[] }[],
+  before: Record<string, number | null | undefined>,
+  after: Record<string, number | null | undefined>,
+): boolean | null {
+  let allKnown = true;
+  for (const ent of entities) {
+    const known = ent.members.every((m) => typeof before[m] === "number" && typeof after[m] === "number");
+    if (!known) {
+      allKnown = false;
+      continue;
+    }
+    const b0 = ent.members.reduce((s, m) => s + (before[m] as number), 0);
+    const b1 = ent.members.reduce((s, m) => s + (after[m] as number), 0);
+    if (b0 > 0 && b1 <= 0.9 * b0) return true;
+  }
+  return allKnown ? false : null;
+}
+
 /** H2: summed on-chain balance of each multi-wallet entity (as of T0) at T0+48 h. */
 export async function collectH2(log: (s: string) => void): Promise<string> {
   const file = loadCohortFile();
@@ -215,7 +242,21 @@ export async function collectH2(log: (s: string) => void): Promise<string> {
   if (Date.now() < t0 + 48 * H) return "not yet";
   let n = 0;
   for (const e of file.cohort) {
-    if (getRow(`${e.mint}:h2`, "t48")) continue;
+    const prev = getRow<{ at: number; entities: { id: string; members: string[] }[]; balances: Record<string, number | null> }>(`${e.mint}:h2`, "t48");
+    if (prev) {
+      // Unread balances are retried for 2 hours after T0+48 h, then stay unknown.
+      const missing = Object.keys(prev.balances).filter((a) => prev.balances[a] === null);
+      if (!missing.length || Date.now() > t0 + 50 * H) continue;
+      for (const a of missing) {
+        try {
+          prev.balances[a] = await ownerBalance(a, e.mint);
+        } catch {
+          /* still unknown */
+        }
+      }
+      replaceRow(`${e.mint}:h2`, "t48", prev);
+      continue;
+    }
     const r = baselineReport(e.mint);
     if (!r) continue;
     const ents = exposureAsOf(r, t0).entities.filter((x) => x.members.length >= 2);
@@ -396,13 +437,7 @@ export function tokenRows(): TokenRow[] {
     let h2Flag: boolean | null = null;
     const h2 = getRow<{ entities: { id: string; members: string[] }[]; balances: Record<string, number | null> }>(`${e.mint}:h2`, "t48");
     if (h2 && r) {
-      h2Flag = h2.entities.some((ent) => {
-        const before = t0Balance(e.mint, ent.members, r);
-        const b0 = ent.members.reduce((s, m) => s + (before[m] ?? 0), 0);
-        const known = ent.members.every((m) => h2.balances[m] !== null && before[m] !== null);
-        const b1 = ent.members.reduce((s, m) => s + (h2.balances[m] ?? 0), 0);
-        return known && b0 > 0 && b1 <= 0.9 * b0;
-      });
+      h2Flag = h2FlagFor(h2.entities, t0Balance(e.mint, h2.entities.flatMap((x) => x.members), r), h2.balances);
     }
     const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, "h7");
     const p48 = getRow<{ price: number | null }>(`${e.mint}:p48`, "t48");
