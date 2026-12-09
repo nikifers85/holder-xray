@@ -23,7 +23,12 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
     paused" o "S1 off" en vez de "sin vínculos"; /bags con Connect wallet, ejemplo (27HFmP…) y polvo oculto.
   - §4 README, docs/VALIDATION.md (3 auditorías + 15 tokens a mano), SUBMISSION.md, e2e (e2e/, playwright.config.ts),
     prueba del juez (fallos encontrados y corregidos: jobs locales con la key del juez, 0 % sin S1, /report vacío).
-    Plantilla de vídeo en scripts/video (npm run video) por un subagente.
+    Plantilla de vídeo en scripts/video (npm run video → video/out/holder-xray-demo.mp4, 164 s, 1080p, no versionado).
+  - Verificación 9-dic 08:00 UTC: e2e 12/12 (desktop + 390 px, 0 errores de consola); Lighthouse /t/sinp3F
+    rendimiento 96, accesibilidad 96, buenas prácticas 96, SEO 100 (antes del favicon y de los aria-label);
+    capturas en docs/screens (node scripts/screens.mjs). /report 0,36 s en caliente; ~10 s solo en la primera
+    petición tras desplegar, mientras corre el calentamiento.
+  - Pendiente: subir el vídeo y enlazarlo en SUBMISSION.md; el 14-dic, resultados a 7 días y regenerar el vídeo.
 - **Addendum 8-dic (2)** (commits 41d41ae, 26e654a, e177f8f, cbe481c):
   - Motor **v1.2** (producto, congelado hasta después del envío): solo fusionan señales con precisión ≥ 0,9
     (S1 relés y S1 directo nuevas 24 h); S2/S3 solas débiles; S3 nunca con traders multi-token; dos señales

@@ -1,18 +1,25 @@
-// Screenshots for docs/screens: node scripts/screens.mjs <baseUrl> <outDir>
+// Screenshots of production for the README (read-only). Run: node scripts/screens.mjs
 import { chromium } from "playwright";
-const base = process.argv[2] || "http://localhost:3456";
-const out = process.argv[3] || "docs/screens";
-const pages = [["home", "/"], ["token-sinp3F", "/t/sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump"], ["report", "/report"]];
+import { writeFile } from "node:fs/promises";
+const BASE = process.env.E2E_BASE_URL || "https://holder-xray.up.railway.app";
+const UBF = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
+const pages = [["home", "/"], ["token-sinp3F", `/t/${UBF}`], ["report", "/report"], ["bags", "/bags"]];
 const browser = await chromium.launch();
-for (const w of [1440, 390]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: w === 390 ? 844 : 900 }, deviceScaleFactor: 1 });
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w === 390 ? 2 : 1 });
   const page = await ctx.newPage();
   for (const [name, path] of pages) {
-    await page.goto(base + path, { waitUntil: "networkidle", timeout: 180_000 });
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${out}/${name}-${w}.png`, fullPage: true });
-    console.log("saved", `${out}/${name}-${w}.png`);
+    await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 90_000 });
+    if (name === "bags") {
+      await page.getByRole("button", { name: "Try an example wallet" }).click();
+      await page.locator("table tbody tr").first().waitFor({ timeout: 60_000 });
+    }
+    await page.screenshot({ path: `docs/screens/${name}-${w}.png`, fullPage: false });
+    console.log("saved", name, w);
   }
   await ctx.close();
 }
 await browser.close();
+const og = await fetch(`${BASE}/t/${UBF}/opengraph-image`);
+await writeFile("docs/screens/og-token-sinp3F.png", Buffer.from(await og.arrayBuffer()));
+console.log("saved og", og.status);
