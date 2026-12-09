@@ -12,6 +12,22 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   jobs no arrancan: un clon local no gasta la key en el estudio), HELIUS_VISITOR_RESERVE=6000 (9-dic).
 
 ## Hecho
+- **Addendum 9-dic (vídeo y hilo)** (b4b2126, desplegado 9-dic ~18:15 UTC):
+  - §0 Jobs OK: snapshot 9-dic 00:12 UTC (280 tokens); H2 leído 9-dic 11:10 UTC (250 tokens; primer tick tras
+    T0+48 h, dentro de la ventana de 2 h).
+  - §3 Deep X-ray en "What X-Ray sees" y en la OG de la ficha (solo con ≥ 20 trazadas y sin colapso,
+    src/lib/deepLine.ts); portada "Still live" (bestLiveExample en deep.ts: sintética viva con más liquidez y
+    Deep X-ray válido; hoy USOV FBZjKf); /bags con ejemplo MfDuWe… (17 posiciones de valor), linked share +
+    etiqueta synthetic, orden por valor; /report sección #results (src/lib/verdicts.ts) que se rellena sola a
+    7 días + frase resumen en portada y OG. Ensayo local: STUDY_DRY_RUN=1 (bloqueado con RUN_JOBS=1) copia 1 d
+    en el hueco de 7 d. engines >= 22.13 (Node 20 no tiene node:sqlite; probado con 22 y 24).
+  - §2 Vídeo v2 (subagente): `npm run video` = scripts/video/run.mjs (facts → capturas → TTS → render → teaser → GIF),
+    ~6,5 min, 64 GET a producción. Guion único scripts/video/script.mjs; voz Kokoro-82M af_heart (pesos
+    Apache-2.0, kokoro-onnx MIT; venv en video/.venv, sin versionar); video/voice/<segmento>.wav sustituye la voz.
+    Salidas: video/out/holder-xray-demo.mp4 (144 s), teaser.mp4 (1080², 27 s), docs/screens/reveal.gif.
+    Veredictos del vídeo con la misma regla que /report (H1 por Spearman; H3 cualquiera de sus dos tests).
+  - Pendiente 14-dic: tras 11:53 UTC comprobar /report#results, `npm run video`, subir el vídeo y poner el
+    enlace en README (marcador <!-- VIDEO_URL -->) y SUBMISSION.md; escuchar la voz una vez (SOL/DEX).
 - 9-dic: hilo publicado en X: https://x.com/rmendezz__/status/2130707379432153373
 - **Addendum 9-dic** (af4b642, 1fe8f61, 7ddc576):
   - §1 Registro: las 5 de PRIZE/OZA pasan a anotación "issuer-like allocation pattern, inferred" (sin efecto);

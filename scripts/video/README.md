@@ -1,30 +1,70 @@
-# Demo video (template)
+# Demo video (v2)
 
 ```
 npm run video
 ```
 
-Records the demo against production (`https://holder-xray.up.railway.app`, override with `VIDEO_BASE_URL`)
-with Playwright (Chromium, 1280×720 at 1.5× → 1920×1080), burns in English subtitles with ffmpeg and writes
-`video/out/holder-xray-demo.mp4` (≤ 170 s). Needs Playwright's Chromium and `ffmpeg`/`ffprobe` on PATH. No keys.
+One command. It reads every figure from production (`https://holder-xray.up.railway.app`, override with
+`VIDEO_BASE_URL`), captures the pages it shows, synthesises an English narration locally, and renders:
 
-Re-run it any time: every figure in the subtitles is read at run time, so on 14 Dec the 7-day results appear
-by themselves. Until a horizon is ready the subtitle says "7-day results: published 14 Dec" (date = T0 + 7 d).
+| Output | What |
+|---|---|
+| `video/out/holder-xray-demo.mp4` | 1920×1080, h264 + AAC narration, burned-in subtitles, ≤ 2:45 (the run fails if longer) |
+| `video/out/teaser.mp4` | 1080×1080, scenes 1–3, no voice, big text |
+| `docs/screens/reveal.gif` | scene 2 (entity map drawing spoke by spoke), 6–8 s, ≤ 5 MB |
+| `video/out/frames/*.png` | 6 key frames |
+| `video/out/subs.srt`, `timeline.json`, `facts.json` | caption track; real timings; every figure read and its source URL |
+
+Needs Node, Python ≥ 3.10 (only to create the TTS venv), Playwright's Chromium, `ffmpeg`/`ffprobe` on PATH.
+No keys, nothing paid. The first run creates `video/.venv` (gitignored) with `kokoro-onnx` and downloads the
+Kokoro-82M ONNX model and voice pack (~350 MB) into `video/.venv/models`. A full run takes ~15 minutes, most
+of it rendering frames.
+
+## 14 December
+
+Nothing to edit. `/api/study/results` marks the 7-day horizon ready at 11:53 UTC; after that a run switches
+scene 5 from "1-day, preliminary / no verdict yet" to one sentence per hypothesis (H1–H3, supported / partly
+supported / not supported with Holm-adjusted p, from the registered engine v1) plus the exploratory E1
+sentence (deaths by decile of naive top-10 at 7 days, read from the rendered /report), and the charts use the
+7-day columns. Any horizon in between (3 or 5 days) is shown as "N-day, preliminary". The live token of
+scene 4 is re-chosen on every run.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `facts.mjs` | Reads the figures: `/api/study/results`, `/api/report/{mint}?view=baseline` (hero token and USOV), `/api/deep/{mint}` (GET only), and the precision table of `docs/AUDIT-v1.2.md`. Formatting helpers. |
-| `scenes.mjs` | The script. One entry per scene: `seconds`, `steps` (`[offset, action]`, read-only browser actions) and `subs(facts)` (`[offset, duration, text]`, text built only from `facts`). Edit this to change order, timing or wording. |
-| `cards.mjs` | HTML title cards (CoinGecko/Solana usage, rigor, closing line), written to `video/out/cards/` and opened as `file://`. |
-| `record.mjs` | Loads the facts, records the scenes, scrapes the two /report figures the JSON does not expose (v1.2 headline count, exploratory E1 table), and writes `video/out/raw.webm`, `facts.json`, `timeline.json` (real scene start times + subtitle texts). |
-| `build.mjs` | Builds `subs.ass` (+ `subs.srt`) from the timeline, encodes the mp4 with ffmpeg's `subtitles` filter, checks the duration with ffprobe and saves 3 sample frames in `video/out/frames/`. |
+| `script.mjs` | **The script.** 8 scenes; per scene the narration (one sentence = one segment, text built only from facts, unknown figures drop the clause) and the visuals (which shot, which boxes to zoom on, which card). Also the teaser. |
+| `facts.mjs` | GET-only reads, paced at one request per 2.3 s: `/api/study/results`, `/api/report/{mint}?view=baseline` (UBF and each live-token candidate), `/api/deep/{mint}`, the rendered `/report` (v1.2 synthetic count, exploratory tables) and `/method` (audit precision). Picks scene 4's token: cohort rows with the registered synthetic flag, not dead at the latest ready horizon, still synthetic in the product engine, most liquidity in the newest CoinGecko snapshot. |
+| `capture.mjs` | Playwright against production at 540 px wide, deviceScaleFactor 3: screenshots of the blocks the narration talks about plus their element boxes, the EntityMap SVG, and the home search box being filled with the live mint and submitted. |
+| `tts.py` | Kokoro-82M via `kokoro-onnx`, voice `af_heart`, one wav per segment in `video/out/voice/` (re-synthesised only when its text changes). |
+| `stage.html`, `stage.js` | The compositor: draws frame *t* — camera moves and zooms over the screenshots (computed from element boxes), highlight box and cursor, the entity map redrawn spoke by spoke, animated full-screen cards in the site's colours and fonts, subtitles, "Data by Coingecko API" on every frame, the "probable common control, not identity" strip in scenes 2 and 4. |
+| `render.mjs` | Opens the stage in Chromium, screenshots every frame (30 fps) into ffmpeg, mixes the narration (loudness-normalised) and muxes the mp4. |
+| `run.mjs` | The pipeline: TTS setup → facts → capture → narration → timeline from the measured audio (scene = its sentences + 0.3 s gaps + padding; subtitles per phrase, ≤ 2 lines) → renders. |
 
-## Rules the recorder keeps
+Voice overrides: see `video/voice/README.md`.
 
-- Read-only: it navigates, scrolls, types a mint in the home search box and presses "Try an example wallet".
-  It never clicks Rescan / Run Deep X-ray, and a request filter aborts any `POST /api/scan`, `POST /api/deep`
-  or scan event stream. Tokens are only opened if their report is already cached (a cold mint would start a scan).
-- About 5 JSON requests plus the page loads of one pass: well under the public limit of 30/min.
-- `facts.json` in `video/out/` lists what was read and from where, for checking the subtitles.
+## Rules the pipeline keeps
+
+- Read-only: GET only. The capture never clicks Rescan or Run Deep X-ray; a request filter aborts any
+  non-GET request, `/api/scan*` and `/api/search` (typing in the search box must not query CoinGecko), plus
+  Next.js link prefetches and the price-chart data, which the video does not need.
+- ≤ 28 requests/min to production, counted over the whole run (static assets included): about 30 for the
+  facts and 35 for the capture per run. The counts are printed at the end and saved in `video/out/run.json`.
+- No figure is typed into the script; `facts.json` lists every value used and the URL it came from.
+
+## Development switches
+
+`VIDEO_ONLY=main` (skip teaser and GIF), `VIDEO_REUSE=1` (reuse `video/out/facts.json` and shots, no
+requests), `VIDEO_PREVIEW=auto` or `VIDEO_PREVIEW=12.5,40` (write single frames to `video/out/preview/`
+instead of rendering), `VIDEO_PYTHON` (python used to create the venv).
+
+## Licences of the narration
+
+- Model weights: Kokoro-82M by hexgrad, Apache-2.0 (model card on Hugging Face, `license: apache-2.0`;
+  trained only on permissive / non-copyrighted audio). `kokoro-v1.0.onnx` is the ONNX export of those weights
+  by taylorchu/kokoro-onnx (MIT), republished in the kokoro-onnx `model-files-v1.0` release. Voice pack:
+  `voices-v1.0.bin`, the style vectors of the Kokoro-82M voices (Apache-2.0 repository; the release names no
+  separate licence); `af_heart` is the voice with the best grade (A) in Kokoro's VOICES.md.
+- Runtime: `kokoro-onnx` 0.6.1, MIT; `onnxruntime`, MIT; `soundfile`, BSD-3-Clause. Phonemisation uses
+  `phonemizer` (GPL-3.0) and espeak-ng (GPL-3.0, loaded by `espeakng-loader`, MIT). These run locally and are
+  not redistributed; the GPL does not cover the generated audio.

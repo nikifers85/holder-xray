@@ -1,36 +1,102 @@
-// Every figure the subtitles show is read here, at run time, from production JSON, the rendered
-// /report page, or the committed audit docs. Nothing numeric is typed into the subtitles by hand.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+// Every figure the video says or shows is read here, at run time, from production: the public JSON
+// API (/api/study/results, /api/report/{mint}, /api/deep/{mint}) and the rendered /report and /method
+// pages. Nothing numeric is typed into the script by hand. GET only, paced well under 30 requests/min.
 
 export const BASE = process.env.VIDEO_BASE_URL || "https://holder-xray.up.railway.app";
-export const HERO_MINT = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump"; // synthetic base, collapsed after the scan
-export const EXAMPLE_WALLET = "27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX"; // same as BagsView's "Try an example wallet"
-export const LIVE_MINT = "FBZjKfyDuWRBHqfq93w3WmCAvJGJCkPnueQ8Vtgppump"; // USOV, walkthrough token
+export const HERO_MINT = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump"; // UBF: synthetic base that collapsed after the scan
+export const REPO_URL = "https://github.com/nikifers85/holder-xray";
+export const X_HANDLE = "@rmendezz__";
+const MIN_GAP_MS = 2300; // ≤ 26 requests/min from this process
 
-async function getJson(path) {
+let lastAt = 0;
+export const requestLog = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function get(path, kind = "json") {
   for (let attempt = 1; attempt <= 3; attempt++) {
+    const wait = lastAt + MIN_GAP_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastAt = Date.now();
+    requestLog.push({ at: new Date().toISOString(), path });
     const r = await fetch(BASE + path, { headers: { "user-agent": "holder-xray-demo-video" } });
     if (r.status === 404) return null;
-    if (r.ok) return r.json();
+    if (r.ok) return kind === "json" ? r.json() : r.text();
     if (attempt === 3) throw new Error(`${path}: HTTP ${r.status}`);
-    await new Promise((res) => setTimeout(res, 4000 * attempt)); // 502 / 429: back off, keep volume low
+    await sleep(5000 * attempt); // 502 / 429: back off
   }
 }
 
-// ---------- formatting ----------
-export const int = (n) => Math.round(n).toLocaleString("en-US");
-export function usdShort(n) {
-  if (n === null || n === undefined) return "n/a";
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(n >= 1e10 ? 0 : 1)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
-  if (n >= 1e4) return `$${Math.round(n / 1e3)}K`;
-  return `$${int(n)}`;
+// ---------- page text (server-rendered HTML → plain text with " | " between table cells) ----------
+function htmlText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<style[\s\S]*?<\/style>/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(td|th)[^>]*>/g, " | ")
+    .replace(/<(br|p|tr|li|h\d|div|section|summary|caption)[^>]*>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, " ")
+    .split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
-const pv = (p) => (p === null || p === undefined ? "n/a" : p < 0.001 ? "< 0.001" : p.toFixed(3));
-const dayMonth = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const cells = (line) => line.split("|").map((c) => c.trim()).filter((c, i) => i > 0 || c);
 
-// ---------- token facts ----------
+/** A descriptive table on /report: the lines after `title` that start with " | ", until the next non-row. */
+function tableAfter(lines, title) {
+  const i = lines.findIndex((l) => l.startsWith(title));
+  if (i < 0) return null;
+  const rows = [];
+  for (let j = i + 1; j < lines.length; j++) {
+    if (!lines[j].startsWith("|")) { if (rows.length) break; else continue; }
+    const c = cells(lines[j]);
+    if (c.length) rows.push(c);
+  }
+  return rows.length ? { head: rows[0], rows: rows.slice(1) } : null;
+}
+const frac = (s) => { const m = /^(\d+)\s*\/\s*(\d+)$/.exec(s || ""); return m ? { k: +m[1], n: +m[2] } : null; };
+const pnum = (s) => { const m = /([<≤]?)\s*(\d*\.\d+|\d+)/.exec(s || ""); return m && !/after/.test(s) ? { lt: !!m[1], v: +m[2], text: s } : null; };
+
+function reportPage(lines) {
+  const out = { source: `${BASE}/report (rendered page)` };
+  const head = lines.map((l) => /In (\d+) of (\d+) scanned tokens, one entity controls (\d+) or more of the (\d+) largest/.exec(l)).find(Boolean);
+  out.syntheticV12 = head ? { n: +head[1], of: +head[2], minWallets: +head[3], top: +head[4] } : null;
+  const v1 = lines.map((l) => /Registered engine v1: (\d+) of (\d+)/.exec(l)).find(Boolean);
+  out.syntheticV1Page = v1 ? { n: +v1[1], of: +v1[2] } : null;
+  // E1 deciles: Group | N | Median naive top-10 % | Deaths 1 d | 3 d | 5 d | 7 d
+  const e1 = tableAfter(lines, "E1 · Deaths by decile");
+  out.e1 = e1 ? e1.rows.map((c) => ({ label: c[0], n: +c[1], median: c[2], d: { 1: frac(c[3]), 3: frac(c[4]), 5: frac(c[5]), 7: frac(c[6]) } })) : [];
+  const e4 = tableAfter(lines, "E4 · Synthetic holder bases");
+  out.e4 = e4 ? e4.rows.map((c) => ({ label: c[0], n: +c[1], d: { 1: frac(c[2]), 3: frac(c[3]), 5: frac(c[4]), 7: frac(c[5]) } })) : [];
+  // Exploratory tests: Test | p (two-sided) | p (Holm)
+  out.exploratoryTests = {};
+  for (const l of lines) {
+    const m = /^\|\s*(E\d[ab]) · ([^|]+)\|([^|]*)\|([^|]*)/.exec(l);
+    if (m) out.exploratoryTests[m[1]] = { label: m[2].trim(), p: pnum(m[3].trim()), pHolm: pnum(m[4].trim()) };
+  }
+  return out;
+}
+
+function methodPage(lines) {
+  // Precision table row: | S1 through relays | 0.95 | 0.99 | 30/30
+  const row = (label) => {
+    const l = lines.find((x) => x.startsWith(`| ${label} |`));
+    if (!l) return null;
+    const c = cells(l);
+    return frac(c.at(-1));
+  };
+  const text = lines.join("\n");
+  const pick = (re) => { const m = re.exec(text); return m ? frac(m[1]) : null; };
+  return {
+    source: `${BASE}/method (rendered page)`,
+    s1Relays: row("S1 through relays") ?? pick(/same first funder through relays, (\d+\/\d+)/),
+    s1Direct: pick(/new wallets within 24 h, (\d+\/\d+)/),
+    s2Direct: pick(/direct transfer (\d+\/\d+)/),
+    s2Common: pick(/common sender (\d+\/\d+)/),
+    s3: pick(/launch-block buyers (\d+\/\d+)/),
+    twoSignal: pick(/their own audit gave (\d+\/\d+)/),
+  };
+}
+
+// ---------- token facts from /api/report/{mint} ----------
 function tokenFacts(rep) {
   const r = rep.report;
   const e1 = [...rep.entities].sort((a, b) => b.members.length - a.members.length)[0] ?? null;
@@ -39,106 +105,125 @@ function tokenFacts(rep) {
   if (e1) {
     const fs = e1.members.map((a) => by.get(a)?.funding).filter(Boolean);
     const ts = fs.map((f) => f.ts).filter((t) => typeof t === "number").sort((a, b) => a - b);
-    const roots = new Set(fs.map((f) => f.root));
+    const relayed = fs.filter((f) => (f.hops?.length ?? 0) > 1);
     funding = {
+      withFunding: fs.length,
       withTs: ts.length,
       spreadSec: ts.length ? ts.at(-1) - ts[0] : null,
-      roots: roots.size,
-      viaRelays: fs.filter((f) => (f.hops?.length ?? 0) > 1).length,
-      firstTs: ts[0] ?? null,
+      roots: new Set(fs.map((f) => f.root)).size,
+      viaRelays: relayed.length,
+      distinctRelays: new Set(relayed.map((f) => f.hops[0])).size,
     };
   }
   const arr = e1 ? rep.arrivals?.[e1.id] ?? null : null;
-  const dexBuyers = e1 ? e1.members.filter((a) => (by.get(a)?.pnl?.buys ?? 0) > 0).length : 0;
   const since = rep.since?.now ? rep.since : null;
   const sinceE1 = since && e1 ? since.entities.find((x) => x.id === e1.id) ?? null : null;
-  let exitSoldPct = null;
-  if (sinceE1?.exits) {
-    const x = sinceE1.exits;
-    const base = x.soldOnDex + x.toSameEntity + x.toOwnFundingPath + x.toLinkedHolders + x.toOtherWallets + x.unexplained;
-    exitSoldPct = base > 0 ? Math.round((x.soldOnDex / base) * 100) : null;
-  }
   return {
+    mint: r.mint,
     symbol: r.token.symbol,
     scannedAt: r.generatedAt,
     holders: r.market.holderCount,
     cgTop10: r.market.cgTop10Pct,
     fdv: r.market.fdvUsd,
+    liquidity: r.market.liquidityUsd,
     synthetic: rep.axis.synthetic,
     largestEntityWallets: rep.axis.largestEntityWallets,
     personWallets: rep.axis.personWallets,
     independentAtMost: rep.axis.independentAtMost,
-    e1: e1 ? { id: e1.id, wallets: e1.members.length, signals: e1.signals } : null,
+    e1: e1 ? { id: e1.id, wallets: e1.members.length, signals: e1.signals, pct: e1.pct ?? null } : null,
     funding,
     arrivals: arr,
-    dexBuyers,
-    since: since && { scanAt: since.scan.at, nowAt: since.now.at, fdvNow: since.now.fdvUsd, fdvScan: since.scan.fdvUsd, holdersNow: since.now.holderCount, holdersScan: since.scan.holderCount, e1: sinceE1, exitSoldPct },
-    operator: Object.values(rep.operators || {}).find((o) => o.otherTokens > 0) ?? null,
+    since: since && {
+      scanAt: since.scan.at, nowAt: since.now.at,
+      fdvScan: since.scan.fdvUsd, fdvNow: since.now.fdvUsd,
+      holdersScan: since.scan.holderCount, holdersNow: since.now.holderCount,
+      liquidityNow: since.now.liquidityUsd ?? null,
+      e1: sinceE1,
+    },
     view: rep.view?.view ?? null,
   };
 }
 
-// ---------- audit figures from the committed docs ----------
-function auditFacts(root) {
-  const doc = readFileSync(join(root, "docs", "AUDIT-v1.2.md"), "utf8");
-  const row = (label) => {
-    const m = doc.match(new RegExp(`\\|\\s*${label}\\s*\\|\\s*(\\d+/\\d+)\\s*\\|\\s*([^|]+)\\|`));
-    if (!m) throw new Error(`AUDIT-v1.2.md: row "${label}" not found`);
-    return { frac: m[1], v12: m[2].trim().split(/[ ;(]/)[0] };
-  };
-  const two = doc.match(/Plausible:\s*(\d+\/\d+)/);
-  if (!two) throw new Error("AUDIT-v1.2.md: two-signal precision not found");
+function deepFacts(d) {
+  const e = d?.result?.status === "done" ? d.result.estimate : null;
+  if (!e) return null;
   return {
-    s1Relays: row("S1 through relays"),
-    s1Direct: row("S1 direct, new wallets, 24 h"),
-    s2Direct: row("S2 direct transfer"),
-    s2Common: row("S2 common sender"),
-    s3: row("S3 launch block"),
-    twoSignal: two[1],
+    lo: e.lo, hi: e.hi, share: e.share,
+    tailHolders: d.result.tailHolders, holdersOnChain: d.result.holdersOnChain,
+    sampled: d.result.sampled, traced: d.result.traced, ranAt: d.result.startedAt,
+    collapsed: !!d.context?.collapsed,
   };
 }
 
-/** JSON part (5 requests). The /report DOM part is added by record.mjs while it is on that page. */
-export async function loadFacts(root) {
-  const [results, hero, live] = [
-    await getJson("/api/study/results"),
-    await getJson(`/api/report/${HERO_MINT}?view=baseline`),
-    await getJson(`/api/report/${LIVE_MINT}?view=baseline`),
-  ];
+/** The live token of scene 4: among cohort rows that are synthetic (registered flag) and not dead at the
+ *  latest ready horizon, the one whose product report is still synthetic and has the most liquidity in the
+ *  newest CoinGecko snapshot (since.now, else the scan's own market). Only cached reports are read. */
+async function pickLive(results, latestH) {
+  const key = `d${latestH}`;
+  const cands = results.rows.filter((x) => x.group === "cohort" && x.synthetic && x.scanned !== false && x.dead?.[key] === false);
+  const seen = [];
+  for (const c of cands) {
+    const rep = await get(`/api/report/${c.mint}?view=baseline`);
+    if (!rep?.axis?.synthetic) { seen.push({ mint: c.mint, symbol: c.symbol, skipped: rep ? "not synthetic in the product engine" : "no cached report" }); continue; }
+    const liq = rep.since?.now?.liquidityUsd ?? rep.report.market.liquidityUsd ?? null;
+    seen.push({ mint: c.mint, symbol: c.symbol, liquidityUsd: liq, at: rep.since?.now?.at ?? rep.report.generatedAt, rep });
+  }
+  const ok = seen.filter((s) => s.rep && typeof s.liquidityUsd === "number").sort((a, b) => b.liquidityUsd - a.liquidityUsd);
+  return { best: ok[0] ?? null, candidates: seen.map(({ rep, ...s }) => s) };
+}
+
+export async function loadFacts() {
+  const results = await get("/api/study/results");
+  const ready = results.horizons.filter((h) => h.ready).map((h) => h.h);
+  const latestH = ready.length ? Math.max(...ready) : null;
+  const hero = await get(`/api/report/${HERO_MINT}?view=baseline`);
   if (!hero) throw new Error("hero token has no cached report: refusing to open /t/ (it would start a scan)");
-  const deep = await getJson(`/api/deep/${HERO_MINT}`); // read-only GET; never POST
-  // Warm-up (not recorded): /report is computed once per tick and the example wallet's balances are
-  // cached for 5 min, so the recorded loads are fast. Plain GETs, no scan, no RPC credits.
-  await fetch(`${BASE}/report`).then((r) => r.text()).catch(() => {});
-  await fetch(`${BASE}/api/bags/${EXAMPLE_WALLET}`).then((r) => r.text()).catch(() => {});
-  const t0 = Date.parse(results.t0);
-  const horizons = Object.fromEntries(results.horizons.map((h) => [h.h, h.ready]));
-  return {
-    sources: {
-      results: `${BASE}/api/study/results`,
-      hero: `${BASE}/api/report/${HERO_MINT}?view=baseline`,
-      live: `${BASE}/api/report/${LIVE_MINT}?view=baseline`,
-      deep: `${BASE}/api/deep/${HERO_MINT}`,
-      audit: "docs/AUDIT-v1.2.md",
-    },
-    hero: tokenFacts(hero),
-    live: live ? tokenFacts(live) : null,
-    deep: deep?.context ?? null,
-    study: {
-      t0,
-      cohort: results.n.cohort,
-      control: results.n.control,
-      scanned: results.n.scanned,
-      syntheticV1: results.headline.synthetic,
-      horizons,
-      due7: dayMonth(t0 + 7 * 86400_000),
-      tests: results.tests,
-      h3: results.h3,
-    },
-    audit: auditFacts(root),
-    report: null, // filled from the /report DOM
-  };
-}
+  const reportLines = htmlText(await get("/report", "text"));
+  const methodLines = htmlText(await get("/method", "text"));
+  const live = latestH ? await pickLive(results, latestH) : { best: null, candidates: [] };
+  const liveDeep = live.best ? await get(`/api/deep/${live.best.mint}`) : null; // GET only; never POST
 
-// ---------- subtitles (text only; timing lives in scenes.mjs) ----------
-export const fmt = { int, usdShort, pv, dayMonth };
+  const hz = (h) => results.horizons.find((x) => x.h === h);
+  const study = {
+    t0: Date.parse(results.t0),
+    cohort: results.n.cohort,
+    controlN: results.n.control,
+    scanned: results.n.scanned,
+    syntheticV1: results.headline.synthetic,
+    engine: results.engine,
+    ready,
+    latestH,
+    final: ready.includes(7),
+    due7: Date.parse(results.t0) + 7 * 86400_000 + 3600_000, // the 7-day outcome is read at T0 + 7 d + 1 h (11:53 UTC)
+    quintiles: latestH ? hz(latestH).quintiles.map((q) => ({ q: q.quintile, deaths: q.deaths, n: q.deathN, range: q.hiddenRange })) : [],
+    syntheticSplit: latestH ? hz(latestH).synthetic.map((s) => ({ synthetic: s.synthetic, deaths: s.deaths, n: s.deathN })) : [],
+    control: latestH ? { deaths: hz(latestH).control.deaths, n: hz(latestH).control.n } : null,
+    tests: results.tests,
+    h3: results.h3,
+    hypotheses: ["H1", "H2", "H3"].filter((h) => (h === "H1" ? results.tests.h1Spearman : h === "H2" ? results.tests.h2MannWhitney : results.h3)),
+  };
+  const facts = {
+    base: BASE,
+    generatedAt: new Date().toISOString(),
+    hero: tokenFacts(hero),
+    live: live.best ? tokenFacts(live.best.rep) : null,
+    liveDeep: deepFacts(liveDeep),
+    liveCandidates: live.candidates,
+    study,
+    report: reportPage(reportLines),
+    method: methodPage(methodLines),
+    attribution: results.attribution?.text || "Data by Coingecko API",
+    repo: REPO_URL,
+    handle: X_HANDLE,
+  };
+  facts.sources = {
+    results: `${BASE}/api/study/results`,
+    hero: `${BASE}/api/report/${HERO_MINT}?view=baseline`,
+    live: live.best ? `${BASE}/api/report/${live.best.mint}?view=baseline` : null,
+    liveDeep: live.best ? `${BASE}/api/deep/${live.best.mint}` : null,
+    report: facts.report.source,
+    method: facts.method.source,
+  };
+  facts.requests = [...requestLog];
+  return facts;
+}

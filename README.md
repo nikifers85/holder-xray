@@ -37,6 +37,8 @@ Links mean *probable common control*, not identity. Every link shows its evidenc
 
 ## Screens
 
+![The 39 largest $UBF holder wallets, linked by who funded them](docs/screens/reveal.gif)
+
 | Token page (checker vs X-Ray) | Study |
 |---|---|
 | ![Token page](docs/screens/token-sinp3F-1440.png) | ![Study](docs/screens/report-1440.png) |

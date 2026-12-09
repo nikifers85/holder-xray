@@ -15,7 +15,7 @@
     "test": "vitest run",
     "cohort:freeze": "tsx scripts/freeze-cohort.ts",
     "local": "npm install && npm run build && next start",
-    "video": "node scripts/video/record.mjs && node scripts/video/build.mjs"
+    "video": "node scripts/video/run.mjs"
   },
   "dependencies": {
     "@wallet-standard/app": "^1.1.1",
