@@ -61,7 +61,7 @@ export function EntityMap({ holders, entities, groups }: { holders: Holder[]; en
             </g>
           ) : (
             <g key={n.id} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)}>
-              <a href={solscanAcc(n.id)} target="_blank" rel="noopener">
+              <a href={solscanAcc(n.id)} target="_blank" rel="noopener" aria-label={`Wallet ${short(n.id)} on Solscan`}>
                 <circle cx={n.x} cy={n.y} r={n.r} fill={n.entity ? "rgba(94,242,214,0.18)" : "rgba(201,211,224,0.08)"} stroke={n.entity ? "#5ef2d6" : "#3b4a63"} strokeWidth={1} />
               </a>
               {hover === n.id && n.holder && (
