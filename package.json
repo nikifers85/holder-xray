@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "cohort:freeze": "tsx scripts/freeze-cohort.ts",
-    "job:daily": "tsx scripts/run-daily.ts"
+    "local": "npm install && npm run build && next start"
   },
   "dependencies": {
     "@wallet-standard/app": "^1.1.1",

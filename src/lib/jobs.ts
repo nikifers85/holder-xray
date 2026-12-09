@@ -21,7 +21,9 @@ const TICK_MS = 10 * 60_000;
 const BASELINE_BUDGET_MS = 9 * 60_000;
 
 export function startJobs() {
-  if (process.env.DISABLE_JOBS === "1") return;
+  // The study jobs run only where RUN_JOBS=1 (production). A local clone serves on-demand scans only, so a
+  // reviewer's key is never spent on the 280-token study.
+  if (process.env.RUN_JOBS !== "1" || process.env.DISABLE_JOBS === "1") return;
   const g = globalThis as unknown as { __hxJobs?: boolean };
   if (g.__hxJobs) return;
   g.__hxJobs = true;
