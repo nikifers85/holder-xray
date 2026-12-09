@@ -32,6 +32,8 @@ export function buildSummary(symbol: string, m: Metrics, entities: Entity[]): Su
   );
   if (m.hiddenConcentration > 0) {
     s.push(`That is at least ${n("hiddenConcentration", m.hiddenConcentration, fmtPts(m.hiddenConcentration))} of concentration the wallet view does not show.`);
+  } else if (!m.fundingAvailable) {
+    s.push(`First SOL funders were not traced on this scan, so links through a shared funder are not measured: this is not "no hidden concentration".`);
   } else {
     s.push(`No hidden concentration was found among the wallets we could trace.`);
   }

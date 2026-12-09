@@ -239,6 +239,13 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep, setView }: { dat
         </div>
       </section>
 
+      {r.coverage.fundingMode === "unavailable" && (
+        <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
+          <b>First-funder tracing (S1) is off on this deployment</b>: it needs <span className="num">HELIUS_API_KEY</span>. Wallets funded by one
+          distributor cannot be linked here, so the linked share and hidden concentration below are not &quot;no links&quot;. The hosted app
+          (<a className="underline" href={`https://holder-xray.up.railway.app/t/${r.mint}`}>holder-xray.up.railway.app</a>) traces them.
+        </p>
+      )}
       {r.coverage.fundingMode === "paused" && (
         <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
           <b>Funding trace paused: daily RPC budget reached.</b> {r.coverage.fundingPaused ?? "Some"} wallets were not traced, so links through
@@ -617,6 +624,7 @@ function Toggle({ on, set, label }: { on: boolean; set: (b: boolean) => void; la
 
 function CheckerVsXray({ data }: { data: ApiReport }) {
   const { report: r, metrics: m, axis: a } = data;
+  const s1Off = r.coverage.fundingMode !== "helius";
   const cg = r.market.cgTop10Pct;
   const checker =
     cg === null
@@ -659,9 +667,10 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
         ) : (
           <div className="mt-3 flex flex-wrap gap-8">
             <div><p className="text-xs text-mute">Real top 10</p><p className="num text-3xl text-ray">{pct(m.realTop10)}</p></div>
-            <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{(a.linkedShare * 100).toFixed(0)}%</p></div>
+            <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{s1Off && a.linkedWallets === 0 ? "unknown" : `${(a.linkedShare * 100).toFixed(0)}%`}</p></div>
           </div>
         )}
+        {s1Off && <p className="mt-3 text-sm text-hidden">First funders were not traced on this scan (S1 off or paused): links through a shared funder are not measured.</p>}
         <p className="mt-3 text-sm text-mute">
           {a.linkedWallets} of the {a.personWallets} largest person wallets belong to groups linked by on-chain evidence, so the top {a.personWallets} wallets are at most{" "}
           {a.independentAtMost} independent {a.independentAtMost === 1 ? "holder" : "holders"}. Linked means probable common control, not identity.

@@ -42,6 +42,13 @@ export default function ReportPage() {
         </p>
       </header>
 
+      {s && s.n.scanned === 0 && (
+        <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
+          This copy of the app has no study data (the study jobs run only in production, with <span className="num">RUN_JOBS=1</span>), so the figures
+          below are empty. The live study: <a className="underline" href="https://holder-xray.up.railway.app/report">holder-xray.up.railway.app/report</a>.
+        </p>
+      )}
+
       {!c || !s || !s11 || !s12 || !ex ? (
         <p className="rounded-xl border border-line bg-panel p-6 text-mute">The cohort has not been frozen yet.</p>
       ) : (

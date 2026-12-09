@@ -13,6 +13,9 @@ const EXAMPLE_WALLET = "27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX";
 
 const isSolanaWallet = (w: Wallet) => w.chains.some((c) => c.startsWith("solana:")) && "standard:connect" in w.features;
 
+// Scanned tokens always show; unscanned dust (under $1) is hidden behind a count.
+const shown = (r: Row) => r.scanned || (r.valueUsd ?? 0) >= 1;
+
 export function BagsView() {
   const [wallets, setWallets] = useState<readonly Wallet[]>([]);
   const [addr, setAddr] = useState("");
@@ -104,7 +107,7 @@ export function BagsView() {
               <tr><th className="py-2">Token</th><th className="text-right">Your value</th><th className="text-right">Naive top-10</th><th className="text-right">Real top-10</th><th className="text-right">Hidden</th><th /></tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.filter(shown).map((r) => (
                 <tr key={r.mint} className="border-t border-line">
                   <td className="py-2"><span className="font-semibold">{r.symbol}</span> <span className="text-xs text-mute">{r.name}</span></td>
                   <td className="num text-right">{r.valueUsd === null ? "unknown" : `$${r.valueUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}</td>
@@ -116,6 +119,9 @@ export function BagsView() {
               ))}
             </tbody>
           </table>
+          {rows.length > rows.filter(shown).length && (
+            <p className="mt-2 text-xs text-mute">{rows.length - rows.filter(shown).length} unscanned tokens worth under $1 hidden.</p>
+          )}
           <p className="mt-2 text-xs text-mute">A dash means the token has not been scanned yet; scanning takes up to ~90 s.</p>
           <Attribution className="mt-2" />
         </section>
