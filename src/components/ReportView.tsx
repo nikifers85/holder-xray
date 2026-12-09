@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Attribution } from "./Attribution";
 import { EntityMap } from "./EntityMap";
 import { DeepXray, type DeepState } from "./DeepXray";
+import { deepLine } from "@/lib/deepLine";
 import { HoldersPriceChart } from "./HoldersPriceChart";
 import { ShareBar } from "./ShareBar";
 import { ago, pct, short, solscanAcc, solscanTx, usd } from "@/lib/format";
@@ -253,7 +254,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep, setView }: { dat
         </p>
       )}
 
-      <CheckerVsXray data={data} />
+      <CheckerVsXray data={data} deep={deep} />
 
       {!!data.annotations?.length && (
         <p className="rounded-xl border border-line bg-panel p-4 text-[15px] text-mute">
@@ -622,8 +623,9 @@ function Toggle({ on, set, label }: { on: boolean; set: (b: boolean) => void; la
   );
 }
 
-function CheckerVsXray({ data }: { data: ApiReport }) {
+function CheckerVsXray({ data, deep }: { data: ApiReport; deep: DeepState | null }) {
   const { report: r, metrics: m, axis: a } = data;
+  const beyond = deepLine(deep?.result, !!deep?.context?.collapsed);
   const s1Off = r.coverage.fundingMode !== "helius";
   const cg = r.market.cgTop10Pct;
   const checker =
@@ -669,6 +671,12 @@ function CheckerVsXray({ data }: { data: ApiReport }) {
             <div><p className="text-xs text-mute">Real top 10</p><p className="num text-3xl text-ray">{pct(m.realTop10)}</p></div>
             <div><p className="text-xs text-mute">Linked wallet share (top 40)</p><p className="num text-3xl text-hidden">{s1Off && a.linkedWallets === 0 ? "unknown" : `${(a.linkedShare * 100).toFixed(0)}%`}</p></div>
           </div>
+        )}
+        {beyond && (
+          <p className="mt-3 text-base">
+            <span className="text-hidden">{beyond}</span>{" "}
+            <a href="#deep" className="text-sm text-mute underline hover:text-ray">estimated from a sample · Deep X-ray</a>
+          </p>
         )}
         {s1Off && <p className="mt-3 text-sm text-hidden">First funders were not traced on this scan (S1 off or paused): links through a shared funder are not measured.</p>}
         <p className="mt-3 text-sm text-mute">

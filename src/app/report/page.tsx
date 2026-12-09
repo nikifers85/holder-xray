@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Attribution } from "@/components/Attribution";
 import { getDb } from "@/lib/db";
-import { cachedExploratory, cachedStudy, HORIZONS } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy, HORIZONS, STUDY_DRY_RUN } from "@/lib/analysis";
+import { ALPHA, decileDeaths, pIs, summarySentence, verdicts } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
 import { median } from "@/lib/stats";
 
@@ -73,6 +74,8 @@ export default function ReportPage() {
               </p>
             </section>
           )}
+
+          {s.n.scanned > 0 && <FinalResults s={s} ex={ex} due={due(7)} />}
 
           <section className="grid gap-4 sm:grid-cols-3">
             <Card label="Cohort frozen (T0)" value={`${c.t0.slice(0, 16).replace("T", " ")} UTC`} />
@@ -477,6 +480,64 @@ function ControlReview({ rows12, rows1 }: { rows12: StudyT["rows"]; rows1: Study
         </li>
       </ul>
       <Attribution className="mt-3" />
+    </section>
+  );
+}
+
+/** Final results in sentences: fills itself once the 7-day outcome exists (14 Dec ~11:53 UTC). */
+function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
+  const ready = !!s.horizons.find((h) => h.h === 7)?.ready;
+  if (!ready) {
+    return (
+      <section id="results" className="rounded-2xl border border-line bg-panel p-6">
+        <p className="text-sm uppercase tracking-[0.18em] text-ray">Final results · 7 days</p>
+        <p className="mt-2 text-xl">Published here automatically after {due}: one verdict per hypothesis, with its Holm-adjusted p-value, whatever it shows.</p>
+      </section>
+    );
+  }
+  const v = verdicts(s);
+  const d = decileDeaths(ex);
+  const summary = summarySentence(s, ex);
+  return (
+    <section id="results" className={`rounded-2xl border p-6 ${STUDY_DRY_RUN ? "border-dashed border-hidden" : "border-ray-dim bg-panel"}`}>
+      {STUDY_DRY_RUN && (
+        <p role="status" className="mb-3 rounded-lg bg-hidden/15 px-3 py-2 text-[15px] font-semibold text-hidden">
+          DRY RUN: 1-day outcomes placed in the 7-day slot to test this section locally. Not the study result and never published.
+        </p>
+      )}
+      <p className="text-sm uppercase tracking-[0.18em] text-ray">Final results · 7 days · registered engine v1</p>
+      {summary && <p className="mt-2 text-2xl font-semibold leading-snug">{summary}</p>}
+      <ul className="mt-4 space-y-3">
+        {v.map((x) => (
+          <li key={x.id} className="rounded-xl border border-line bg-panel2 p-4">
+            <p className="text-sm text-mute">{x.id} · {x.claim}</p>
+            <p className="mt-1 text-[17px]">
+              <span className={`mr-2 rounded px-2 py-0.5 text-sm font-semibold uppercase tracking-wider ${x.supported ? "bg-ray/20 text-ray" : x.supported === false ? "bg-line text-text" : "text-mute"}`}>
+                {x.supported === null ? "n/a" : x.supported ? "supported" : "not supported"}
+              </span>
+              {x.sentence}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-mute">
+        Supported = Holm-adjusted p &lt; {ALPHA} in the registered test (H1: the primary Spearman test; H3: either of its two tests, its own family). One-sided,
+        as registered. A correlation is not a cause.
+      </p>
+      <div className="mt-5">
+        <p className="font-semibold">Exploratory · deaths at 7 days by decile of naive top-10 (D10 = most concentrated)</p>
+        <p className="text-sm text-mute">E1 in EXPLORATORY.md, written after the 1-day results; two-sided, Holm over 8 tests: E1a p{pIs(ex.tests[0]?.pHolm)}, E1b p{pIs(ex.tests[1]?.pHolm)}.</p>
+        <div className="mt-3 flex h-56 items-end gap-2" role="img" aria-label="Death rate at 7 days by decile of naive top-10">
+          {d.map((x) => (
+            <div key={x.label} className="flex h-full flex-1 flex-col items-center justify-end">
+              <span className="num text-xs text-mute">{x.known ? `${x.deaths}/${x.known}` : "—"}</span>
+              <div className="mt-1 w-full rounded-t bg-hidden/80" style={{ height: `${Math.max(2, (x.rate ?? 0) * 100)}%` }} />
+              <span className="num mt-1 text-xs">{x.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Attribution className="mt-4" />
     </section>
   );
 }

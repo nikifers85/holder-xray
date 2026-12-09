@@ -5,6 +5,7 @@
 - **App:** https://holder-xray.up.railway.app
 - **Study:** https://holder-xray.up.railway.app/report
 - **Repo:** https://github.com/nikifers85/holder-xray (MIT)
+- **X thread (build in public):** https://x.com/rmendezz__/status/2130707379432153373
 - **Demo video:** _link added on 14 Dec, after the 7-day results (regenerated with `npm run video`)_
 
 ## Description
@@ -23,21 +24,3 @@ below 0.9 never merge wallets on their own.
 CoinGecko's on-chain API drives the product: top holders with per-wallet PnL, wallet transfers and trades for
 the link signals and exit classification, wallet balances for /bags, megafilter for the study cohort, OHLCV and
 the holders chart for outcomes. Solana RPC supplies first-funder tracing and the full holder list for Deep X-ray.
-
-## Post drafts for X
-
-1. Every holder checker said $UBF was well distributed: 2,022 holders, top 10 at 0.6%, $283M FDV.
-   On-chain, 39 of its 39 largest holder wallets got their first SOL within 75 seconds, each through its own relay
-   from one wallet, and none bought on a DEX. Two days later: under $2,000 FDV, about 50 holders.
-   Wallets aren't people → https://holder-xray.up.railway.app/t/sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump
-   Built on @coingecko_api for @superteam's Long Tail Hackathon.
-
-2. We froze 250 Solana launchpad tokens on 7 Dec and pre-registered the tests before any outcome existed.
-   In 30 of them, one entity holds 20+ of the 40 largest holder wallets: the holder count overstates how many
-   owners there are. 7-day results go up on 14 Dec, whatever they show.
-   https://holder-xray.up.railway.app/report · data @coingecko_api · @superteam
-
-3. How do you tell 40 wallets are one owner? Same first SOL funder (through disposable relays), same token sender,
-   same minute. We audited every link type by hand: relay funding 30/30, two independent signals 29/30, launch-block
-   buys 2/30 (sniper bots), so that one never merges wallets alone. Every link shows its evidence.
-   https://holder-xray.up.railway.app/method · @coingecko_api @superteam

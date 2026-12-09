@@ -12,6 +12,7 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   jobs no arrancan: un clon local no gasta la key en el estudio), HELIUS_VISITOR_RESERVE=6000 (9-dic).
 
 ## Hecho
+- 9-dic: hilo publicado en X: https://x.com/rmendezz__/status/2130707379432153373
 - **Addendum 9-dic** (af4b642, 1fe8f61, 7ddc576):
   - §1 Registro: las 5 de PRIZE/OZA pasan a anotación "issuer-like allocation pattern, inferred" (sin efecto);
     regla: solo etiqueta pública con URL o regla objetiva en cadena. Exchanges con sourceUrl. Control v1.2:

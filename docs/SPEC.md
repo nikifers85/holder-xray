@@ -276,3 +276,54 @@ Las 5 direcciones de PRIZE y OZA entraron en data/services.json como "issuer all
 - SUBMISSION.md con título, descripción, track, URL, repo y los borradores de posts.
 
 Informe final en español: efecto de la corrección del control, URL final, captura de la tarjeta OG nueva, tabla de Deep X-ray, resultado de la prueba del juez y consumo.
+
+## Addendum 9-dic (vídeo y hilo)
+
+El motor sigue congelado. Despliega solo fuera de 10:53–12:53 UTC. No contrates nada de pago. Todas las cifras del vídeo y de la web salen de la base de datos al generar: las de este prompt son orientativas y ninguna se inventa.
+
+### 0. Comprobación
+Comprueba en producción que los jobs diarios se han ejecutado (snapshots del 9-dic y lectura de H2 del 9-dic 10:53 UTC). Arréglalo si falló.
+
+### 1. Documentación (hilo publicado)
+- SUBMISSION.md: añade bajo "Repo" la línea "- **X thread (build in public):** https://x.com/rmendezz__/status/2130707379432153373" y borra la sección "Post drafts for X".
+- README.md: añade "· **X thread:** https://x.com/rmendezz__/status/2130707379432153373" a la línea de enlaces de arriba y pon docs/screens/og-token-sinp3F.png como imagen de cabecera, justo debajo de esa línea.
+- docs/PROGRESS.md: anota "9-dic: hilo publicado en X" con el enlace.
+
+### 2. Vídeo v2 (prioridad)
+Revisión externa del vídeo actual, fotograma a fotograma: no tiene audio, es una grabación de la web con letra muy pequeña, casi todo son planos fijos de 6–10 s sobre tablas densas y el arranque no engancha. Rehaz la plantilla de `npm run video`.
+
+Forma
+- Narración en inglés mezclada en el mp4, generada desde el guion con un TTS local y gratuito cuya licencia permita uso público (por ejemplo Kokoro-82M; si no, Piper), con la voz más natural disponible. Comprueba la licencia y dímela en el informe.
+- Subtítulos quemados y sincronizados con la voz. Sin música.
+- Deja una carpeta video/voice/ para sustituir la voz por una grabación mía, segmento a segmento.
+- Tamaño: ningún texto por debajo de unos 28 px a 1080p. Graba la web con viewport estrecho y deviceScaleFactor alto, y haz zoom al bloque del que se habla, con resaltado y cursor visible.
+- Ritmo: ningún plano fijo de más de 5 s. Duración total ≤ 2:45.
+- Tarjetas a pantalla completa con el diseño de la web, tipografía grande y animación (líneas que aparecen, contadores).
+- En las escenas 2 y 4, mantén en pantalla la nota "probable common control, not identity".
+
+Guion base (ajusta las cifras a los datos; lo que va entre corchetes depende del momento de generar)
+1. 0:00 Tarjeta de apertura. "On December 7th, a Solana token had 2,022 holders, a top ten holding 0.6 percent, and a 283 million dollar valuation. Every holder checker called it well distributed."
+2. 0:12 Ficha real de UBF, con el grafo dibujándose radio a radio. "Holder X-Ray looked at who funded those wallets. The 39 largest holders all got their first SOL within 75 seconds, each through its own relay, from one wallet. CoinGecko shows no DEX buy for any of them: each received its tokens by transfer."
+3. 0:30 Tarjeta. "37 hours later, the valuation was 1,532 dollars. Wallets aren't people."
+4. 0:38 Demo real con un token vivo: pegar el mint en el buscador, ficha, entidad, evidencia con sus transacciones y Deep X-ray. "Paste any Solana token. X-Ray pulls the top holders and their trades from the CoinGecko API, then traces each wallet's first funding on Solana. Wallets that share a funder become one entity, and every link shows its evidence. This token is still trading: a checker sees [0.8 percent] in the top ten. X-Ray sees [39 of 39] top wallets in one entity, and estimates that [94 to 100 percent] of the smaller holders share a funder too."
+   Token: el sintético vivo con más liquidez en el momento de generar (hoy USOV FBZjKf…).
+5. 1:20 Estudio: tarjeta de titular y un gráfico de barras grande (no una tabla). "Is this rare? On December 7th I froze 250 new launchpad tokens and pre-registered three hypotheses before any outcome existed. In 30 of them, one entity holds 20 or more of the 40 largest wallets. [Una frase por resultado a 7 días: H1–H3 con su veredicto y el bloque exploratorio, dicho tal como salga.]"
+   En pantalla: "engine v1.2 · registered engine v1: 42". Hasta el 14-dic esta escena usa los datos de 1 día, rotulados "1-day, preliminary".
+6. 2:00 Tarjeta de datos, la actual pero más grande. "CoinGecko's on-chain API does the heavy lifting: top holders with profit and loss, wallet transfers, trades and balances, the megafilter that defined the cohort, and price and holder history for the outcomes. Solana RPC adds first-funder tracing and the full holder list."
+7. 2:20 Una sola tarjeta de rigor. "Links were audited by hand: relay funding, 30 of 30. Signals that failed the audit are shown but never merge wallets on their own."
+8. 2:32 Cierre: titular, URL, repo, "Data by Coingecko API" y @rmendezz__. "Holder X-Ray. Open source, live now. Wallets aren't people."
+
+Entrega
+- El guion vive en un único archivo con marcadores para las cifras, de modo que el 14-dic `npm run video` regenere el vídeo con los resultados a 7 días.
+- Teaser para X: video/out/teaser.mp4, 20–30 s, 1080×1080, sin voz y con texto grande, con las escenas 1, 2 y 3.
+- GIF de 6–8 s (≤ 5 MB) de la escena 2 en docs/screens/reveal.gif, añadido a la sección "Screens" del README.
+- Deja video/out/holder-xray-demo.mp4, video/out/teaser.mp4 y 6 fotogramas clave en video/out/frames/. No subas los mp4 al repo.
+
+### 3. Producto
+- Deep X-ray: súbelo al bloque "What X-Ray sees" cuando exista ("Beyond the top 40: an estimated 94–100% of 2,729 smaller holders share a first funder") y añádelo a la tarjeta OG de esos tokens y a "The finding" del README.
+- Portada: debajo del ejemplo de UBF, una segunda fila "Still live" con el mejor token vivo (hoy USOV FBZjKf…) y su Deep X-ray.
+- /bags: el ejemplo actual lista posiciones de 0 $ con "+0.0 pts". Usa una wallet de ejemplo con posiciones de valor en tokens escaneados, y muestra por token el linked wallet share y la etiqueta synthetic, ordenado por valor.
+- /report: prepara la sección de resultados finales que se rellenará sola el 14-dic a las 11:53 UTC: un veredicto en una frase por hipótesis (supported / not supported, con su p ajustada), el bloque exploratorio con un gráfico de barras por decil y una frase resumen que alimente también la portada y la tarjeta OG. Pruébala en local con los datos de 1 día marcados como "dry run", sin publicarla.
+- README: enlace directo al vídeo arriba (marcador hasta el día 14) y `engines` relajado si el proyecto funciona con Node 20 y 22.
+
+Informe final en español: duración del vídeo, voz usada y su licencia, qué cambió en producción y qué queda para el día 14.

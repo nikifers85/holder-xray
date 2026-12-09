@@ -51,7 +51,7 @@ export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState 
   const num = (x: number | null) => (x === null ? "n/a" : x.toLocaleString("en-US"));
   const usdS = (x: number | null) => (x === null ? "n/a" : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : `$${Math.round(x).toLocaleString("en-US")}`);
   return (
-    <section className="rounded-2xl border border-line bg-panel p-6">
+    <section id="deep" className="scroll-mt-20 rounded-2xl border border-line bg-panel p-6">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-semibold">Deep X-ray: beyond the top 40</h2>
         <span className="rounded border border-line px-1.5 text-[10px] uppercase tracking-wider text-mute">estimated</span>

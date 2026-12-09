@@ -28,9 +28,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ address: string
         valueUsd: b.value_usd === null ? null : Number(b.value_usd),
         scanned: !!r,
         naive: r?.naive ?? null, real: r?.real ?? null, hidden: r?.hidden ?? null,
+        linkedShare: r?.linkedShare ?? null, synthetic: r?.synthetic ?? null, largestWallets: r?.largestWallets ?? null,
         scannedAt: r ? new Date(r.generatedAt).toISOString() : null,
       };
     })
-    .sort((a, b) => (b.hidden ?? -1) - (a.hidden ?? -1) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+    // Scanned tokens first, then by value: what the holder owns most of comes first.
+    .sort((a, b) => Number(b.scanned) - Number(a.scanned) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
   return json({ tokens }, 200, { "cache-control": "private, max-age=60" });
 }

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadView } from "@/lib/scan";
-import { cachedStudy } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy } from "@/lib/analysis";
+import { summarySentence } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
 import { holderAxis } from "@/lib/payload";
 import { evaluate } from "@/lib/scan";
@@ -15,6 +16,7 @@ const EXAMPLE = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
 
 export default async function Image() {
   const s = loadCohortFile() ? cachedStudy("v1.2") : null;
+  const final = s ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
   const r = loadView(EXAMPLE)?.report ?? null;
   const ax = r ? holderAxis(r, evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" }).entities) : null;
   const body = (
@@ -23,7 +25,8 @@ export default async function Image() {
         Wallets aren&apos;t<span style={{ color: C.ray, marginLeft: 26 }}>people.</span>
       </div>
       <div style={{ display: "flex", fontSize: 38, marginTop: 24, color: C.text, lineHeight: 1.25 }}>{studyLine(s)}</div>
-      {r && ax && (
+      {final && <div style={{ display: "flex", fontSize: 28, marginTop: 26, color: C.hidden, lineHeight: 1.25 }}>{final}</div>}
+      {!final && r && ax && (
         <div style={{ display: "flex", marginTop: 34, fontSize: 32, color: C.mute }}>
           ${r.token.symbol}: {r.market.holderCount?.toLocaleString("en-US")} holders, top 10 {r.market.cgTop10Pct?.toFixed(1)}% →
           <span style={{ color: C.hidden, marginLeft: 12 }}>{ax.largestEntityWallets} of {ax.personWallets} top wallets: one entity</span>

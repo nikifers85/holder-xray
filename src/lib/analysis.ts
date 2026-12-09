@@ -418,6 +418,12 @@ function t0Balance(mint: string, members: string[], report: Report): Record<stri
   return Object.fromEntries(members.map((m) => [m, fromSnap.get(m) ?? fromReport.get(m) ?? null]));
 }
 
+/**
+ * Local dry run of the final-results section (Addendum 9-dic (vídeo y hilo) §3): STUDY_DRY_RUN=1 copies the 1-day
+ * outcome into the 7-day slot. Refused where the study jobs run (production has RUN_JOBS=1), so it can never publish.
+ */
+export const STUDY_DRY_RUN = process.env.STUDY_DRY_RUN === "1" && process.env.RUN_JOBS !== "1";
+
 export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
   const file = loadCohortFile();
   if (!file) return [];
@@ -444,6 +450,11 @@ export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
       // recorded balances cover them; a member without a recorded balance is unknown).
       const ents = engine === "v1" ? h2.entities : (ex?.entities || []).filter((x) => x.members.length >= 2).map((x) => ({ id: x.id, members: x.members }));
       h2Flag = h2FlagFor(ents, t0Balance(e.mint, ents.flatMap((x) => x.members), r), h2.balances);
+    }
+    if (STUDY_DRY_RUN) {
+      // Local dry run of the final-results section only: the 1-day outcome stands in for the 7-day one.
+      ret.d7 = ret.d1;
+      dead.d7 = dead.d1;
     }
     const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, "h7");
     const p48 = getRow<{ price: number | null }>(`${e.mint}:p48`, "t48");

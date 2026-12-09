@@ -188,3 +188,27 @@ export async function precomputeDeep(canSpend: () => boolean, log: (s: string) =
     return;
   }
 }
+
+let live: { at: number; mint: string | null } | null = null;
+/**
+ * The best "still live" example: a synthetic token (engine v1.2) with a usable Deep X-ray that has not collapsed,
+ * ranked by current liquidity from the latest CoinGecko snapshot. Recomputed at most every 30 minutes.
+ */
+export function bestLiveExample(): string | null {
+  if (live && Date.now() - live.at < 30 * 60_000) return live.mint;
+  let best: { mint: string; liq: number } | null = null;
+  for (const mint of deepTargets(500)) {
+    const res = deepResult(mint);
+    if (!res || res.status !== "done" || !res.estimate || res.traced < 20) continue;
+    const ctx = deepContext(mint, res);
+    if (!ctx || ctx.collapsed) continue;
+    const r = loadReport(mint);
+    if (!r) continue;
+    const now = sinceScan(r, [])?.now;
+    const liq = now?.liquidityUsd ?? null;
+    if (liq === null) continue;
+    if (!best || liq > best.liq) best = { mint, liq };
+  }
+  live = { at: Date.now(), mint: best?.mint ?? null };
+  return live.mint;
+}

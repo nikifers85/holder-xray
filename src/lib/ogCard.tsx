@@ -42,7 +42,7 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const n = (x: number | null | undefined) => (x === null || x === undefined ? "n/a" : x.toLocaleString("en-US"));
 
 /** Checker vs X-Ray (+ what happened after, when a later CoinGecko snapshot exists). */
-export function tokenCard(r: Report): { body: ReactNode; foot: string } {
+export function tokenCard(r: Report, deep: { range: string; tail: number } | null = null): { body: ReactNode; foot: string } {
   const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
   const ax = holderAxis(r, ev.entities);
   const since = sinceScan(r, ev.entities);
@@ -66,10 +66,17 @@ export function tokenCard(r: Report): { body: ReactNode; foot: string } {
       <div style={{ display: "flex", fontSize: 56, fontWeight: 700, marginTop: 22 }}>{`$${r.token.symbol}`}</div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26 }}>
         {col("What a checker sees", checker, C.text, 46)}
-        {col("What X-Ray sees", xray, ax.synthetic ? C.hidden : C.ray, ax.synthetic ? 46 : 38)}
+        <div style={{ display: "flex", flexDirection: "column", width: 520 }}>
+          {col("What X-Ray sees", xray, ax.synthetic ? C.hidden : C.ray, ax.synthetic ? 46 : 38)}
+          {deep && (
+            <div style={{ display: "flex", fontSize: 26, color: C.text, marginTop: 12, lineHeight: 1.25 }}>
+              {`Beyond the top 40: an estimated ${deep.range} of ${deep.tail.toLocaleString("en-US")} smaller holders share a first funder`}
+            </div>
+          )}
+        </div>
       </div>
       {after && (
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 30, padding: "12px 20px", border: `2px solid ${C.line}`, borderRadius: 14 }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: deep ? 18 : 30, padding: "12px 20px", border: `2px solid ${C.line}`, borderRadius: 14 }}>
           <div style={{ display: "flex", fontSize: 22, color: C.mute, textTransform: "uppercase", letterSpacing: 3 }}>What happened after</div>
           <div style={{ display: "flex", fontSize: 32, color: C.text, marginTop: 6 }}>{after}</div>
         </div>

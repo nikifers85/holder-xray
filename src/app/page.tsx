@@ -7,8 +7,11 @@ import { operators } from "@/lib/operators";
 import { evaluate, loadView } from "@/lib/scan";
 import { holderAxis } from "@/lib/payload";
 import { entitiesOnTheMove, sinceScan, type EntitySince } from "@/lib/since";
-import { baselineReport } from "@/lib/analysis";
+import { baselineReport, cachedExploratory, cachedStudy } from "@/lib/analysis";
+import { summarySentence } from "@/lib/verdicts";
 import { short, usd } from "@/lib/format";
+import { bestLiveExample, deepContext, deepResult } from "@/lib/deep";
+import { deepRange } from "@/lib/deepLine";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           <Search autoFocus />
         </div>
         <LiveExample />
+        <StillLive />
         {cohortRows.length > 0 && <StudyFigure rows={cohortRows} t0={cohort?.t0 ?? null} />}
         {rows.length > 0 && (
           <p className="mt-6 text-sm text-mute">
@@ -197,6 +201,50 @@ function LiveExample() {
   );
 }
 
+/** Second example row: the best synthetic token that is still trading, with its Deep X-ray. */
+function StillLive() {
+  const mint = bestLiveExample();
+  if (!mint || mint === EXAMPLE) return null;
+  const rep = loadView(mint)?.report ?? null;
+  const dr = deepResult(mint);
+  if (!rep || !dr) return null;
+  const range = deepRange(dr, !!deepContext(mint, dr)?.collapsed);
+  if (!range) return null;
+  const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
+  const ax = holderAxis(rep, ev.entities);
+  const now = sinceScan(rep, ev.entities)?.now ?? null;
+  return (
+    <div className="mt-8">
+      <p className="text-sm uppercase tracking-[0.18em] text-mute">
+        Still live · <Link href={`/t/${rep.mint}`} className="text-text underline hover:text-ray">{rep.token.symbol}</Link>, scanned {utc(rep.generatedAt)}
+      </p>
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="rounded-2xl border border-line bg-panel2 p-5">
+          <p className="text-sm uppercase tracking-[0.16em] text-mute">A holder checker</p>
+          <p className="num mt-2 text-3xl">{rep.market.holderCount?.toLocaleString("en-US") ?? "—"} holders</p>
+          <p className="mt-2 text-[15px] text-text/85">
+            Top 10 hold {rep.market.cgTop10Pct !== null ? `${rep.market.cgTop10Pct.toFixed(1)}%` : "an unreported share"} (CoinGecko).
+            {now ? ` Still trading: liquidity ${usd(now.liquidityUsd)} on ${utc(now.at)}.` : ""}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-(--color-hidden)/60 bg-hidden/5 p-5">
+          <p className="text-sm uppercase tracking-[0.16em] text-ray">Holder X-Ray · top 40</p>
+          <p className="num mt-2 text-3xl text-hidden">{ax.largestEntityWallets} of {ax.personWallets} top wallets: one entity</p>
+          <p className="mt-2 text-[15px] text-text/85">Linked by shared first funders. Probable common control, not identity.</p>
+        </div>
+        <div className="rounded-2xl border border-(--color-hidden)/60 bg-hidden/5 p-5">
+          <p className="text-sm uppercase tracking-[0.16em] text-ray">Deep X-ray · beyond the top 40</p>
+          <p className="num mt-2 text-3xl text-hidden">{range}</p>
+          <p className="mt-2 text-[15px] text-text/85">
+            of {dr.tailHolders.toLocaleString("en-US")} smaller holders share a first funder (estimated from {dr.traced} traced wallets, 95% interval).
+          </p>
+        </div>
+      </div>
+      <Attribution className="mt-2" />
+    </div>
+  );
+}
+
 /** Study figure: how many cohort tokens have how much of their top 40 linked (engine v1.2). */
 function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) {
   const buckets = [
@@ -208,6 +256,7 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
   ].map((b) => ({ ...b, n: rows.filter((r) => b.test(r.linkedShare)).length }));
   const max = Math.max(...buckets.map((b) => b.n), 1);
   const synth = rows.filter((r) => r.synthetic).length;
+  const final = t0 ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
   return (
     <div className="mt-8 rounded-2xl border border-line bg-panel2 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -220,6 +269,11 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
         Tokens by share of their 40 largest person wallets that are linked (engine v1.2; cohort frozen {t0 ? t0.slice(0, 16).replace("T", " ") + " UTC" : ""}).
         Synthetic = one entity holds 20 or more of the 40.
       </p>
+      {final && (
+        <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]">
+          {final} <Link href="/report#results" className="underline hover:text-ray">Results</Link>
+        </p>
+      )}
       <div className="mt-4 space-y-1.5" role="table" aria-label="Tokens by linked wallet share">
         {buckets.map((b) => (
           <div key={b.label} role="row" className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-[15px]">

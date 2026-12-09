@@ -6,10 +6,10 @@ import type { Wallet } from "@wallet-standard/base";
 import { Attribution } from "./Attribution";
 import { isSolanaAddress } from "@/lib/base58";
 
-interface Row { mint: string; symbol: string; name: string; valueUsd: number | null; scanned: boolean; naive: number | null; real: number | null; hidden: number | null; scannedAt: string | null }
+interface Row { mint: string; symbol: string; name: string; valueUsd: number | null; scanned: boolean; naive: number | null; real: number | null; hidden: number | null; linkedShare: number | null; synthetic: boolean | null; largestWallets: number | null; scannedAt: string | null }
 
-// A public wallet that sits in the top 40 of 32 scanned tokens (multi-token trader in data/services.json).
-const EXAMPLE_WALLET = "27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX";
+// A public wallet with positions worth over $1 in 17 scanned tokens (checked 9 Dec 2026 via /api/bags).
+const EXAMPLE_WALLET = "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa";
 
 const isSolanaWallet = (w: Wallet) => w.chains.some((c) => c.startsWith("solana:")) && "standard:connect" in w.features;
 
@@ -94,7 +94,7 @@ export function BagsView() {
 
       {example && rows && (
         <p className="text-[15px] text-mute">
-          Example: <span className="num">{EXAMPLE_WALLET.slice(0, 6)}…{EXAMPLE_WALLET.slice(-4)}</span>, a public wallet that sits in the top 40 holders of 32 scanned tokens. Balances read now from CoinGecko.
+          Example: <span className="num">{EXAMPLE_WALLET.slice(0, 6)}…{EXAMPLE_WALLET.slice(-4)}</span>, a public wallet with positions in many scanned tokens. Balances read now from CoinGecko; rows ordered by value.
         </p>
       )}
       {state === "loading" && <div className="h-40 animate-pulse rounded-2xl border border-line bg-panel" aria-label="Loading balances" />}
@@ -104,16 +104,18 @@ export function BagsView() {
         <section className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-mute">
-              <tr><th className="py-2">Token</th><th className="text-right">Your value</th><th className="text-right">Naive top-10</th><th className="text-right">Real top-10</th><th className="text-right">Hidden</th><th /></tr>
+              <tr><th className="py-2">Token</th><th className="text-right">Your value</th><th className="text-right">Linked wallet share (top 40)</th><th className="text-right">Naive → real top-10</th><th /></tr>
             </thead>
             <tbody>
               {rows.filter(shown).map((r) => (
                 <tr key={r.mint} className="border-t border-line">
                   <td className="py-2"><span className="font-semibold">{r.symbol}</span> <span className="text-xs text-mute">{r.name}</span></td>
                   <td className="num text-right">{r.valueUsd === null ? "unknown" : `$${r.valueUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}</td>
-                  <td className="num text-right">{r.naive === null ? "—" : `${r.naive.toFixed(1)}%`}</td>
-                  <td className="num text-right text-ray">{r.real === null ? "—" : `${r.real.toFixed(1)}%`}</td>
-                  <td className="num text-right text-hidden">{r.hidden === null ? "—" : `+${r.hidden.toFixed(1)} pts`}</td>
+                  <td className="num text-right">
+                    {r.linkedShare === null ? "—" : <span className={r.synthetic ? "text-hidden" : ""}>{Math.round(r.linkedShare * 100)}%</span>}
+                    {r.synthetic && <span className="ml-2 rounded border border-(--color-hidden)/60 px-1.5 text-[11px] uppercase tracking-wider text-hidden">synthetic</span>}
+                  </td>
+                  <td className="num text-right">{r.naive === null || r.real === null ? "—" : <>{r.naive.toFixed(1)}% → <span className="text-ray">{r.real.toFixed(1)}%</span></>}</td>
                   <td className="text-right"><Link href={`/t/${r.mint}`} className="text-xs underline hover:text-ray">{r.scanned ? "open" : "scan"}</Link></td>
                 </tr>
               ))}
@@ -122,7 +124,7 @@ export function BagsView() {
           {rows.length > rows.filter(shown).length && (
             <p className="mt-2 text-xs text-mute">{rows.length - rows.filter(shown).length} unscanned tokens worth under $1 hidden.</p>
           )}
-          <p className="mt-2 text-xs text-mute">A dash means the token has not been scanned yet; scanning takes up to ~90 s.</p>
+          <p className="mt-2 text-xs text-mute">A dash means the token has not been scanned yet; scanning takes up to ~90 s. Synthetic = one entity holds 20 or more of the 40 largest person wallets (engine v1.2). Linked means probable common control, not identity.</p>
           <Attribution className="mt-2" />
         </section>
       )}

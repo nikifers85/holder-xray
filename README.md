@@ -1,7 +1,9 @@
 # Holder X-Ray — wallets aren't people
 
 **Live app:** https://holder-xray.up.railway.app · **Study:** https://holder-xray.up.railway.app/report ·
-**Method:** https://holder-xray.up.railway.app/method · **Demo video:** see [SUBMISSION.md](SUBMISSION.md)
+**Method:** https://holder-xray.up.railway.app/method · **Demo video:** _link added on 14 Dec_ <!-- VIDEO_URL --> · **X thread:** https://x.com/rmendezz__/status/2130707379432153373
+
+![Holder X-Ray: what a checker sees vs what X-Ray sees](docs/screens/og-token-sinp3F.png)
 
 The "% held by the top 10 holders" is the most quoted number about a token, and it can mislead: one owner can
 spread a position across dozens of wallets. Holder X-Ray groups a Solana token's largest holder wallets into
@@ -22,6 +24,11 @@ established tokens as a control):
   $283M FDV. X-Ray sees **39 of 39 top wallets: one entity**, each funded with its first SOL between
   15:33:31 and 15:34:46 UTC on 9 Nov 2026 (75 seconds) through a separate relay wallet; none bought on a DEX.
   Two days after the scan, CoinGecko reported an FDV under $2,000 and about 50 holders.
+- Beyond the top 40 (*Deep X-ray*, a sample estimate, not part of the study): on `$USOV`
+  (`FBZjKf…Vtgppump`), still trading, a checker sees a top 10 of 0.8% with 2,716 holders; X-Ray sees 39 of 39 top
+  wallets in one entity, and **an estimated 94–100% of 2,729 smaller holders share a first funder** (59 of 60
+  sampled wallets traced, 95% interval; run on 9 Dec 2026). The token page shows the same line in
+  "What X-Ray sees".
 - Outcomes (price, deaths) at 1, 3, 5 and 7 days are collected automatically. The confirmatory tests of
   H1–H3 run at 7 days (14 Dec 2026) and are published on /report **whatever they show**, next to a
   separately labelled exploratory block ([docs/EXPLORATORY.md](docs/EXPLORATORY.md)).
@@ -40,7 +47,7 @@ Links mean *probable common control*, not identity. Every link shows its evidenc
 
 ## Run it locally (one command)
 
-Requirements: Node 24 and a CoinGecko API key with the on-chain holder and wallet endpoints (Analyst plan or
+Requirements: Node 22.13 or newer (tested on 22 and 24; Node 20 lacks the built-in `node:sqlite`) and a CoinGecko API key with the on-chain holder and wallet endpoints (Analyst plan or
 higher). Nothing else is needed.
 
 ```bash
