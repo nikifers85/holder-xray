@@ -1,4 +1,4 @@
-import { evaluate, loadReport } from "@/lib/scan";
+import { evaluate, loadView } from "@/lib/scan";
 import { holderAxis } from "@/lib/payload";
 import { clientId, json, validMint } from "@/lib/http";
 import { rateLimit } from "@/lib/ratelimit";
@@ -16,9 +16,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
   if (!rl.ok) return json({ error: "rate limited", retryAfterSeconds: rl.retryAfter }, 429, { "retry-after": String(rl.retryAfter) });
   const mint = validMint((await ctx.params).mint);
   if (!mint) return json({ error: "Not a valid Solana mint address" }, 400);
-  const r = loadReport(mint);
-  if (!r) return json({ error: "not scanned yet", scanUrl: `/t/${mint}` }, 404);
   const u = new URL(req.url);
+  const v = loadView(mint, u.searchParams.get("view"));
+  if (!v) return json({ error: "not scanned yet", scanUrl: `/t/${mint}` }, 404);
+  const r = v.report;
   const engine = u.searchParams.get("engine") === "v1" ? "v1" : "v1.2";
   const ev = evaluate(r, { highConfidenceOnly: u.searchParams.get("high") === "1", includeNonPersons: u.searchParams.get("np") === "1", engine });
   const axis = holderAxis(r, ev.entities);
@@ -27,6 +28,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
       mint,
       symbol: r.token.symbol,
       scannedAt: new Date(r.generatedAt).toISOString(),
+      view: v.info.view,
       metrics: Object.fromEntries(Object.entries(ev.metrics).map(([k, v]) => [k, typeof v === "number" ? r2(v) : v && typeof v === "object" && "pct" in v ? { ...v, pct: r2((v as { pct: number }).pct) } : v])),
       axis: (({ coverage, ...a }) => ({ ...a, linkedShare: r2(a.linkedShare * 100), coveragePct: r2(coverage.coverage * 100), coverage: { ...coverage, coverage: undefined } }))(axis),
       market: {

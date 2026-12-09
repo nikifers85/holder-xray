@@ -188,3 +188,21 @@ After the manual review of the control group (docs/AUDIT-v1.2.md, "Control group
 distribution wallets of PRIZE and OZA entered the registry as `issuer` (holders funded through them are
 non-person). This changes control-group figures of v1.1 and v1.2 only (synthetic 2 → 0 and 1 → 0); no cohort
 token changes. Engine v1 and the registered tests are not affected.
+
+### 2026-12-09 ~08:00 UTC — correction: the issuer entries are withdrawn (annotation only)
+
+The 2026-12-08 ~21:45 UTC change was a mistake. The five PRIZE/OZA addresses were labelled `issuer` by
+inference, and the effect landed only on the control group: it cleaned the control by hand and was never
+applied to the cohort. Registry rule from 2026-12-09: an address changes the engine result only if it has a
+public label with a stored source URL, or meets an objective on-chain criterion (program account, pool,
+high-volume rule). Anything inferred is a visible annotation ("issuer-like allocation pattern, inferred")
+with no effect. The five entries are now annotations. The other entries were reviewed: 22 exchanges (public
+labels, source URL stored; 11 of the 21 seed wallets also meet the hub rule), 207 high-volume services
+(on-chain rule) and 14 multi-token traders (objective rule on the scanned tokens). No other inferred entry.
+
+Effect (exposure at T0, recomputed from the stored evidence): control synthetic bases are back to v1.1 2
+(OZA, PRIZE) and v1.2 1 (PRIZE). Cohort unchanged: v1 42, v1.1 41, v1.2 30. Engine v1, the registered tests
+and the v1.2 link rules are unchanged.
+
+Production URL from 2026-12-09 ~07:25 UTC: https://holder-xray.up.railway.app (the Railway domain was renamed from
+web-production-233c3bc1.up.railway.app; same service, same data).

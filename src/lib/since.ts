@@ -4,7 +4,7 @@
 import { getDb } from "./db";
 import { evaluate, type Report } from "./scan";
 
-export interface MarketPoint { at: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; holderCount: number | null }
+export interface MarketPoint { at: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; holderCount: number | null; volume24hUsd?: number | null }
 export interface ExitBreakdown {
   /** Token units that left the entity's wallets in the window, split by where they went. */
   soldOnDex: number;
@@ -35,7 +35,7 @@ export interface EntitySince {
 }
 export interface SinceScan { scan: MarketPoint; now: MarketPoint | null; entities: EntitySince[] }
 
-interface SnapRow { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; holderCount: number | null; top: { address: string; amount: number }[] }
+interface SnapRow { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; holderCount: number | null; volume24hUsd?: number | null; top: { address: string; amount: number }[] }
 
 function latest<T>(key: string, after: number): { day: string; value: T; takenAt: number } | null {
   const rows = getDb().prepare("SELECT day, taken_at, json FROM snapshots WHERE mint = ? AND day GLOB '[0-9][0-9][0-9][0-9]-*' ORDER BY day DESC LIMIT 3").all(key) as { day: string; taken_at: number; json: string }[];
@@ -66,9 +66,9 @@ export function currentBalances(mint: string, after: number): { at: number; get:
 
 export function sinceScan(report: Report, entitiesIn?: { id: string; members: string[] }[]): SinceScan | null {
   const snap = latest<SnapRow>(report.mint, report.generatedAt);
-  const scan: MarketPoint = { at: report.generatedAt, priceUsd: report.market.priceUsd, fdvUsd: report.market.fdvUsd, liquidityUsd: report.market.liquidityUsd, holderCount: report.market.holderCount };
+  const scan: MarketPoint = { at: report.generatedAt, priceUsd: report.market.priceUsd, fdvUsd: report.market.fdvUsd, liquidityUsd: report.market.liquidityUsd, holderCount: report.market.holderCount, volume24hUsd: report.market.volume24hUsd };
   if (!snap) return null;
-  const now: MarketPoint = { at: snap.value.takenAt || snap.takenAt, priceUsd: snap.value.priceUsd, fdvUsd: snap.value.fdvUsd, liquidityUsd: snap.value.liquidityUsd, holderCount: snap.value.holderCount };
+  const now: MarketPoint = { at: snap.value.takenAt || snap.takenAt, priceUsd: snap.value.priceUsd, fdvUsd: snap.value.fdvUsd, liquidityUsd: snap.value.liquidityUsd, holderCount: snap.value.holderCount, volume24hUsd: snap.value.volume24hUsd ?? null };
   const bal = currentBalances(report.mint, report.generatedAt);
   const by = new Map(report.holders.map((h) => [h.address, h]));
   const ex = exitsRow(report.mint);

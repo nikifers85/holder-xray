@@ -8,6 +8,9 @@ import { isSolanaAddress } from "@/lib/base58";
 
 interface Row { mint: string; symbol: string; name: string; valueUsd: number | null; scanned: boolean; naive: number | null; real: number | null; hidden: number | null; scannedAt: string | null }
 
+// A public wallet that sits in the top 40 of 32 scanned tokens (multi-token trader in data/services.json).
+const EXAMPLE_WALLET = "27HFmP7ccLadGswvQfvea4o3juLw75cPF4V6jWpHM3MX";
+
 const isSolanaWallet = (w: Wallet) => w.chains.some((c) => c.startsWith("solana:")) && "standard:connect" in w.features;
 
 export function BagsView() {
@@ -16,6 +19,8 @@ export function BagsView() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const [picker, setPicker] = useState(false);
+  const [example, setExample] = useState(false);
 
   useEffect(() => {
     const api = getWallets();
@@ -26,7 +31,8 @@ export function BagsView() {
     return () => { off1(); off2(); };
   }, []);
 
-  async function load(a: string) {
+  async function load(a: string, isExample = false) {
+    setExample(isExample);
     if (!isSolanaAddress(a)) { setState("error"); setMsg("That is not a Solana address."); return; }
     setAddr(a); setState("loading"); setRows(null);
     const r = await fetch(`/api/bags/${a}`);
@@ -36,6 +42,7 @@ export function BagsView() {
   }
 
   async function connect(w: Wallet) {
+    setPicker(false);
     try {
       const f = w.features["standard:connect"] as { connect: (i?: { silent?: boolean }) => Promise<{ accounts: readonly { address: string }[] }> };
       const res = await f.connect();
@@ -50,16 +57,31 @@ export function BagsView() {
     <div className="space-y-6">
       <section className="rounded-2xl border border-line bg-panel p-6">
         <h1 className="text-2xl font-semibold">My bags</h1>
-        <p className="mt-2 text-mute">Rank the tokens in a wallet by hidden concentration. Read-only: we only read the public address, nothing is signed and the address is not stored.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {wallets.map((w) => (
-            <button key={w.name} onClick={() => connect(w)} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 hover:border-ray">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.icon} alt="" width={20} height={20} />
-              Connect {w.name}
-            </button>
-          ))}
-          {wallets.length === 0 && <p className="text-sm text-mute">No Solana wallet extension detected. Paste an address instead.</p>}
+        <p className="mt-2 text-lg text-text/90">
+          See every token in a Solana wallet ranked by how concentrated its real ownership is: the top 10 as a wallet list shows it, the top 10
+          after merging wallets that on-chain evidence links, and the gap between them. Tokens not scanned yet get a link to scan them.
+        </p>
+        <p className="mt-2 text-mute">Read-only: we only read the public address, nothing is signed and the address is not stored.</p>
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          <button onClick={() => setPicker((p) => !p)} aria-expanded={picker} aria-haspopup="menu" className="rounded-lg bg-ray px-4 py-2 font-semibold text-ink">
+            Connect wallet
+          </button>
+          <button onClick={() => load(EXAMPLE_WALLET, true)} className="rounded-lg border border-line px-4 py-2 hover:border-ray">
+            Try an example wallet
+          </button>
+          {picker && (
+            <div role="menu" className="absolute left-0 top-12 z-10 w-72 rounded-xl border border-line bg-panel2 p-2 shadow-xl">
+              <p className="px-2 pb-1 text-xs uppercase tracking-[0.16em] text-mute">Solana wallets</p>
+              {wallets.map((w) => (
+                <button role="menuitem" key={w.name} onClick={() => connect(w)} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-ink">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={w.icon} alt="" width={20} height={20} />
+                  {w.name}
+                </button>
+              ))}
+              {wallets.length === 0 && <p className="px-2 py-2 text-sm text-mute">No Solana wallet extension detected (Phantom, Solflare, Backpack…). Paste an address below instead.</p>}
+            </div>
+          )}
         </div>
         <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); load(addr.trim()); }}>
           <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Solana wallet address" aria-label="Solana wallet address" className="num w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm outline-none focus:border-ray" />
@@ -67,6 +89,11 @@ export function BagsView() {
         </form>
       </section>
 
+      {example && rows && (
+        <p className="text-[15px] text-mute">
+          Example: <span className="num">{EXAMPLE_WALLET.slice(0, 6)}…{EXAMPLE_WALLET.slice(-4)}</span>, a public wallet that sits in the top 40 holders of 32 scanned tokens. Balances read now from CoinGecko.
+        </p>
+      )}
       {state === "loading" && <div className="h-40 animate-pulse rounded-2xl border border-line bg-panel" aria-label="Loading balances" />}
       {state === "error" && <p className="rounded-xl border border-line bg-panel p-4 text-sm text-hidden">{msg}</p>}
       {rows && rows.length === 0 && <p className="rounded-xl border border-line bg-panel p-4 text-mute">No SPL tokens found in this wallet.</p>}

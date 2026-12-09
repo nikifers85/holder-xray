@@ -45,7 +45,7 @@ export function pinBaseline(mint: string): boolean {
   const r = loadReport(mint);
   // Study scans use CoinGecko's top 40 only (PREREG change 1); a user's top-100 scan is not pinned,
   // the baseline job then runs its own top-40 scan.
-  if (!r || r.coverage.topHoldersSource.includes("Solana RPC")) return false;
+  if (!r || r.coverage.topHoldersSource.includes("Solana RPC") || r.coverage.fundingPaused) return false;
   putRow(`${mint}:baseline`, "t0", r);
   return true;
 }
@@ -655,13 +655,30 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
 }
 
 const studyCache = new Map<EngineVersion, { at: number; value: ReturnType<typeof computeStudy> }>();
-/** computeStudy() cached for 10 minutes per engine (it re-runs the engine on every baseline report). */
+/**
+ * computeStudy() takes seconds (it re-runs the engine on every baseline report), so requests never wait
+ * for it once a value exists: the jobs tick recomputes (refreshStudyCaches) and pages serve the cached
+ * result (Addendum 9-dic §2). Only the very first request after a restart computes inline.
+ */
 export function cachedStudy(engine: EngineVersion = "v1") {
   const c = studyCache.get(engine);
-  if (c && Date.now() - c.at < 10 * 60_000) return c.value;
+  if (c) return c.value;
   const value = computeStudy(engine);
   studyCache.set(engine, { at: Date.now(), value });
   return value;
+}
+
+let studyKey = "";
+/** Recompute study + exploratory when new stored rows arrived, or at least hourly. Called by the jobs tick. */
+export function refreshStudyCaches(log: (s: string) => void = () => {}): void {
+  const n = (getDb().prepare("SELECT COUNT(*) AS n FROM snapshots").get() as { n: number }).n;
+  const oldest = Math.min(...(["v1", "v1.1", "v1.2"] as EngineVersion[]).map((e) => studyCache.get(e)?.at ?? 0), exploratoryCache?.at ?? 0);
+  if (String(n) === studyKey && Date.now() - oldest < 60 * 60_000) return;
+  const t = Date.now();
+  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) studyCache.set(e, { at: Date.now(), value: computeStudy(e) });
+  exploratoryCache = { at: Date.now(), value: computeExploratory() };
+  studyKey = String(n);
+  log(`study caches recomputed in ${Date.now() - t} ms`);
 }
 
 // ---- Exploratory plan (docs/EXPLORATORY.md, 2026-12-08, written after the 1-day results) ----
@@ -761,6 +778,6 @@ export function computeExploratory() {
 
 let exploratoryCache: { at: number; value: ReturnType<typeof computeExploratory> } | null = null;
 export function cachedExploratory() {
-  if (!exploratoryCache || Date.now() - exploratoryCache.at > 10 * 60_000) exploratoryCache = { at: Date.now(), value: computeExploratory() };
+  if (!exploratoryCache) exploratoryCache = { at: Date.now(), value: computeExploratory() };
   return exploratoryCache.value;
 }

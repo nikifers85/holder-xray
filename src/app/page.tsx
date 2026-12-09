@@ -4,7 +4,7 @@ import { Attribution } from "@/components/Attribution";
 import { listReports, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
 import { operators } from "@/lib/operators";
-import { evaluate, loadReport } from "@/lib/scan";
+import { evaluate, loadView } from "@/lib/scan";
 import { holderAxis } from "@/lib/payload";
 import { entitiesOnTheMove, sinceScan, type EntitySince } from "@/lib/since";
 import { baselineReport } from "@/lib/analysis";
@@ -144,7 +144,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 }
 
 function LiveExample() {
-  const rep = loadReport(EXAMPLE);
+  const rep = loadView(EXAMPLE)?.report ?? null;
   if (!rep) return null;
   const ev = evaluate(rep, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
   const ax = holderAxis(rep, ev.entities);

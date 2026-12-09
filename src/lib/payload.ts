@@ -4,7 +4,7 @@ import { evaluate, type Report } from "./scan";
 import { walletCoverage, SYNTHETIC_MIN_WALLETS } from "./analysis";
 import { operatorForMint } from "./operators";
 import type { EngineVersion } from "./scan";
-import { isService } from "./engine/v11";
+import { annotationOf, isService } from "./engine/v11";
 
 export interface ReportOpts { highConfidenceOnly: boolean; includeNonPersons: boolean; engine?: EngineVersion }
 
@@ -67,7 +67,12 @@ export function reportPayload(report: Report, optsIn: ReportOpts) {
     corroboration[e.id] = { sameBalance: best, balance: at };
   }
   const since = opts.engine !== "v1" ? sinceScan(report, ev.entities) : null;
-  return { report: publicReport, options: opts, ...ev, groupsUsed, arrivals, corroboration, since, axis: holderAxis(report, ev.entities), coverageEngine: coverageBreakdown(report, opts.engine!), operators };
+  // Inferred registry notes (no engine effect): holder wallets or funding hops that carry one.
+  const annotations: { address: string; label: string; holders: number }[] = [];
+  const seen = new Map<string, number>();
+  for (const h of report.holders) for (const a of new Set([h.address, ...(h.funding?.hops || [])])) if (annotationOf(a)) seen.set(a, (seen.get(a) || 0) + 1);
+  for (const [address, holders] of seen) annotations.push({ address, label: annotationOf(address)!.label, holders });
+  return { report: publicReport, options: opts, ...ev, groupsUsed, arrivals, corroboration, since, annotations, axis: holderAxis(report, ev.entities), coverageEngine: coverageBreakdown(report, opts.engine!), operators };
 }
 
 /**

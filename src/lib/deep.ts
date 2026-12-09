@@ -2,9 +2,11 @@
 // a seeded random sample of tail wallets, first-funder tracing, and an ESTIMATE with a 95 % interval of
 // how many tail wallets share a root funder with this token's linked entities. Never part of the study:
 // stored under its own cache key, read by no study code.
-import { cacheGet, cacheSet, getDb, heliusCreditsToday } from "./db";
+import { cacheGet, cacheSet, getDb } from "./db";
+import { canSpend } from "./budget";
+import { sinceScan } from "./since";
 import { isOnCurve } from "./base58";
-import { allHoldersFromChain, HELIUS_CREDITS, rpcMode } from "./solana";
+import { allHoldersFromChain, rpcMode } from "./solana";
 import { evaluate, loadReport, traceFunding } from "./scan";
 import { isService } from "./engine/v11";
 import { holderAxis } from "./payload";
@@ -60,15 +62,36 @@ export function deepResult(mint: string): DeepResult | null {
 
 const running = new Set<string>();
 
+/**
+ * Whether the token collapsed after the scan (Addendum 9-dic §3): the Deep X-ray reads the holders on
+ * chain when it runs, so after a collapse it describes the wallets left, not the scanned base.
+ * Collapsed = holders on chain < half the holders at scan, or the latest CoinGecko snapshot meets the
+ * study's death rule against the scan (liquidity < $5k, 24 h volume < $1k, or price <= 10 % of scan price).
+ */
+export function deepContext(mint: string, res: DeepResult | null) {
+  const r = loadReport(mint);
+  if (!r) return null;
+  const now = sinceScan(r, [])?.now ?? null;
+  const p0 = r.market.priceUsd;
+  const dead = !!now && ((now.liquidityUsd ?? Infinity) < 5_000 || (now.volume24hUsd ?? Infinity) < 1_000 || (p0 !== null && now.priceUsd !== null && now.priceUsd <= 0.1 * p0));
+  const shrank = !!res && res.status === "done" && r.market.holderCount !== null && res.holdersOnChain < 0.5 * r.market.holderCount;
+  return {
+    scanAt: r.generatedAt, scanHolders: r.market.holderCount, scanFdvUsd: r.market.fdvUsd,
+    nowAt: now?.at ?? null, nowHolders: now?.holderCount ?? null, nowFdvUsd: now?.fdvUsd ?? null,
+    collapsed: dead || shrank,
+  };
+}
+
 export function deepState(mint: string) {
-  return { eligibility: deepEligibility(mint), result: deepResult(mint), precomputed: deepTargets().includes(mint) };
+  const result = deepResult(mint);
+  return { eligibility: deepEligibility(mint), result, precomputed: deepTargets().includes(mint), context: deepContext(mint, result) };
 }
 
 export function deepEligibility(mint: string): { ok: boolean; reason?: string } {
   const r = loadReport(mint);
   if (!r) return { ok: false, reason: "scan the token first" };
   if (rpcMode() !== "helius") return { ok: false, reason: "needs the RPC key on the server" };
-  if (heliusCreditsToday(HELIUS_CREDITS) >= Number(process.env.HELIUS_DAILY_CREDIT_CAP || 80_000)) return { ok: false, reason: "daily RPC budget used up; try again tomorrow (UTC)" };
+  if (!canSpend("visitor")) return { ok: false, reason: "daily RPC budget used up; try again tomorrow (UTC)" };
   if (r.market.holderCount === null || r.market.holderCount > DEEP_MAX_HOLDERS) return { ok: false, reason: `only for tokens with up to ${DEEP_MAX_HOLDERS.toLocaleString("en-US")} holders` };
   return { ok: true };
 }

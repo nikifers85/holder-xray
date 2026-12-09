@@ -1,150 +1,217 @@
 {
- "version": "v1.2",
+ "version": "v1.2 (registry 2026-12-09)",
  "builtAt": "2026-12-08T12:06:23.249Z",
  "basis": "stored reports of the 280 study tokens and user scans up to 2026-12-08 11:40 UTC",
  "rules": {
   "candidate": "funder, relay, root or root's funder seen in >= 3 scanned tokens or funding >= 20 holder wallets",
   "heuristicService": "candidate with >= 1,000 transactions in one page of history, first activity >= 30 days before T0, and either >= 10 tokens or < 2 funded holder wallets per token on average (global fan-out)",
-  "multiTokenTrader": "person wallet in the top 40 of >= 10 scanned tokens",
+  "multiTokenTrader": "person wallet in the top 40 of >= 10 scanned tokens (objective rule on the scanned tokens; engine effect)",
   "minAgeDays": 30,
   "minSigs": 1000,
   "fanOutTokens": 10,
   "maxWalletsPerToken": 2,
   "traderTokens": 10,
-  "issuer": "Issuer allocation wallets found by the manual control-group review: holders funded through them, and they themselves, are non-person (issuer allocation); they never join wallets."
+  "issuer": "(withdrawn 2026-12-09) See 'annotation'.",
+  "annotation": "Inferred entries (category 'inferred', effect 'annotation') are shown as a visible note and never change the engine result. Only a public label with a stored source URL or an objective on-chain rule (program account, pool, high-volume rule) changes the engine (Addendum 9-dic §1)."
  },
  "services": [
   {
    "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
    "label": "Binance",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9"
   },
   {
    "address": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
    "label": "Binance",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
   },
   {
    "address": "2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S",
    "label": "Binance",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S"
   },
   {
    "address": "3yFwqXBfZY4jBVUafQ1YEXw189y2dN3V5KQq9uzBDy1E",
    "label": "Binance",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/3yFwqXBfZY4jBVUafQ1YEXw189y2dN3V5KQq9uzBDy1E"
   },
   {
    "address": "H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS",
    "label": "Coinbase",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS"
   },
   {
    "address": "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm",
    "label": "Coinbase",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm"
   },
   {
    "address": "GJRs4FwHtemZ5ZE9x3FNvJ8TMwitKTh21yxdRPqn7npE",
    "label": "Coinbase",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/GJRs4FwHtemZ5ZE9x3FNvJ8TMwitKTh21yxdRPqn7npE"
   },
   {
    "address": "FpwQQhQQoEaVu3WU2qZMfF1hx48YyfwsLoRgXG83E99Q",
    "label": "Coinbase",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/FpwQQhQQoEaVu3WU2qZMfF1hx48YyfwsLoRgXG83E99Q"
   },
   {
    "address": "D89hHJT5Aqyx1trP6EnGY9jJUB3whgnq3aUvvCqedvzf",
    "label": "Coinbase",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/D89hHJT5Aqyx1trP6EnGY9jJUB3whgnq3aUvvCqedvzf"
   },
   {
    "address": "AC5RDfQFmDS1deWZos921JfqscXdByf8BKHs5ACWjtW2",
    "label": "Bybit",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/AC5RDfQFmDS1deWZos921JfqscXdByf8BKHs5ACWjtW2"
   },
   {
    "address": "42brAgAVNzMBP7aaktPvAmBSPEkehnFQejiZc53EpJFd",
    "label": "Bybit",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/42brAgAVNzMBP7aaktPvAmBSPEkehnFQejiZc53EpJFd"
   },
   {
    "address": "5VCwKtCXgCJ6kit5FybXjvriW3xELsFDhYrPSqtJNmcD",
    "label": "OKX",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/5VCwKtCXgCJ6kit5FybXjvriW3xELsFDhYrPSqtJNmcD"
   },
   {
    "address": "9un5wqE3q4oCjyrDkwsdD48KteCJitQX5978Vh7KKxHo",
    "label": "OKX",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/9un5wqE3q4oCjyrDkwsdD48KteCJitQX5978Vh7KKxHo"
   },
   {
    "address": "is6MTRHEgyFLNTfYcuV4QBWLjrZBfmhVNYR6ccgr8KV",
    "label": "OKX",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/is6MTRHEgyFLNTfYcuV4QBWLjrZBfmhVNYR6ccgr8KV"
   },
   {
    "address": "FWznbcNXWQuHTawe9RxvQ2LdCENssh12dsznf4RiouN5",
    "label": "Kraken",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/FWznbcNXWQuHTawe9RxvQ2LdCENssh12dsznf4RiouN5"
   },
   {
    "address": "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
    "label": "KuCoin",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6"
   },
   {
    "address": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
    "label": "Gate",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w"
   },
   {
    "address": "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
    "label": "MEXC",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ"
   },
   {
    "address": "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR",
    "label": "Bitget",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR"
   },
   {
    "address": "88xTWZMeKfiTgbfEmPLdsUCQcZinwUfk25EBQZ21XMAZ",
    "label": "HTX",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/88xTWZMeKfiTgbfEmPLdsUCQcZinwUfk25EBQZ21XMAZ"
   },
   {
    "address": "AobVSwdW9BbpMdJvTqeCN4hPAmh4rHm7vwLnQ5ATSyrS",
    "label": "Crypto.com",
    "category": "exchange",
-   "source": "seed list of public explorer tags (docs/RECON.md)"
+   "source": "seed list of public explorer tags (docs/RECON.md)",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/AobVSwdW9BbpMdJvTqeCN4hPAmh4rHm7vwLnQ5ATSyrS"
   },
   {
    "address": "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
    "label": "Kraken (hot wallet)",
    "category": "exchange",
-   "source": "public Solscan tag, reported in the external review of 2026-12-08"
+   "source": "public Solscan tag, reported in the external review of 2026-12-08",
+   "effect": "engine",
+   "basis": "public label",
+   "sourceUrl": "https://solscan.io/account/6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF"
   },
   {
    "address": "BrGihgGjCmpu2p96rou6GQj3sQpwgeud937jf4RvZP9G",
@@ -153,7 +220,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 20,
    "wallets": 18,
-   "ageDays": 769
+   "ageDays": 769,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GSZEUY51uM4kMxQQZq5Xb7ZV94k4o9hiibZ2KAoCvS8a",
@@ -162,7 +231,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 17,
    "wallets": 0,
-   "ageDays": 790
+   "ageDays": 790,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8DfHuYFv7VQ6wgcGtVDN2vtFn5ezF52hHNtPWYcqm8hU",
@@ -171,7 +242,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 54,
    "wallets": 81,
-   "ageDays": 37
+   "ageDays": 37,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4NyK1AdJBNbgaJ9EsKz3J4rfeHsuYdjkTPg3JaNdLeFw",
@@ -180,7 +253,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 32,
    "wallets": 33,
-   "ageDays": 687
+   "ageDays": 687,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9o3Rhd3MABsmMTMLGVtYPPdJyPymPHtHbuh6AJsc8bSB",
@@ -189,7 +264,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 282
+   "ageDays": 282,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DqCuDgjuQA6wfrRiCZMN4tuY1zwcWqFRRCJ3ZnFEWBF3",
@@ -198,7 +275,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 282
+   "ageDays": 282,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu",
@@ -207,7 +286,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 102,
    "wallets": 187,
-   "ageDays": 538
+   "ageDays": 538,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "ABNL41SwMLVRaCq6okEWsWyvLwm56nazUNwMrTHgmuyf",
@@ -216,7 +297,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 16,
    "wallets": 28,
-   "ageDays": 1713
+   "ageDays": 1713,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DScDQ1zV4qVMU8HQmfcJkjZhfo5QqCWdV7dbxkb2gU9C",
@@ -225,7 +308,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 26,
    "wallets": 48,
-   "ageDays": 979
+   "ageDays": 979,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AaZkwhkiDStDcgrU37XAj9fpNLrD8Erz5PNkdm4k5hjy",
@@ -234,7 +319,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 18,
    "wallets": 23,
-   "ageDays": 1655
+   "ageDays": 1655,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "APhyMCpYjQ9RdEBn8cs4ifyBXjxAS5JtM3wYpWMJjsY5",
@@ -243,7 +330,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 42,
    "wallets": 44,
-   "ageDays": 2168
+   "ageDays": 2168,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe",
@@ -252,7 +341,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 89,
    "wallets": 121,
-   "ageDays": 867
+   "ageDays": 867,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7dm9am6Qx7cH64RB99Mzf7ZsLbEfmXM7ihXXCvMiT2X1",
@@ -261,7 +352,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 78,
    "wallets": 2,
-   "ageDays": 1701
+   "ageDays": 1701,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DuSs7rCr7oTLHjM29QQ8NwDViaahTU58qqxaJVyAkgbn",
@@ -270,7 +363,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 26,
    "wallets": 17,
-   "ageDays": 692
+   "ageDays": 692,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6s85Pgnzior5LcA9UyctYndAv6n1aGy9E19ybHY8pufj",
@@ -279,7 +374,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 19,
    "wallets": 0,
-   "ageDays": 692
+   "ageDays": 692,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "E9vf42zJXFv8Ljop1cG68NAxLDat4ZEGEWDLfJVX38GF",
@@ -288,7 +385,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 30,
    "wallets": 16,
-   "ageDays": 1559
+   "ageDays": 1559,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5RNEgXwftUuwhYm8q3fsy9BYQ88uMVCE48W8RioQ8b2W",
@@ -297,7 +396,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 4,
-   "ageDays": 587
+   "ageDays": 587,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DhEsUaJkT1DzkFUWLCkU21VruJQZk1es4zBRhU9QjK9R",
@@ -306,7 +407,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 3,
-   "ageDays": 1787
+   "ageDays": 1787,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AF8VuwCncKd5ZBnLYYnMjqh4vLch8mjqE75sFe5ZjRFW",
@@ -315,7 +418,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 11,
    "wallets": 6,
-   "ageDays": 509
+   "ageDays": 509,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6",
@@ -324,7 +429,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1754
+   "ageDays": 1754,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9WL2A89YBr6X47ABKYNzPentWiBA3H8tpaiuf5CaYHx6",
@@ -333,7 +440,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 3,
-   "ageDays": 751
+   "ageDays": 751,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1",
@@ -342,7 +451,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 33,
    "wallets": 29,
-   "ageDays": 741
+   "ageDays": 741,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "95ipm63sgxs1oHtn9rHfuvPKRRA6ZGeL7yBni8aynDW5",
@@ -351,7 +462,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 9,
-   "ageDays": 265
+   "ageDays": 265,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9BhkaAybG824w5Hk2A1Np22ZwYN74f6kisJtLEK9C6Ns",
@@ -360,7 +473,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 403
+   "ageDays": 403,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FEUhPpy2xxYWjqN28wcUBBW1NjqhVh9u5UZTFcPdH3hP",
@@ -369,7 +484,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 405
+   "ageDays": 405,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6TeBJ1eXWUNpTBPhyhpCjJBqqQ8hLw5j3NhGPBqBwV2b",
@@ -378,7 +495,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 5,
-   "ageDays": 143
+   "ageDays": 143,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DQ5JWbJyWdJeyBxZuuyu36sUBud6L6wo3aN1QC1bRmsR",
@@ -387,7 +506,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 22,
    "wallets": 20,
-   "ageDays": 1165
+   "ageDays": 1165,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Grr9WnZdcetQywtFXog81UhqmnJyvFhb4AT3ipw44mZP",
@@ -396,7 +517,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 13,
    "wallets": 8,
-   "ageDays": 279
+   "ageDays": 279,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
@@ -405,7 +528,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 44,
    "wallets": 51,
-   "ageDays": 543
+   "ageDays": 543,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9XdvbM1o68tdtqGySNj1CVjptvLypairRRqPGFnnqBti",
@@ -414,7 +539,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 1,
-   "ageDays": 1088
+   "ageDays": 1088,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "gasTzr94Pmp4Gf8vknQnqxeYxdgwFjbgdJa4msYRpnB",
@@ -423,7 +550,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 15,
    "wallets": 13,
-   "ageDays": 593
+   "ageDays": 593,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2QLX3PNjGyBP7yeVqrmdUmW5PgoCRs5u3ZXCuRr2ckDr",
@@ -432,7 +561,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 913
+   "ageDays": 913,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GCRJD52pGwcCSs4oswYxTBCPatxY1P6WpxCC9R9zty6r",
@@ -441,7 +572,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 12,
    "wallets": 17,
-   "ageDays": 504
+   "ageDays": 504,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
@@ -450,7 +583,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 66,
    "wallets": 89,
-   "ageDays": 261
+   "ageDays": 261,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "G5GFpTfMFPU31nmXzu5C7198RqXiVC49ToUA1h5pGyph",
@@ -459,7 +594,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 21,
    "wallets": 14,
-   "ageDays": 271
+   "ageDays": 271,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "57vSaRTqN9iXaemgh4AoDsZ63mcaoshfMK8NP3Z5QNbs",
@@ -468,7 +605,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1971
+   "ageDays": 1971,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AafGzY9eiC5Ud3YFZQwkaKApp48cVBAT2kksGvEjhUvH",
@@ -477,7 +616,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 16,
    "wallets": 18,
-   "ageDays": 504
+   "ageDays": 504,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5g7yNHyGLJ7fiQ9SN9mf47opDnMjc585kqXWt6d7aBWs",
@@ -486,7 +627,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 48,
    "wallets": 34,
-   "ageDays": 687
+   "ageDays": 687,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DPqsobysNf5iA9w7zrQM8HLzCKZEDMkZsWbiidsAt1xo",
@@ -495,7 +638,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 37,
    "wallets": 33,
-   "ageDays": 745
+   "ageDays": 745,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FncazAs6omJJjtLVzquzT9KoyXn6tFixr9kGjr42ktLj",
@@ -504,7 +649,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 21,
    "wallets": 17,
-   "ageDays": 278
+   "ageDays": 278,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2sWBQkDB6kSBi9JwchPmyXnT7UeCHbssHAHpVG4hRhUH",
@@ -513,7 +660,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 16,
    "wallets": 0,
-   "ageDays": 488
+   "ageDays": 488,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9obNtb5GyUegcs3a1CbBkLuc5hEWynWfJC6gjz5uWQkE",
@@ -522,7 +671,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 27,
    "wallets": 25,
-   "ageDays": 747
+   "ageDays": 747,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8JUEoHNMbWM4eegcMvx6ZQJt3V3fbo8JNjpWiCtJgxfF",
@@ -531,7 +682,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 20,
    "wallets": 16,
-   "ageDays": 504
+   "ageDays": 504,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DodgqbwtEDLthamywPAz6PcoYZGs7iDu3EjDAKxHqbGP",
@@ -540,7 +693,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 169
+   "ageDays": 169,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HKoDoV8Wv1zYAZZEhDyMnZBGat8Pnk3LhB2x4NveFSRR",
@@ -549,7 +704,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 116
+   "ageDays": 116,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5BCgqYg51CANe8qUMPYWJsqRA4Y8HnyfmvkoJxcEmQfY",
@@ -558,7 +715,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 5,
-   "ageDays": 1474
+   "ageDays": 1474,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
@@ -567,7 +726,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 45,
    "wallets": 43,
-   "ageDays": 741
+   "ageDays": 741,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8N4QDR8m54PuV2KgHSu39QRHrNooNEK667hBeKVokZoc",
@@ -576,7 +737,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 36,
    "wallets": 1,
-   "ageDays": 89
+   "ageDays": 89,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FRoK4LMVwQRrmC9h4YgYzSAB5KJtpGzQM4gKym1iTnae",
@@ -585,7 +748,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 48
+   "ageDays": 48,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5ndLnEYqSFiA5yUFHo6LVZ1eWc6Rhh11K5CfJNkoHEPs",
@@ -594,7 +759,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 28,
    "wallets": 12,
-   "ageDays": 1539
+   "ageDays": 1539,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HZXdwRRw27kfpYtTqc7bMfrRgK3LSUaiKDFtqoEihik8",
@@ -603,7 +770,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 321
+   "ageDays": 321,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HckQ93Xqjjo8mwt5pNPWvyCTZXQZ858rvzmm7ZRrZg9t",
@@ -612,7 +781,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 28,
    "wallets": 34,
-   "ageDays": 87
+   "ageDays": 87,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BsXboXBEDhfkt77JBJwC9W6DacXEt44ZpYtRkSfVCYpZ",
@@ -621,7 +792,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 3,
-   "ageDays": 343
+   "ageDays": 343,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9pbGjMJxn74Gm3gkcPuoCh7FTNcbLJXEz7FLqKT7AbSg",
@@ -630,7 +803,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 392
+   "ageDays": 392,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FhtNZgkWCPkt5MJCuhokqxDbU9Cf5xoRkb38cPWXQtDz",
@@ -639,7 +814,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1419
+   "ageDays": 1419,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9BFrdv2VKyUbkoreKeS6fnMU1XtTyNvWcRGzS6KNEPJn",
@@ -648,7 +825,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1794
+   "ageDays": 1794,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CUnovtRHzkLDXhRuJm3a9FjhdVdyY1KcySRPdiomiQDD",
@@ -657,7 +836,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 5,
-   "ageDays": 651
+   "ageDays": 651,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AnT3fqrEPSH1poYFNXVvcjoSVgttn2HwURUZoWM8FJv8",
@@ -666,7 +847,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 16,
    "wallets": 0,
-   "ageDays": 775
+   "ageDays": 775,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4gKjjye5GDXR15s1VgB3ZMKVBf97H4DUfAZcst4KSRdW",
@@ -675,7 +858,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 3,
-   "ageDays": 671
+   "ageDays": 671,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9bc61xemFMSZBsQZp59zQppw3sGXrPhRkxrdVBtip6om",
@@ -684,7 +869,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 687
+   "ageDays": 687,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6brjeZNfSpqjWoo16z1YbywKguAruXZhNz9bJMVZE8pD",
@@ -693,7 +880,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 16,
    "wallets": 0,
-   "ageDays": 1719
+   "ageDays": 1719,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "EMXJqHznGSnSzeMyigBGQNEFw4EeaNDbj1UwaFTpp3sg",
@@ -702,7 +891,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 21,
    "wallets": 18,
-   "ageDays": 531
+   "ageDays": 531,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HkiCryXaSgvYPHenUv2YYfcoYd8HcNgUUDKZdScpyP6Z",
@@ -711,7 +902,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1076
+   "ageDays": 1076,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Fo2XGAesgep3Y3astNhxnXhX5YNV9GZQbgnjkX3UdAzT",
@@ -720,7 +913,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1890
+   "ageDays": 1890,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5XVKfruE4Zzeoz3aqBQfFMb5aSscY5nSyc6VwtQwNiid",
@@ -729,7 +924,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 714
+   "ageDays": 714,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8E99UshCqvfG4xeFKetciEt2fd6APVAT8YuWSPBC4SNL",
@@ -738,7 +935,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 1104
+   "ageDays": 1104,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "D8cJRpXaCWVK8c3doDq7Ymoz2XE4WyhFhbgNytWwqptA",
@@ -747,7 +946,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 15,
    "wallets": 13,
-   "ageDays": 306
+   "ageDays": 306,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "ALVMJ9bny8tFT7AapoVbbzrgCYzrjy8iHw6EHFaehgZZ",
@@ -756,7 +957,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 459
+   "ageDays": 459,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Amf2mf2Ciap5wYAEKDtGoQHfHPWaKbyFYhutMK46hTRF",
@@ -765,7 +968,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 2246
+   "ageDays": 2246,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9bnbmjVwtXsWiyGm4EWZ5DczjR47svENjPdfDXLWdCBC",
@@ -774,7 +979,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 750
+   "ageDays": 750,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
@@ -783,7 +990,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 43,
    "wallets": 69,
-   "ageDays": 1663
+   "ageDays": 1663,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2UL8hbNaoErAYNePqgQYPP9yDCDRZGWbzKW4krLqkhNL",
@@ -792,7 +1001,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 5,
-   "ageDays": 584
+   "ageDays": 584,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3ddCq8LgnyYiJFfupiNAR8rQ9BshepSMzSwWbNLageTx",
@@ -801,7 +1012,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 9,
-   "ageDays": 235
+   "ageDays": 235,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "W97m2N12NdSgWu3bppYCPHdXNwz15SDUZNoD5jNFaqH",
@@ -810,7 +1023,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 438
+   "ageDays": 438,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AeBwztwXScyNNuQCEdhS54wttRQrw3Nj1UtqddzB4C7b",
@@ -819,7 +1034,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 4,
-   "ageDays": 1656
+   "ageDays": 1656,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "A31jE6TiyNv5XyQUmZNTcqaVha2ExA73WqAKjgGpnC5i",
@@ -828,7 +1045,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 3,
-   "ageDays": 924
+   "ageDays": 924,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Eo2WP5JUkQbsJbKr3Tnk3mdjD7Pi9bUY7AGR5WCCyPLi",
@@ -837,7 +1056,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1013
+   "ageDays": 1013,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FzZ77TM8Ekcb6gyWPmcT9upWkAZKZc5xrYfuFu7pifPn",
@@ -846,7 +1067,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 3,
-   "ageDays": 759
+   "ageDays": 759,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "UsGASwdfVpXaak8ZjvYEN4CPve91chx7YtUeyrq25ag",
@@ -855,7 +1078,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 861
+   "ageDays": 861,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8QCVZ7KL65pBhUxbvfwbyyg4ronxNAEXbDrGLYLrRNn5",
@@ -864,7 +1089,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 14,
    "wallets": 11,
-   "ageDays": 623
+   "ageDays": 623,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "97rSMQUukMDjA7PYErccyx7ZxbHvSDaeXp2ig5BwSrTf",
@@ -873,7 +1100,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 0,
-   "ageDays": 509
+   "ageDays": 509,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "56XxXYFxwJf7kzrGNzV9NxgQjHmCzPFNvoZcdat4RGzx",
@@ -882,7 +1111,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1244
+   "ageDays": 1244,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Hezs2cdPYTDHUT4hC2aXh3XQefvgvExE95YtjvMrergy",
@@ -891,7 +1122,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 367
+   "ageDays": 367,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5saj4bwMpv42RUKGRUtA6neXSYxyVYNDcraZ4epqYzeQ",
@@ -900,7 +1133,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 500
+   "ageDays": 500,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HBQ2TC2gmX9qeNuCsY9gRTk9hiZLRZaKhvHGj2ZbVoWB",
@@ -909,7 +1144,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 17,
    "wallets": 15,
-   "ageDays": 271
+   "ageDays": 271,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9LxMdvs1m8QRFvFuhvzzMXykAkpaHTJhktULdpBztUMm",
@@ -918,7 +1155,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 340
+   "ageDays": 340,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6Ms1onFbwA1J4vMy2BFVTvx1DXgSGNQ119NLTqGDAsUS",
@@ -927,7 +1166,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 0,
-   "ageDays": 340
+   "ageDays": 340,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AxiomRYAid8ZDhS1bJUAzEaNSr69aTWB9ATfdDLfUbnc",
@@ -936,7 +1177,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 6,
-   "ageDays": 898
+   "ageDays": 898,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GrwuVxpLsTPcvASi3HGLtwsQpzYCyxQgu4DQ9tpmVAW8",
@@ -945,7 +1188,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 4,
-   "ageDays": 1470
+   "ageDays": 1470,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4upjXWEfsCxEBua7xVCuPvryyvk4riLX3iyURTFpEi8Q",
@@ -954,7 +1199,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 1795
+   "ageDays": 1795,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5jahCqsAv9MSDeoE8sAhY2HP1dakWTW2zcpxe63nYsUq",
@@ -963,7 +1210,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 4,
-   "ageDays": 438
+   "ageDays": 438,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FRBPS12hytf1qhBGDxBX9Tmfzn1PBwJk6yNccoWgpS69",
@@ -972,7 +1221,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 4,
-   "ageDays": 1382
+   "ageDays": 1382,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2UPzAimP45QrxJbp5GvxtGYSgdQ1yxYemL6oZrTgMt4s",
@@ -981,7 +1232,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 21,
    "wallets": 29,
-   "ageDays": 48
+   "ageDays": 48,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3AgQMVQ7QyXmwfEcz8UXaGyHRmFuYnnYsaTKvAr6XTi6",
@@ -990,7 +1243,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 157
+   "ageDays": 157,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GkwXbGYuJ6yb7F2ktsZWqUhBJNahA4Kc9f7YmsUkt2wU",
@@ -999,7 +1254,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 725
+   "ageDays": 725,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
@@ -1008,7 +1265,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 718
+   "ageDays": 718,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2snHHreXbpJ7UwZxPe37gnUNf7Wx7wv6UKDSR2JckKuS",
@@ -1017,7 +1276,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 14,
    "wallets": 9,
-   "ageDays": 759
+   "ageDays": 759,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8d9FNC7AgKLTCPKNd3MMkLLXZYLmiYFYR3vfXMBNJVNx",
@@ -1026,7 +1287,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 3,
-   "ageDays": 480
+   "ageDays": 480,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DwCXJ7cybJ34p3bhmEteZ9ExvkjwH4C3HKASaagTanAy",
@@ -1035,7 +1298,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1022
+   "ageDays": 1022,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "E1mEBbRqBGbVXCFC7qtyUeDFDwRHaBTP9TRFPVyiLFAT",
@@ -1044,7 +1309,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 3,
-   "ageDays": 98
+   "ageDays": 98,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6f96qLyJxMXRv67GnHk1n2renGYcMbu5vAx91k11QoST",
@@ -1053,7 +1320,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 99
+   "ageDays": 99,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FDgZ7aDGmgUazx6nhV3AMAqSjsVV8z8g766qvzTsJ2Nv",
@@ -1062,7 +1331,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 4,
-   "ageDays": 102
+   "ageDays": 102,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6niAYXEYXm15QDXrccpFFPUCRBiUSqk3fCfjLP5k9xXB",
@@ -1071,7 +1342,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9YxA5fQfUFDBYVFP9CoZ69ELTKZM9bvhC8xbqTqsNBc7",
@@ -1080,7 +1353,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 4,
-   "ageDays": 97
+   "ageDays": 97,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "ArbFt5d19zHdeKMgcUVyTDZDo9hQ89X412jkgNSePedT",
@@ -1089,7 +1364,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9RvFmTHzefjZ7Wojz9GJYgjb3QF7nbVZ6p7iunBmbD2G",
@@ -1098,7 +1375,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 99
+   "ageDays": 99,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "C9dVtGRiqMjCiyuJ3unxLjcpA2JbRu4sasztTospbVtt",
@@ -1107,7 +1386,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GeL6wnVL46NhUg9LCzvidHpeiaqpFMZr9XKZMVMM9SP2",
@@ -1116,7 +1397,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 5,
-   "ageDays": 81
+   "ageDays": 81,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "56XCsah9ngky9dsUcUjeD8eheQqzvDJZsAmt89xyZPV4",
@@ -1125,7 +1408,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 0,
-   "ageDays": 95
+   "ageDays": 95,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "E6pqmq6CDy3MrjszatmTwSuTEUfifyz6D6wa4qvfnJqL",
@@ -1134,7 +1419,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 4,
-   "ageDays": 103
+   "ageDays": 103,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BF33C2osXPctS6XaK85rEZXwEnYgUnNLjcnQk1CVz3n4",
@@ -1143,7 +1430,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 3,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8a3aCRnr6vKJoANuyt8t8QLnhEW4e3HSTyPqs1CJjeDw",
@@ -1152,7 +1441,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 2,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DZk4m6tPrLpFri7muajLjpYusfC4vkX7Nh6bxfYQVSu1",
@@ -1161,7 +1452,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 0,
-   "ageDays": 102
+   "ageDays": 102,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7yg5qY9awWkRLHpWdFcpWciXNCy5CWbwkZM4oZCdrQCb",
@@ -1170,7 +1463,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 89
+   "ageDays": 89,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "13u3EmAJQkMuup7MPjdQMrnLSeGbUSzZpESJkHUnQXgM",
@@ -1179,7 +1474,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 99
+   "ageDays": 99,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "EFzCzBXsctPEbKoEuBVPnxrU4zNSS6iDj1G9yGt9BjH4",
@@ -1188,7 +1485,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 96
+   "ageDays": 96,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3in5LG4aYNeisufSQH3FeiZnLo5xsMCj1gkk95eqpBaP",
@@ -1197,7 +1496,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 112
+   "ageDays": 112,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7bLCLYyDqvHFDR7Lx1os29BEy8jU9onw2KENXb5M4mSV",
@@ -1206,7 +1507,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 117
+   "ageDays": 117,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AQkNoSi9d8nyMvaUeATwTK9KJw9M2wooCxBorsrme8Ev",
@@ -1215,7 +1518,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8cWpou6DFzxpCrRrX8sgFmRG4U9cQxntiFNxVqnKNXdZ",
@@ -1224,7 +1529,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 0,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7AS3i44J9SnUETUHGFzzeHSKmryERRDJZarQTyxeAgyy",
@@ -1233,7 +1540,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "FV3Ls63RwsSLHzUFsQKMAEna2aGJMMUdzhCekmWaXKFq",
@@ -1242,7 +1551,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HbaGko7f24mGJGBvn41x1vBzSGojRmuje5TXsrrUgFkJ",
@@ -1251,7 +1562,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5B9qd7rFw5Mz7ro5ptHh9soLFVMtWZJf7kGpVVfaCnrD",
@@ -1260,7 +1573,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 4,
-   "ageDays": 99
+   "ageDays": 99,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3W7o45GFhoXikQ9YcSnjNbF8T6aDcBB3HZshNbhqKmrW",
@@ -1269,7 +1584,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GCEDHy8r87ie72B8zc1LayNoGZbLGbzCn16cubiRhUe4",
@@ -1278,7 +1595,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 7,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3QUD8ruNfRFWUNumvNrFfH7CLLn4S9YKajP1BkSeXkqu",
@@ -1287,7 +1606,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 111
+   "ageDays": 111,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5L1Y6Uisg74RuWXEQAZb6EP8JURrNHKMKk1cWiRrjJ4G",
@@ -1296,7 +1617,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 3,
-   "ageDays": 102
+   "ageDays": 102,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7NoTmeGvYNtRNc48zEVA5EuU9W8aNCA3u6urTbcGYvm5",
@@ -1305,7 +1628,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 0,
-   "ageDays": 117
+   "ageDays": 117,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2GjKjXt2JWL3gy2inDCRzTTsSpL2bCnBaUk7NUrjLQAv",
@@ -1314,7 +1639,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 4,
-   "ageDays": 77
+   "ageDays": 77,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CDHKzqZnd9Jk15QjwkqFuWUFzvLiKwssnZ6a6Y9H6gSM",
@@ -1323,7 +1650,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 95
+   "ageDays": 95,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "JhS1jSgdLxUAav1QHTnPYmvteQ46ADWostHFUwK7RAu",
@@ -1332,7 +1661,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 98
+   "ageDays": 98,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
@@ -1341,7 +1672,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 1,
-   "ageDays": 447
+   "ageDays": 447,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DJ3U2BpeWPgkv61ZebRBKPsGTmngZjPoYjtcUb5xownV",
@@ -1350,7 +1683,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1852
+   "ageDays": 1852,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DXenfCJ4ab2fjpfnB4MBh8GsxLqJb5TqFfFeqbz6yDY3",
@@ -1359,7 +1694,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 14,
    "wallets": 1,
-   "ageDays": 337
+   "ageDays": 337,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7dTubGTCM4JqfpzuejvD147xixDVtrU81Vj8pFMYoWdE",
@@ -1368,7 +1705,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 763
+   "ageDays": 763,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "39uy3FmcbYfiAfpGULrJnRPThMFbsJc83rK9jcizRs9z",
@@ -1377,7 +1716,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1055
+   "ageDays": 1055,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HBxZShcE86UMmF93KUM8eWJKqeEXi5cqWCLYLMMhqMYm",
@@ -1386,7 +1727,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1572
+   "ageDays": 1572,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "H13wk1NsagnoFDs3G6PiaCZCnd5k2UwsFosWXE5HUuVv",
@@ -1395,7 +1738,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 594
+   "ageDays": 594,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CqLu65KkFvGi3DUrR9o9aUC4LP2yUywFHZn8WoNLNVgy",
@@ -1404,7 +1749,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1790
+   "ageDays": 1790,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8MMhsYWJV6Yx7buoVy1PtKkR9rkBnSdAhx2Bmo4FMJTd",
@@ -1413,7 +1760,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 926
+   "ageDays": 926,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8mowmVCEewZ9W2cEaQyQeQEeSxhGr1hvRviLwozwNtBt",
@@ -1422,7 +1771,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 6,
-   "ageDays": 1887
+   "ageDays": 1887,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "AbhxaEW96JN6YKZ7TAuHBkEkq7BTnoJ2RzPqHgHJYsuS",
@@ -1431,7 +1782,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 1,
-   "ageDays": 699
+   "ageDays": 699,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CQrn8SfaP8JHEn2adQhBezuGS2Qge2GqGRkt8eTSCgHe",
@@ -1440,7 +1793,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 0,
-   "ageDays": 746
+   "ageDays": 746,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "ALBZGHCfB8v7geJBRs1rmajHBgqrhEnXdQwzmvsENCKY",
@@ -1449,7 +1804,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 3,
-   "ageDays": 1994
+   "ageDays": 1994,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "fr6yQkDmWy6R6pecbUsxXaw6EvRJznZ2HsK5frQgud8",
@@ -1458,7 +1815,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 1314
+   "ageDays": 1314,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GAMXuY94bfnCPp2KCkgg6t7UdhU8jN4TqNHXqn5pnuMH",
@@ -1467,7 +1826,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 305
+   "ageDays": 305,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5kT63Eo9K96w32awZNFYBJ9CRygk4dujzRucf7xGhXWd",
@@ -1476,7 +1837,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 638
+   "ageDays": 638,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8L4HkvCDXUGJRghukT6dwC1X7giMuZHqHzKdE9VM6hHk",
@@ -1485,7 +1848,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 984
+   "ageDays": 984,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "H2PVM96jQomH864kZAAxRMFBZaHbdKQG2iG21v52jRxF",
@@ -1494,7 +1859,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 1489
+   "ageDays": 1489,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CdcVvn23Bzxj14ibBe7xRcK3g8QbrcXKYYQpqkTrW1KG",
@@ -1503,7 +1870,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 322
+   "ageDays": 322,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "EbfgTDLqvQxmAx1i519LPbtVCmZBMcPjfa2tXLP7bTVf",
@@ -1512,7 +1881,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1355
+   "ageDays": 1355,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7tzui4b711qAYRuiG6GaqJSk3QZGRm8yL4Ab5rEU1VVh",
@@ -1521,7 +1892,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 753
+   "ageDays": 753,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Tw5uhE2uyApRCt9LqN6qMSiEeLYvzvC3P5ToEvTeGEi",
@@ -1530,7 +1903,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 1,
-   "ageDays": 545
+   "ageDays": 545,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "F7RkX6Y1qTfBqoX5oHoZEgrG1Dpy55UZ3GfWwPbM58nQ",
@@ -1539,7 +1914,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 18,
    "wallets": 1,
-   "ageDays": 746
+   "ageDays": 746,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5sTQ5ih7xtctBhMXHr3f1aWdaXazWrWfoehqWdqWnTFP",
@@ -1548,7 +1925,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1799
+   "ageDays": 1799,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3bwCjRXv4LASkv7DbLRJi7fDXgRRfEZhEstDVoZsjEHR",
@@ -1557,7 +1936,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 2,
-   "ageDays": 662
+   "ageDays": 662,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM",
@@ -1566,7 +1947,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 7,
-   "ageDays": 251
+   "ageDays": 251,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CSEncqtqbmNRjve42sNnbs5cCSmrjUNsAEwc17XY2RCs",
@@ -1575,7 +1958,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 6,
-   "ageDays": 1918
+   "ageDays": 1918,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "jgJtDpx8Vvd7BdXapHMamygH9wJANXtmPHWkAvnnRJc",
@@ -1584,7 +1969,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 4,
-   "ageDays": 958
+   "ageDays": 958,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6pwjkjBzb4w9mNJiUSQSwnaSPRNZZNg9ZQ1xVy6M8MWE",
@@ -1593,7 +1980,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 1189
+   "ageDays": 1189,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DwdrYTtTWHfnfJBiN2RH6EgPbquDQLjZTfTwpykPEq1g",
@@ -1602,7 +1991,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 9,
    "wallets": 5,
-   "ageDays": 535
+   "ageDays": 535,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5zW9zLvL3VsZHMX44qPuYSDyBgua2raVDc3QzQ3iKJdG",
@@ -1611,7 +2002,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 4,
-   "ageDays": 1382
+   "ageDays": 1382,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3gHrfi6t4xG2KEH4gga9HxLRYqws9iTKdkLG55NwaTZJ",
@@ -1620,7 +2013,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 510
+   "ageDays": 510,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Bw51tSGczfaGmMAyhR9zM2rxJjfYEEaZpsrUTAnLiw6u",
@@ -1629,7 +2024,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 717
+   "ageDays": 717,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BY4StcU9Y2BpgH8quZzorg31EGE4L1rjomN8FNsCBEcx",
@@ -1638,7 +2035,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 3,
-   "ageDays": 1096
+   "ageDays": 1096,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2h8JJq1kAsJvKYVrsEqwhQTcy99p465esHUFcJA94QY2",
@@ -1647,7 +2046,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 10,
    "wallets": 2,
-   "ageDays": 1832
+   "ageDays": 1832,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8JXYvM5F1pNLaRM4Da29dnJkeakRvg39hBD23Mq6DGo3",
@@ -1656,7 +2057,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 314
+   "ageDays": 314,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "G2YxRa6wt1qePMwfJzdXZG62ej4qaTC7YURzuh2Lwd3t",
@@ -1665,7 +2068,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 3,
-   "ageDays": 1918
+   "ageDays": 1918,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9SLPTL41SPsYkgdsMzdfJsxymEANKr5bYoBsQzJyKpKS",
@@ -1674,7 +2079,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 4,
-   "ageDays": 576
+   "ageDays": 576,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9jA4MUtsPAXy3ZhsiQUhkSXMop2ogrCWYv7rE9xovsWp",
@@ -1683,7 +2090,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 388
+   "ageDays": 388,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "GB7SkZMTwZVZxdXfrsPpQFNqEWV88fK5jwQHsPKJU28G",
@@ -1692,7 +2101,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1645
+   "ageDays": 1645,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2nvBrX3EdKqhpqUMAhCu3LcEDno1tkbn8A95aGAocUNQ",
@@ -1701,7 +2112,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1200
+   "ageDays": 1200,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BzyMJz2jRNDU1Q1GNExPSzbnnnPS3QSgGHZ3ag5pH5Rf",
@@ -1710,7 +2123,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 728
+   "ageDays": 728,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "EzcD6Kc7GYBqBdRo6Lnv3YiwpAUtxYtb5xKWw8r7Q7H8",
@@ -1719,7 +2134,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 2,
-   "ageDays": 945
+   "ageDays": 945,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BB5dnY55FXS1e1NXqZDwCzgdYJdMCj3B92PU6Q5Fb6DT",
@@ -1728,7 +2145,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 0,
-   "ageDays": 997
+   "ageDays": 997,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "HzkXu3yCu2tSHKiSV2X5fjGUZLzJQvNkBtqseBDy4ecJ",
@@ -1737,7 +2156,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 452
+   "ageDays": 452,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8Czzjeh2igeE7gSsbuuXVZUmZZ42yZTCNUZoZcCGRKdr",
@@ -1746,7 +2167,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 4,
-   "ageDays": 1711
+   "ageDays": 1711,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "J2XCpwkuvv9XWkPdR7NZyBhajaXA3nt5RGtCnG3JtYiz",
@@ -1755,7 +2178,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 1917
+   "ageDays": 1917,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "26qv4GCcx98RihuK3c4T6ozB3J7L6VwCuFVc7Ta2A3Uo",
@@ -1764,7 +2189,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 2100
+   "ageDays": 2100,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4AcmsW4k1JKCRv9irityUMkJ8eMm1JSqG9rR5FcNdZvy",
@@ -1773,7 +2200,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 369
+   "ageDays": 369,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "71oJ8Qi8zfjWMfkq8w3McKpiGtkCcMn72jWk2QEsTp1B",
@@ -1782,7 +2211,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 333
+   "ageDays": 333,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DoAsxPQgiyAxyaJNvpAAUb2ups6rbJRdYrCPyWxwRxBb",
@@ -1791,7 +2222,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 591
+   "ageDays": 591,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "B88xH3Jmhq4WEaiRno2mYmsxV35MmgSY45ZmQnbL8yft",
@@ -1800,7 +2233,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 671
+   "ageDays": 671,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4iieWMwLjxHpZLfChMTwJaaBnRUVAFQFpFfTuZ7rFLSb",
@@ -1809,7 +2244,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 1040
+   "ageDays": 1040,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "CZfdFsbycbUhf4Hf1DidAQV4v53gSp4KXNzvuvLFWmKt",
@@ -1818,7 +2255,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 635
+   "ageDays": 635,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "B94qPsyDC3vhzRN9n9fPwGcb7yMVejEBXouUVAMyJt63",
@@ -1827,7 +2266,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 933
+   "ageDays": 933,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7mhae8Li1n1uV3jiK9frfqT5RAwnZeLtpy2bQsHJoFHp",
@@ -1836,7 +2277,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 980
+   "ageDays": 980,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "3vxheE5C46XzK4XftziRhwAf8QAfipD7HXXWj25mgkom",
@@ -1845,7 +2288,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 2,
-   "ageDays": 1887
+   "ageDays": 1887,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Fgej4SPuW282TdrQRfizRHAeRasNqCtAWZizL3jDqMdS",
@@ -1854,7 +2299,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 4,
-   "ageDays": 360
+   "ageDays": 360,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "max1pq1C9Bxzmy2VtFidxwxFFhjjo9ucNUi1A1w3gwh",
@@ -1863,7 +2310,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 1,
-   "ageDays": 878
+   "ageDays": 878,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "WCafqPvUPE89qLEWAD3j92fxaFtRmz571JRMRPmntch",
@@ -1872,7 +2321,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1076
+   "ageDays": 1076,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "7FfB2zQRYUQwpPzkRxAeg2mCBGeCRKp4PCEeULJA9xTo",
@@ -1881,7 +2332,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 3,
-   "ageDays": 1438
+   "ageDays": 1438,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "2eMUyRB5DKN13WF5zyisPfXXD1F7bgh9KDYrxUBMBMLP",
@@ -1890,7 +2343,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 2,
-   "ageDays": 1684
+   "ageDays": 1684,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "DDuinBagPxat6JAmdHn9PzWEZucDAR7r73Sn8D2zwok6",
@@ -1899,7 +2354,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 0,
-   "ageDays": 1879
+   "ageDays": 1879,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6QJzieMYfp7yr3EdrePaQoG3Ghxs2wM98xSLRu8Xh56U",
@@ -1908,7 +2365,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 11,
    "wallets": 1,
-   "ageDays": 1082
+   "ageDays": 1082,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "59L2oxymiQQ9Hvhh92nt8Y7nDYjsauFkdb3SybdnsG6h",
@@ -1917,7 +2376,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 15,
    "wallets": 39,
-   "ageDays": 1868
+   "ageDays": 1868,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9cNE6KBg2Xmf34FPMMvzDF8yUHMrgLRzBV3vD7b1JnUS",
@@ -1926,7 +2387,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 14,
    "wallets": 1,
-   "ageDays": 1014
+   "ageDays": 1014,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "8Tp9fFkZ2KcRBLYDTUNXo98Ez6ojGb6MZEPXfGDdeBzG",
@@ -1935,7 +2398,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 9,
    "wallets": 1,
-   "ageDays": 1650
+   "ageDays": 1650,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "5z7gxL5u4jCW9D6acu28LEw4RKTiBSG1EmXbtCX7efg2",
@@ -1944,7 +2409,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 1,
-   "ageDays": 1795
+   "ageDays": 1795,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "457pyVt8SvR9aa2nvGBguE1maxczcJHHh2oAYgVkXGSX",
@@ -1953,7 +2420,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 7,
    "wallets": 1,
-   "ageDays": 1518
+   "ageDays": 1518,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
@@ -1962,7 +2431,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 4,
    "wallets": 1,
-   "ageDays": 577
+   "ageDays": 577,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "BA7UdvSVywRisn8YLMpg6emrNNk3N3TFqSrKJXmTBKdt",
@@ -1971,7 +2442,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 6,
    "wallets": 1,
-   "ageDays": 887
+   "ageDays": 887,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "9VWD3xbXWtC2aGN1mQcVFwZMRPSjJfknNYq4DqGQ7B8B",
@@ -1980,7 +2453,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 1387
+   "ageDays": 1387,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6FEVkH17P9y8Q9aCkDdPcMDjvj7SVxrTETaYEm8f51Jy",
@@ -1989,7 +2464,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 5,
    "wallets": 1,
-   "ageDays": 1796
+   "ageDays": 1796,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "689rD478v4XcXNEfpokFNWn7nntpY8cHspXzwXMKWjA1",
@@ -1998,7 +2475,9 @@
    "source": "heuristic: global fan-out",
    "tokens": 8,
    "wallets": 1,
-   "ageDays": 2211
+   "ageDays": 2211,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "6fQu8HCjX9RAvijL6CFhLccD2BV2JgkMCeQRtRCBciKM",
@@ -2007,37 +2486,49 @@
    "source": "heuristic: global fan-out",
    "tokens": 3,
    "wallets": 2,
-   "ageDays": 591
+   "ageDays": 591,
+   "effect": "engine",
+   "basis": "on-chain rule (high-volume service)"
   },
   {
    "address": "Hq4Wa3Kzp1M43UqaADNJsP39dSGVPetJyqoENtVAM6if",
-   "label": "Probable issuer allocation wallet (PRIZE): funded 0.3 SOL each to the 32 wallets holding 99% of PRIZE (round tranches of 10%, 3%, 2% of supply), 13 Feb and 18 Mar 2026; none has a DEX buy",
-   "category": "issuer",
-   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+   "label": "issuer-like allocation pattern, inferred",
+   "category": "inferred",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control); demoted to annotation on 2026-12-09 (Addendum 9-dic §1): inferred, not a public label nor an objective on-chain rule",
+   "effect": "annotation",
+   "basis": "inferred"
   },
   {
    "address": "GDtCDf2dD2vpKjSKSyqnJAmEFoKhGYfaC9iwTx1GzBwZ",
-   "label": "Probable issuer allocation wallet (OZA): holds 9% of OZA and funded five other wallets holding exactly 9% each; no DEX buys",
-   "category": "issuer",
-   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+   "label": "issuer-like allocation pattern, inferred",
+   "category": "inferred",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control); demoted to annotation on 2026-12-09 (Addendum 9-dic §1): inferred, not a public label nor an objective on-chain rule",
+   "effect": "annotation",
+   "basis": "inferred"
   },
   {
    "address": "AFdyMti4RBv6jLz9o8dBoTHzdYPR2icrN2ppcwx5q5T1",
-   "label": "Probable issuer allocation funder (OZA): funded wallets holding 9%, 8.73% and 3.12% of OZA in round amounts; no DEX buys",
-   "category": "issuer",
-   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+   "label": "issuer-like allocation pattern, inferred",
+   "category": "inferred",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control); demoted to annotation on 2026-12-09 (Addendum 9-dic §1): inferred, not a public label nor an objective on-chain rule",
+   "effect": "annotation",
+   "basis": "inferred"
   },
   {
    "address": "7qNMQYoEqbATCkF7Jb2VENF4sCSnxQ8quqDd19VrXsoJ",
-   "label": "Probable issuer allocation funder (OZA): funded GDtCDf2d and a wallet holding 5% of OZA",
-   "category": "issuer",
-   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+   "label": "issuer-like allocation pattern, inferred",
+   "category": "inferred",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control); demoted to annotation on 2026-12-09 (Addendum 9-dic §1): inferred, not a public label nor an objective on-chain rule",
+   "effect": "annotation",
+   "basis": "inferred"
   },
   {
    "address": "4CuCCAgu5Zve2UXNCMMspnYLhvQ6aR3c5PruBvs1YekS",
-   "label": "Probable issuer distribution wallet (OZA): holds 4.38% and sent OZA to 47 of the top holders; no DEX buys",
-   "category": "issuer",
-   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control)"
+   "label": "issuer-like allocation pattern, inferred",
+   "category": "inferred",
+   "source": "manual control-group review 2026-12-08 (Addendum 8-dic (2) §5, docs/AUDIT-v1.2.md §Control); demoted to annotation on 2026-12-09 (Addendum 9-dic §1): inferred, not a public label nor an objective on-chain rule",
+   "effect": "annotation",
+   "basis": "inferred"
   }
  ],
  "multiTokenTraders": [

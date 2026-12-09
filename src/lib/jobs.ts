@@ -1,13 +1,13 @@
-import { getDb, heliusCreditsToday, utcDay } from "./db";
+import { getDb, utcDay } from "./db";
+import { canSpend, HELIUS_DAILY_CAP, heliusSpentToday, VISITOR_RESERVE } from "./budget";
 import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
 import { loadReport, scanToken } from "./scan";
-import { HELIUS_CREDITS, ownerBalance } from "./solana";
+import { ownerBalance } from "./solana";
 import { precomputeDeep } from "./deep";
-import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, pinBaseline } from "./analysis";
+import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, pinBaseline, refreshStudyCaches } from "./analysis";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
 // estimated spend reaches this cap (on-demand scans from users are not affected).
-const HELIUS_DAILY_CAP = Number(process.env.HELIUS_DAILY_CREDIT_CAP || 80_000);
 
 // Background jobs, run inside the web process (one Railway service + one volume):
 //  - freeze: once, when FREEZE_COHORT=1 and no cohort exists yet;
@@ -25,6 +25,8 @@ export function startJobs() {
   const g = globalThis as unknown as { __hxJobs?: boolean };
   if (g.__hxJobs) return;
   g.__hxJobs = true;
+  // Warm the /report caches right after boot so no visitor waits for the study computation.
+  setTimeout(() => { try { refreshStudyCaches(log); } catch (e) { log(`study warm-up failed: ${(e as Error).message}`); } }, 3_000);
   setTimeout(tick, 15_000);
   setInterval(tick, TICK_MS);
 }
@@ -56,7 +58,7 @@ export async function tick() {
     // Raw evidence for baselines scanned before reports stored it (cache only, no API calls).
     const bf = backfillEvidence();
     if (bf) log(`evidence backfilled for ${bf} reports`);
-    await retraceVersionErrors(log, () => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP);
+    await retraceVersionErrors(log, () => canSpend("background"));
     // Study outcomes (idempotent per token and horizon; nothing happens before a horizon is due).
     await collectOutcomes(log);
     await collectP48();
@@ -66,9 +68,8 @@ export async function tick() {
     for (const m of mints) {
       if (pinBaseline(m.mint)) continue;
       if (Date.now() - tickStart > BASELINE_BUDGET_MS) break;
-      const spent = heliusCreditsToday(HELIUS_CREDITS);
-      if (spent >= HELIUS_DAILY_CAP) {
-        log(`baseline scans paused: ~${spent} Helius credits today (cap ${HELIUS_DAILY_CAP})`);
+      if (!canSpend("background")) {
+        log(`baseline scans paused: ~${heliusSpentToday()} Helius credits today (background stops ${VISITOR_RESERVE} below cap ${HELIUS_DAILY_CAP})`);
         break;
       }
       try {
@@ -82,7 +83,7 @@ export async function tick() {
     const nb = await entityBalances(mints.map((m) => m.mint));
     if (!nb.startsWith("0 ")) log(`entity balances: ${nb}`);
     // Audit data for token families (PREREG change 7-dic): the first funder one hop above each root.
-    await collectUpstream(mints.map((m) => m.mint), log, () => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, tickStart + BASELINE_BUDGET_MS + 4 * 60_000);
+    await collectUpstream(mints.map((m) => m.mint), log, () => canSpend("background"), tickStart + BASELINE_BUDGET_MS + 4 * 60_000);
     // Deep X-ray precompute (v1.1 synthetic bases), one token per tick, never in the daily study window
     // (10:53-12:53 UTC) and only under the daily RPC cap.
     const mins = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
@@ -92,7 +93,8 @@ export async function tick() {
       const first = deepTargets(100);
       await classifyExits([...first, ...mints.map((m) => m.mint).filter((m) => !first.includes(m))], log, Date.now() + 4 * 60_000);
     }
-    if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => heliusCreditsToday(HELIUS_CREDITS) < HELIUS_DAILY_CAP, log);
+    refreshStudyCaches(log);
+    if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => canSpend("background"), log);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);
   } finally {

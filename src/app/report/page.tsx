@@ -118,7 +118,7 @@ export default function ReportPage() {
           <section>
             <h2 className="text-2xl font-semibold">Engines v1 (registered), v1.1 and v1.2 side by side</h2>
             <p className="mt-1 text-[15px] text-mute">
-              v1.1 (8 Dec): exchanges, high-volume services and issuer allocation wallets never link wallets; direct funding links only new wallets
+              v1.1 (8 Dec): exchanges (public labels) and high-volume services (on-chain rule) never link wallets; direct funding links only new wallets
               funded within 24 h; wallets in the top 40 of many tokens never connect tokens. v1.2 (8 Dec, after the 1-day table): only links with
               audited precision ≥ 0.9 merge. Same stored evidence, no new data. <Link className="underline" href="/method#engine">Method</Link>
             </p>
@@ -439,8 +439,9 @@ function ControlReview({ rows12, rows1 }: { rows12: StudyT["rows"]; rows1: Study
       <h2 className="text-2xl font-semibold">Control group: what its linked wallets are</h2>
       <p className="mt-1 max-w-3xl text-[15px] text-mute">
         {c12.length} established tokens (PUMP, JUP, BONK, WIF, TRUMP…). In the registered engine, {c1.filter((r) => r.synthetic).length} had a synthetic holder
-        base and the median linked wallet share was {sh(ctlShare(rows1))}; under v1.2, {c12.filter((r) => r.synthetic).length} and {sh(ctlShare(rows12))} ({linked12.length} tokens with any linked wallets).
-        Manual review on 8 Dec (docs/AUDIT-v1.2.md):
+        base and the median linked wallet share was {sh(ctlShare(rows1))}; under v1.2, {c12.filter((r) => r.synthetic).length}
+        {c12.some((r) => r.synthetic) ? ` (${c12.filter((r) => r.synthetic).map((r) => r.symbol).join(", ")})` : ""} and {sh(ctlShare(rows12))} ({linked12.length} tokens with any linked wallets).
+        The control is shown as the engine computes it; the manual review on 8 Dec (docs/AUDIT-v1.2.md) explains what the linked groups are:
       </p>
       <ul className="mt-3 max-w-4xl list-disc space-y-2 pl-5 text-[15px] leading-relaxed">
         <li>
@@ -454,11 +455,18 @@ function ControlReview({ rows12, rows1 }: { rows12: StudyT["rows"]; rows1: Study
           20M, 10M) and Zebec (a 20% treasury wallet and its sub-wallets). One owner, correctly linked, but the owner is the project itself.
         </li>
         <li>
-          <b>PRIZE</b> (synthetic in v1 and v1.2 before the review): 32 wallets holding 99% of the supply in round tranches (10%, 3%, 2%), each funded
-          with 0.3 SOL by <span className="num">Hq4Wa3Kz…</span> on 13 Feb or 18 Mar 2026, none with a DEX buy. <b>OZA</b> (synthetic in v1): wallets
-          holding exactly 9.00% each, funded by three related wallets, plus a distributor that sent OZA to 47 top holders. Both are probable
-          issuer allocations, not a crowd of buyers: their five funding and distribution wallets entered the service registry as{" "}
-          <i>issuer allocation</i> (holders funded through them are non-person). Registered engine v1 is unchanged.
+          <b>PRIZE</b> (synthetic in v1, v1.1 and v1.2): 32 wallets holding 99% of the supply in round tranches (10%, 3%, 2%), each funded
+          with 0.3 SOL by <span className="num">Hq4Wa3Kz…</span> on 13 Feb or 18 Mar 2026, none with a DEX buy. <b>OZA</b> (synthetic in v1 and v1.1):
+          wallets holding exactly 9.00% each, funded by three related wallets, plus a distributor that sent OZA to 47 top holders. Both look like
+          issuer allocations rather than a crowd of buyers, but that is an inference, not a public label: their five funding and distribution
+          wallets carry the registry note <i>issuer-like allocation pattern, inferred</i>, which is shown and changes nothing. PRIZE stays a synthetic
+          base in the counts above.
+        </li>
+        <li>
+          <b>Correction (9 Dec).</b> On 8 Dec those five addresses had been entered as <i>issuer allocation</i> with engine effect, which cleaned only
+          the control group (2 → 0 synthetic) and was never applied to the cohort. Withdrawn on 9 Dec: a registry entry changes the engine only with a
+          public label and a stored source URL, or an objective on-chain rule (program account, pool, high-volume rule). The cohort figures did not
+          change (v1.2: 30 synthetic bases before and after).
         </li>
       </ul>
       <Attribution className="mt-3" />

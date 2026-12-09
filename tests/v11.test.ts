@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { buildEntities } from "@/lib/engine/entities";
-import { factsV11, groupsV11, setFirstActivityForTests } from "@/lib/engine/v11";
+import { annotationOf, factsV11, groupsV11, isService, registry, setFirstActivityForTests } from "@/lib/engine/v11";
 import { buildLinkGroups } from "@/lib/engine/links";
 import type { FundingFact, Holder, ScanFacts } from "@/lib/engine/types";
 
@@ -92,12 +92,19 @@ describe("engine v1.2", () => {
   });
 });
 
-describe("issuer allocation registry entries", () => {
-  it("holders funded through an issuer allocation wallet are non-person and never linked", () => {
+describe("inferred registry entries (Addendum 9-dic §1)", () => {
+  it("an inferred annotation is visible but changes nothing in the engine", () => {
     const ISS = "Hq4Wa3Kzp1M43UqaADNJsP39dSGVPetJyqoENtVAM6if";
+    expect(annotationOf(ISS)?.label).toBe("issuer-like allocation pattern, inferred");
+    expect(isService(ISS)).toBe(false);
     const f = facts([0, 1, 2].map((i) => holder(i, { funder: ISS, root: ISS, hops: [ISS] })));
     const fx = factsV11(f);
-    expect(fx.holders.every((h) => h.kind === "service")).toBe(true);
-    expect(buildEntities(fx, groupsV12(f, buildLinkGroups(f)), { highConfidenceOnly: false, includeNonPersons: false, corroborate: corroborateV12 }).entities).toHaveLength(0);
+    expect(fx.holders.every((h) => h.kind === "person")).toBe(true);
+  });
+  it("every registry entry with engine effect has a public source URL or an on-chain rule", () => {
+    for (const s of registry().data.services) {
+      if (s.effect === "annotation") continue;
+      expect(s.category === "exchange" ? !!s.sourceUrl : s.category === "service").toBe(true);
+    }
   });
 });

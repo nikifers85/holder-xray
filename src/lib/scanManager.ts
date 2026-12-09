@@ -42,7 +42,9 @@ export type StartResult =
 
 export function startScan(mint: string, who: string, force = false): StartResult {
   const existing = loadReport(mint);
-  if (existing && !force && Date.now() - existing.generatedAt < FRESH_MS) return { status: "cached", report: existing };
+  // A report whose funding trace was paused by the RPC budget is not fresh: it may be rescanned.
+  const complete = !existing?.coverage.fundingPaused;
+  if (existing && complete && !force && Date.now() - existing.generatedAt < FRESH_MS) return { status: "cached", report: existing };
   const running = jobs.get(mint);
   if (running && !running.done) return { status: "running", job: running };
   const q = quota(who);
@@ -54,7 +56,7 @@ export function startScan(mint: string, who: string, force = false): StartResult
     job.steps.push({ step, detail, at: Date.now() });
     for (const l of job.listeners) l({ step, detail });
   };
-  scanToken(mint, emit)
+  scanToken(mint, emit, { priority: "visitor" })
     .then(() => {
       job.done = true;
       emit("done", "ready");

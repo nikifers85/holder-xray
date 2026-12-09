@@ -84,8 +84,10 @@ export default function Method() {
         30 days before the cohort was frozen, and it funds holders across 10 or more tokens or fewer than 2 holders per token on average. The thresholds
         come from the audit: the distributors behind wallet farms were 27–62 days old and funded about 40 wallets in 1–3 tokens; exchange-like addresses
         were months or years old and funded 1–2 holders in dozens of tokens. A long-lived distributor that funds many wallets in few tokens is not labelled.
-        A third category, <i>issuer allocation</i> (5 addresses), comes from the manual review of the control group: wallets that funded or distributed
-        round tranches of a project&apos;s own supply (PRIZE, OZA). Holders funded through them count as non-person, like an exchange.
+        Rule (9 Dec): an entry changes the engine only if it has a public label with a stored source URL (the exchanges) or meets an objective on-chain
+        criterion (program account, pool, the high-volume rule above). Anything inferred is a visible note with no effect: the five funding and
+        distribution wallets of PRIZE and OZA (control group) carry <i>issuer-like allocation pattern, inferred</i>. On 8 Dec they had been given engine
+        effect, which only cleaned the control group; that was withdrawn on 9 Dec.
         The registry is public: <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/data/services.json">data/services.json</a>.
       </p>
       <h3 id="operators" className="text-xl font-semibold">Operators (exploratory)</h3>

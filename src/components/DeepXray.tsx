@@ -9,18 +9,21 @@ interface Deep {
   roots: { root: string; sampled: number; topEntity: boolean }[];
 }
 
-export interface DeepState { eligibility: { ok: boolean; reason?: string }; result: Deep | null; precomputed: boolean }
+interface DeepContext { scanAt: number; scanHolders: number | null; scanFdvUsd: number | null; nowAt: number | null; nowHolders: number | null; nowFdvUsd: number | null; collapsed: boolean }
+export interface DeepState { eligibility: { ok: boolean; reason?: string }; result: Deep | null; precomputed: boolean; context?: DeepContext | null }
 
 export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState | null }) {
   const [res, setRes] = useState<Deep | null>(initial?.result ?? null);
   const [elig, setElig] = useState<{ ok: boolean; reason?: string } | null>(initial?.eligibility ?? null);
   const [pre, setPre] = useState<boolean>(initial?.precomputed ?? false);
+  const [ctx, setCtx] = useState<DeepContext | null>(initial?.context ?? null);
   const [err, setErr] = useState<string | null>(null);
   const refresh = useCallback(async () => {
     const j = await fetch(`/api/deep/${mint}`).then((r) => r.json());
     setElig(j.eligibility);
     setRes(j.result);
     setPre(!!j.precomputed);
+    setCtx(j.context ?? null);
     return j.result as Deep | null;
   }, [mint]);
   useEffect(() => {
@@ -44,6 +47,9 @@ export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState 
     setTimeout(poll, 3000);
   };
   const pc = (v: number) => `${(v * 100).toFixed(0)}%`;
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const num = (x: number | null) => (x === null ? "n/a" : x.toLocaleString("en-US"));
+  const usdS = (x: number | null) => (x === null ? "n/a" : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : `$${Math.round(x).toLocaleString("en-US")}`);
   return (
     <section className="rounded-2xl border border-line bg-panel p-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -69,9 +75,16 @@ export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState 
         <p className="mt-4 animate-pulse text-sm text-ray">Running: reading holders and tracing a sample…</p>
       ) : (
         <div className="mt-4 space-y-3 text-sm">
+          {ctx?.collapsed && (
+            <p role="note" className="rounded-xl border border-hidden/60 bg-hidden/10 p-3 text-[15px] text-text">
+              <b>This token collapsed after the scan.</b> At the scan ({day(ctx.scanAt)}): {num(ctx.scanHolders)} holders, FDV {usdS(ctx.scanFdvUsd)}. When this
+              Deep X-ray ran ({day(res.startedAt)}): {res.holdersOnChain.toLocaleString("en-US")} holders on chain{ctx.nowAt ? `; CoinGecko ${day(ctx.nowAt)}: ${num(ctx.nowHolders)} holders, FDV ${usdS(ctx.nowFdvUsd)}` : ""}.
+              The figures below describe the wallets still holding on {day(res.startedAt)}, not the holder base that was scanned.
+            </p>
+          )}
           {res.estimate ? (
             <p className="text-xl">
-              Estimated <span className="num text-hidden">{pc(res.estimate.share)}</span> of the {res.tailHolders.toLocaleString("en-US")} smaller holders
+              {ctx?.collapsed ? `Of the wallets left on ${day(res.startedAt)}: estimated` : "Estimated"} <span className="num text-hidden">{pc(res.estimate.share)}</span> of the {res.tailHolders.toLocaleString("en-US")} smaller holders
               <span className="text-mute"> (95% interval {pc(res.estimate.lo)}–{pc(res.estimate.hi)}, about {res.estimate.walletsLo.toLocaleString("en-US")}–{res.estimate.walletsHi.toLocaleString("en-US")} wallets)</span> share a first funder with a linked entity or with other sampled wallets.
             </p>
           ) : (

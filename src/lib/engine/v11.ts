@@ -15,12 +15,25 @@ import type { Holder, LinkGroup, ScanFacts } from "./types";
 export const ENGINE_V11 = "v1.1";
 
 export interface Registry {
-  services: { address: string; label: string; category: "exchange" | "service" | "issuer"; source: string }[];
+  services: {
+    address: string;
+    label: string;
+    category: "exchange" | "service" | "issuer" | "inferred";
+    source: string;
+    /** "annotation": inferred, shown as a note, never changes the engine (Addendum 9-dic §1). */
+    effect?: "engine" | "annotation";
+    sourceUrl?: string;
+  }[];
   multiTokenTraders: { address: string; tokens: number }[];
   rules: Record<string, unknown>;
 }
 
-let reg: { data: Registry; services: Map<string, { label: string; category: string }>; traders: Set<string> } | null = null;
+let reg: {
+  data: Registry;
+  services: Map<string, { label: string; category: string }>;
+  annotations: Map<string, { label: string; source: string }>;
+  traders: Set<string>;
+} | null = null;
 let fresh: Map<string, boolean | null> | null = null;
 
 function root(...p: string[]) {
@@ -30,7 +43,14 @@ function root(...p: string[]) {
 export function registry() {
   if (!reg) {
     const data = JSON.parse(fs.readFileSync(root("data", "services.json"), "utf8")) as Registry;
-    reg = { data, services: new Map(data.services.map((s) => [s.address, s])), traders: new Set(data.multiTokenTraders.map((t) => t.address)) };
+    const engine = data.services.filter((s) => s.effect !== "annotation");
+    const notes = data.services.filter((s) => s.effect === "annotation");
+    reg = {
+      data,
+      services: new Map(engine.map((s) => [s.address, s])),
+      annotations: new Map(notes.map((s) => [s.address, s])),
+      traders: new Set(data.multiTokenTraders.map((t) => t.address)),
+    };
   }
   return reg;
 }
@@ -51,6 +71,8 @@ export function setFirstActivityForTests(m: Record<string, boolean | null>) {
 }
 
 export const isService = (a: string) => registry().services.has(a);
+/** Inferred registry note for an address (no engine effect), e.g. "issuer-like allocation pattern, inferred". */
+export const annotationOf = (a: string) => registry().annotations.get(a) ?? null;
 export const isMultiTokenTrader = (a: string) => registry().traders.has(a);
 
 /** Facts as engine v1.1 sees them: registry wallets are non-person, funding through a service is cut. */

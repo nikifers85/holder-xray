@@ -75,3 +75,27 @@ median linked share of 0.26. What the linked groups are (`exposureAsOf`, T0 evid
 Effect: control synthetic bases v1.1 2 → 0, v1.2 1 → 0; cohort unchanged (v1.1 41, v1.2 30). Engine v1 and the
 registered tests are unchanged. Because the registry is shared, the v1.1 control figures published earlier on
 8 Dec (2 synthetic) now read 0.
+
+### Correction, 2026-12-09 (Addendum 9-dic §1)
+
+The `issuer` step above was wrong: it rested on inference and only cleaned the control group. It is withdrawn.
+A registry entry now changes the engine only with a public label and a stored source URL, or an objective
+on-chain criterion (program account, pool, high-volume rule). The five PRIZE/OZA addresses stay in
+`data/services.json` as `category: "inferred"`, `effect: "annotation"`, label "issuer-like allocation
+pattern, inferred": shown on the token page, no effect.
+
+Review of the rest of the registry: 22 exchanges (public labels; `sourceUrl` now stored for each), 207
+high-volume services (on-chain rule), 14 multi-token traders (objective rule). No other inferred entry, so
+nothing else changes. Sensitivity check: with every exchange label removed, v1.2 still gives 30 synthetic
+bases in the cohort (122 → 124 multi-wallet entities); only v1.1 would change (41 → 42, ANTx via Kraken).
+
+Recomputed (`scripts/v11/compare12.ts`, copy of the production database, exposure at T0):
+
+| | v1 | v1.1 | v1.2 |
+|---|---|---|---|
+| Synthetic bases, cohort (of 250) | 42 | 41 | 30 |
+| Synthetic bases, control (of 30) | 2 (OZA, PRIZE) | 2 (OZA, PRIZE) | **1 (PRIZE)** |
+| Multi-wallet entities, control | 68 | 38 | 18 |
+| Median linked wallet share, control | 0.273 | 0.125 | 0 |
+
+/report shows the control as the engine computes it, with the manual review as the explanation.

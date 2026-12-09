@@ -5,6 +5,7 @@ import { isOnCurve } from "./base58";
 import { accountOwners, addressProfile, firstFunding, mintCreatedAt, ownerBalance, rpcMode, SYSTEM_PROGRAM, topHoldersFromChain } from "./solana";
 import { BURN, EXCHANGES, POOL_AUTHORITIES, PROGRAMS } from "./services";
 import { buildLinkGroups } from "./engine/links";
+import { canSpend, PAUSED_NOTE, type Priority } from "./budget";
 import { analyze } from "./engine/metrics";
 import { buildSummary } from "./engine/summary";
 import type { FundingFact, Holder, HolderKind, LinkGroup, ScanFacts, TokenTransferFact, TradeFact } from "./engine/types";
@@ -48,7 +49,9 @@ export interface Report {
     topHoldersUpdatedAt: string | null;
     indexCheck: { address: string; coingecko: number; rpc: number; diffPct: number }[];
     indexLagWarning: boolean;
-    fundingMode: "helius" | "unavailable";
+    fundingMode: "helius" | "unavailable" | "paused";
+    /** Person wallets left untraced because the daily RPC budget ran out (9-dic). */
+    fundingPaused?: number;
     notes: string[];
   };
   previousDay: string | null;
@@ -65,7 +68,7 @@ export interface Report {
   durationMs: number;
 }
 
-export async function scanToken(mint: string, progress: Progress = () => {}, opts: { maxHolders?: 40 | 100 } = {}): Promise<Report> {
+export async function scanToken(mint: string, progress: Progress = () => {}, opts: { maxHolders?: 40 | 100; priority?: Priority } = {}): Promise<Report> {
   const maxHolders = opts.maxHolders ?? 100;
   const t0 = Date.now();
   const notes: string[] = [];
@@ -169,10 +172,19 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   // ---- S1: first funders ----
   const persons = holders.filter((h) => h.kind === "person");
   const fundingAvailable = rpcMode() === "helius";
+  let fundingPaused = 0;
   if (fundingAvailable) {
     let i = 0;
+    const priority = opts.priority || "background";
     for (const h of persons) {
       progress("funding", `Tracing first SOL funder ${++i}/${persons.length}`);
+      // Out of daily RPC budget: the wallet is marked untraced (never "no links").
+      if (!canSpend(priority)) {
+        h.fundingStatus = "unavailable";
+        h.fundingNote = PAUSED_NOTE;
+        fundingPaused++;
+        continue;
+      }
       try {
         const f = await traceFunding(h.address);
         h.funding = f.fact;
@@ -183,6 +195,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
         h.fundingNote = `RPC error: ${(e as Error).message.slice(0, 80)}`;
       }
     }
+    if (fundingPaused) notes.push(`${PAUSED_NOTE} (${fundingPaused} of ${persons.length} wallets not traced; this is not "no links").`);
   } else {
     notes.push("Same-first-funder signal (S1) not available: it needs a Helius RPC key.");
   }
@@ -283,7 +296,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
     facts: { transfers: transfers.length, launchTrades: launchTrades.length, walletTrades: walletTrades.length, launchTs },
     coverage: {
       topHoldersSource: topSource, topHoldersUpdatedAt: th.data.data.attributes.last_updated_at || null, indexCheck,
-      indexLagWarning, fundingMode: fundingAvailable ? "helius" : "unavailable", notes,
+      indexLagWarning, fundingMode: fundingAvailable ? (fundingPaused ? "paused" : "helius") : "unavailable", fundingPaused, notes,
     },
     previousDay: previous?.day ?? null,
     evidence: { transfers, launchTrades, counterpartyKinds, source: "scan" },
@@ -431,6 +444,22 @@ function saveReport(report: Report) {
 export function loadReport(mint: string): Report | null {
   const row = getDb().prepare("SELECT json FROM reports WHERE mint = ?").get(mint) as { json: string } | undefined;
   return row ? JSON.parse(row.json) : null;
+}
+
+export type ReportViewKind = "baseline" | "latest";
+export interface ViewInfo { view: ReportViewKind; baselineAt: number | null; latestAt: number | null }
+
+/**
+ * Cohort tokens open on the pinned T0 baseline scan by default; "latest" is the newest scan (a visitor's
+ * rescan is stored apart and never replaces the baseline). Tokens outside the cohort only have "latest".
+ */
+export function loadView(mint: string, want?: string | null): { report: Report; info: ViewInfo } | null {
+  const row = getDb().prepare("SELECT json FROM snapshots WHERE mint = ? AND day = 't0'").get(`${mint}:baseline`) as { json: string } | undefined;
+  const base = row ? (JSON.parse(row.json) as Report) : null;
+  const latest = loadReport(mint);
+  const info = (view: ReportViewKind): ViewInfo => ({ view, baselineAt: base?.generatedAt ?? null, latestAt: latest?.generatedAt ?? null });
+  if (base && (want !== "latest" || !latest)) return { report: base, info: info("baseline") };
+  return latest ? { report: latest, info: info("latest") } : null;
 }
 
 const num = (x: string | number | null | undefined): number | null => {

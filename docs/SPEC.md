@@ -236,3 +236,43 @@ El plan es gratuito y esta key la comparten mis bots. Calcula cuántos créditos
 Confirma con CoinGecko el estado actual de sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump (precio, liquidez, holders) y la hora de fondeo de sus 39 wallets (primera y última). Dame esas cifras en el informe.
 
 Informe final en español, con capturas de Playwright de /, /t/sinp3F… y /report a 1440 px y a 390 px guardadas en docs/screens/. Incluye: bases sintéticas y nº de entidades con v1.1 frente a v1.2, precisión de los vínculos de dos señales, resultado de la revisión de los controles, cifras verificadas de sinp3F… y consumo.
+
+## Addendum 9-dic
+
+Lee docs/SPEC.md y docs/PROGRESS.md y añade este prompt a SPEC.md como "Addendum 9-dic". El motor v1.2 está congelado: nada de este addendum cambia reglas de enlace. Despliega fuera de 10:53–12:53 UTC.
+
+## 1. Corrección del grupo de control (la instrucción anterior era un error)
+Las 5 direcciones de PRIZE y OZA entraron en data/services.json como "issuer allocation" por inferencia y solo en el control. Eso limpia el control a mano y no se aplicó a la cohorte.
+- Regla del registro: una dirección solo cambia el resultado del motor si tiene etiqueta pública con fuente (URL guardada) o un criterio objetivo en cadena (cuenta de programa, pool, regla de alta actividad). Lo inferido queda como anotación visible ("issuer-like allocation pattern, inferred") y no cambia nada.
+- Quita el efecto de esas 5 direcciones, recalcula el control con v1.2 y corrige /report: el control muestra las bases sintéticas que salgan (PRIZE), con el texto de la revisión manual como explicación.
+- Revisa si hay más entradas inferidas en el registro. Si las hay, mismo trato, y dime cuáles afectaban a la cohorte.
+- Nota fechada en AUDIT-v1.2.md y en el PREREG.
+
+## 2. Antes de publicar en X (hoy)
+- Imagen Open Graph de /t/{mint}: en una base sintética enseña "2,022 holders · top 10 0.6%" frente a "39 of 39 top wallets: one entity" y, si existe, qué pasó después. Hoy enseña "0.5% → 1.9%, +1.4 pts". Tarjetas equivalentes para la portada y /report.
+- /report tarda varios segundos en responder: calcula una vez por tick y sirve el resultado cacheado. Objetivo < 1 s.
+- Dominio: si está libre, cambia el dominio de Railway a holder-xray.up.railway.app y actualiza README, PREREG, enlaces internos y OG. Si no está libre, déjalo como está.
+
+## 3. Producto
+- Deep X-ray: dame la tabla de los precalculados (token, holders en cadena, muestra, trazadas, vinculadas, estimación con intervalo, vivo o muerto). En un token que colapsó después del escaneo, la sección lo dice y no presenta la estimación como si describiera la base original. Elige el mejor ejemplo vivo para la demo.
+- Tokens de la cohorte: la ficha enseña por defecto el escaneo base de T0, con un selector "baseline / latest". Un rescan se guarda aparte, nunca sustituye la vista base, y está limitado por IP.
+- Presupuesto de Helius: los escaneos que pide un visitante tienen prioridad sobre los trabajos de fondo; reserva al menos 6.000 créditos diarios para ellos. Si el presupuesto se agota, la ficha lo dice ("funding trace paused: daily RPC budget reached") y nunca presenta el resultado como "sin vínculos".
+- /bags: botón "Connect wallet" con selector de wallets de Solana (hoy pone "Connect MetaMask"), un botón "Try an example wallet" que cargue un resultado real sin conectar nada, y una frase que explique qué se obtiene.
+- Barra de mercado de /t/{mint}: el volumen 24 h muestra el valor del escaneo como si fuera el actual.
+
+## 4. F3 empieza hoy
+- README en inglés con todo lo del SPEC: hallazgo, enlaces, 2–4 capturas, setup de un comando, .env.example, secciones "How Coingecko API is used" (tabla endpoint → para qué: top_holders con PnL, wallet transfers, wallet trades, wallet balances, megafilter, OHLCV, holders_chart) y "How Solana is used", metodología, precisión auditada por señal, versiones del motor, limitaciones y la nota de que se construyó desde el 7-dic con Claude Code.
+- Prueba del juez: clon limpio en una carpeta temporal, seguir el README al pie de la letra con solo COINGECKO_API_KEY y anotar cada tropiezo.
+- docs/VALIDATION.md: resumen de las tres auditorías con cifras y casos (Kraken, bots sniper, PRIZE y OZA), más ≥ 12 tokens revisados a mano.
+- e2e con Playwright contra producción, Lighthouse ≥ 90 en /t/{mint}, cero errores de consola, y capturas a 390 px de /, /t/{mint}, /report y /bags.
+- Vídeo demo ≤ 2:50 con Playwright y subtítulos incrustados, montado como plantilla que se regenera con un comando cuando lleguen las cifras del día 14. Guion:
+  0:00 "2,022 holders, top-10 0.6%, $283M FDV: every holder checker says well distributed."
+  0:15 X-Ray: 39 de 39 wallets fondeadas en 75 segundos por relays de una wallet; ninguna compró. Grafo de la entidad y evidencia.
+  0:40 Dos días después: FDV por debajo de 2.000 $, unos 50 holders.
+  0:55 El estudio: cohorte de 250 prerregistrada, bases sintéticas, resultados a 7 días de H1–H3 tal como salgan y el bloque exploratorio (muertes por decil de top-10).
+  1:35 Recorrido: buscar un token vivo, checker frente a X-Ray, evidencia, since this scan, operadores, /bags.
+  2:05 Cómo se usan CoinGecko y Solana.
+  2:30 Rigor: precisión auditada, motores, límites. Cierre con el titular.
+- SUBMISSION.md con título, descripción, track, URL, repo y los borradores de posts.
+
+Informe final en español: efecto de la corrección del control, URL final, captura de la tarjeta OG nueva, tabla de Deep X-ray, resultado de la prueba del juez y consumo.

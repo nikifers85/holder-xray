@@ -1,4 +1,4 @@
-import { evaluate, loadReport } from "@/lib/scan";
+import { evaluate, loadView } from "@/lib/scan";
 import { validMint } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +9,9 @@ const esc = (v: unknown) => {
 };
 
 // Derived metrics and on-chain evidence only (no raw API responses).
-export async function GET(_req: Request, ctx: { params: Promise<{ mint: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ mint: string }> }) {
   const mint = validMint((await ctx.params).mint);
-  const report = mint ? loadReport(mint) : null;
+  const report = mint ? (loadView(mint, new URL(req.url).searchParams.get("view"))?.report ?? null) : null;
   if (!report || !mint) return new Response("not scanned yet", { status: 404 });
   const ev = evaluate(report, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" });
   const entityOf = new Map<string, string>();

@@ -23,7 +23,7 @@ interface ApiReport {
     };
     holders: Holder[];
     groups: LinkGroup[];
-    coverage: { topHoldersSource: string; topHoldersUpdatedAt: string | null; indexCheck: { address: string; coingecko: number; rpc: number; diffPct: number }[]; indexLagWarning: boolean; fundingMode: string; notes: string[] };
+    coverage: { topHoldersSource: string; topHoldersUpdatedAt: string | null; indexCheck: { address: string; coingecko: number; rpc: number; diffPct: number }[]; indexLagWarning: boolean; fundingMode: string; fundingPaused?: number; notes: string[] };
   };
   entities: Entity[];
   units: { id: string; members: string[]; pct: number; isEntity: boolean }[];
@@ -40,6 +40,8 @@ interface ApiReport {
   coverageEngine?: { total: number; traced: number; unknown: number; service: number; nonPerson: number };
   corroboration?: Record<string, { sameBalance: number; balance: number }>;
   since?: SinceScan | null;
+  annotations?: { address: string; label: string; holders: number }[];
+  view?: { view: "baseline" | "latest"; baselineAt: number | null; latestAt: number | null };
 }
 
 const utc = (t: number) => new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC";
@@ -65,24 +67,26 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
   const [error, setError] = useState<string | null>(null);
   const [high, setHigh] = useState(false);
   const [np, setNp] = useState(false);
+  const [view, setView] = useState<"baseline" | "latest">(initial?.view?.view ?? "baseline");
 
-  const load = useCallback(async (h = high, n = np) => {
-    const r = await fetch(`/api/report/${mint}?high=${h ? 1 : 0}&np=${n ? 1 : 0}`);
+  const load = useCallback(async (h = high, n = np, v = view) => {
+    const r = await fetch(`/api/report/${mint}?high=${h ? 1 : 0}&np=${n ? 1 : 0}&view=${v}`);
     if (r.status === 404) return false;
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
     setData(await r.json());
     setState("ready");
     return true;
-  }, [mint, high, np]);
+  }, [mint, high, np, view]);
 
   const scan = useCallback(async (force = false) => {
     setState("scanning");
     setSteps([]);
     const r = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mint, force }) });
     const j = await r.json();
-    if (j.status === "cached") return void load();
+    setView("latest");
+    if (j.status === "cached") return void load(high, np, "latest");
     if (j.status === "limited") {
-      if (j.generatedAt) return void load();
+      if (j.generatedAt) return void load(high, np, "latest");
       setError(j.reason);
       return void setState("limited");
     }
@@ -96,7 +100,7 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
       setSteps((s) => [...s, e]);
       if (e.step === "done") {
         es.close();
-        load();
+        load(high, np, "latest");
       } else if (e.step === "error" || e.step === "none") {
         es.close();
         if (e.step === "none") load().then((ok) => { if (!ok) { setError("Scan did not start"); setState("error"); } });
@@ -107,7 +111,7 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
       es.close();
       setTimeout(() => load().catch(() => {}), 3000);
     };
-  }, [mint, load]);
+  }, [mint, load, high, np]);
 
   useEffect(() => {
     if (initial) return; // server-rendered from the cached report
@@ -133,6 +137,10 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
     setHigh(b);
     load(b, np).catch(() => {});
   };
+  const setViewAndLoad = (v: "baseline" | "latest") => {
+    setView(v);
+    load(high, np, v).catch(() => {});
+  };
   const setNpAndLoad = (b: boolean) => {
     setNp(b);
     load(high, b).catch(() => {});
@@ -150,7 +158,7 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
       </div>
     );
 
-  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} deep={deep} />;
+  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} deep={deep} setView={setViewAndLoad} />;
 }
 
 function Skeleton() {
@@ -190,7 +198,7 @@ function Progress({ steps, mint }: { steps: { step: string; detail: string }[]; 
   );
 }
 
-function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void; deep: DeepState | null }) {
+function Loaded({ data, high, np, setHigh, setNp, rescan, deep, setView }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void; deep: DeepState | null; setView: (v: "baseline" | "latest") => void }) {
   const { report: r, metrics: m, entities } = data;
   const byAddr = useMemo(() => new Map(r.holders.map((h) => [h.address, h])), [r.holders]);
   const entityOf = useMemo(() => {
@@ -213,14 +221,41 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
           <p className="num text-xs text-mute break-all">{r.mint}{r.token.launchpad ? ` · ${r.token.launchpad}` : ""}</p>
         </div>
         <div className="ml-auto text-right text-xs text-mute">
-          <p>Scanned {utc(r.generatedAt)} ({ago(r.generatedAt)}) in {Math.round(r.durationMs / 1000)} s</p>
+          {data.view?.baselineAt && data.view.latestAt && data.view.latestAt !== data.view.baselineAt && (
+            <div className="mb-2 inline-flex overflow-hidden rounded-lg border border-line text-sm" role="tablist" aria-label="Which scan">
+              {(["baseline", "latest"] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={data.view!.view === v} onClick={() => setView(v)}
+                  className={`px-3 py-1 ${data.view!.view === v ? "bg-ray/15 text-text" : "text-mute hover:text-text"}`}>
+                  {v === "baseline" ? `Baseline (T0) ${utc(data.view!.baselineAt!)}` : `Latest ${utc(data.view!.latestAt!)}`}
+                </button>
+              ))}
+            </div>
+          )}
+          {data.view?.view === "baseline" && <p>Study baseline scan (cohort frozen 7 Dec 2026 10:53 UTC). A rescan is stored apart and never replaces it.</p>}
+          <p>Scanned {utc(r.generatedAt)} in {Math.round(r.durationMs / 1000)} s</p>
           <button onClick={rescan} className="mt-1 underline hover:text-text">Rescan</button>
           {" · "}
           <a href={`/api/report/${r.mint}/csv`} className="underline hover:text-text">Export CSV</a>
         </div>
       </section>
 
+      {r.coverage.fundingMode === "paused" && (
+        <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
+          <b>Funding trace paused: daily RPC budget reached.</b> {r.coverage.fundingPaused ?? "Some"} wallets were not traced, so links through
+          shared funders cannot be shown for them. This is not &quot;no links&quot;: rescan after 00:00 UTC.
+        </p>
+      )}
+
       <CheckerVsXray data={data} />
+
+      {!!data.annotations?.length && (
+        <p className="rounded-xl border border-line bg-panel p-4 text-[15px] text-mute">
+          <b className="text-text">Registry note (inferred, no effect on the result).</b>{" "}
+          {data.annotations.map((a, i) => (
+            <span key={a.address}>{i ? "; " : ""}<a className="num underline" href={solscanAcc(a.address)} target="_blank" rel="noreferrer">{short(a.address)}</a>: {a.label} ({a.holders} top holder{a.holders === 1 ? "" : "s"} funded or held through it)</span>
+          ))}.
+        </p>
+      )}
 
       <SinceThisScan data={data} />
 
@@ -235,7 +270,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
           <Stat label="Price" value={usd(data.since?.now ? data.since.now.priceUsd : r.market.priceUsd, 6)} sub={data.since?.now ? `at scan ${usd(r.market.priceUsd, 6)}` : `at scan, ${utc(r.generatedAt)}`} />
           <Stat label="FDV" value={usd(data.since?.now ? data.since.now.fdvUsd : r.market.fdvUsd)} sub={data.since?.now ? `at scan ${usd(r.market.fdvUsd)}` : undefined} />
           <Stat label="Liquidity" value={usd(data.since?.now ? data.since.now.liquidityUsd : r.market.liquidityUsd)} sub={data.since?.now ? `at scan ${usd(r.market.liquidityUsd)}` : undefined} />
-          <Stat label="Volume 24h" value={usd(r.market.volume24hUsd)} sub="at scan" />
+          <Stat label="Volume 24h" value={usd(data.since?.now ? (data.since.now.volume24hUsd ?? null) : r.market.volume24hUsd)} sub={data.since?.now ? `at scan ${usd(r.market.volume24hUsd)}` : `at scan, ${utc(r.generatedAt)}`} />
           <Stat label="Holders" value={(data.since?.now ? data.since.now.holderCount : r.market.holderCount)?.toLocaleString("en-US") ?? "not reported"} sub={data.since?.now ? `at scan ${r.market.holderCount?.toLocaleString("en-US") ?? "not reported"}` : undefined} />
           <Stat label="CoinGecko top 10" value={pct(r.market.cgTop10Pct)} sub="at scan" hint="CoinGecko's own top-10 figure (all holders, pools included)" />
         </div>
@@ -424,7 +459,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep }: { data: ApiRep
             {r.coverage.indexCheck.length ? r.coverage.indexCheck.map((c) => `${short(c.address)} ${c.diffPct >= 0 ? "+" : ""}${c.diffPct.toFixed(2)}%`).join(", ") : "not available"}
             {r.coverage.indexLagWarning ? " — the index looks behind the chain." : "."}
           </li>
-          <li>First-funder tracing: {r.coverage.fundingMode === "helius" ? "on (Solana RPC)" : "not available on this deployment"}.</li>
+          <li>First-funder tracing: {r.coverage.fundingMode === "helius" ? "on (Solana RPC)" : r.coverage.fundingMode === "paused" ? "paused: daily RPC budget reached (untraced wallets are not \"no links\")" : "not available on this deployment"}.</li>
           {r.coverage.notes.map((n, i) => <li key={i}>{n}</li>)}
           <li>Hidden concentration is a lower bound: holders beyond the analysed list, and links we cannot see, are not counted.</li>
         </ul>
