@@ -69,11 +69,11 @@ export function BagsView() {
           <button onClick={() => setPicker((p) => !p)} aria-expanded={picker} aria-haspopup="menu" className="rounded-lg bg-ray px-4 py-2 font-semibold text-ink">
             Connect wallet
           </button>
-          <button onClick={() => load(EXAMPLE_WALLET, true)} className="rounded-lg border border-line px-4 py-2 hover:border-ray">
+          <button onClick={() => { setPicker(false); load(EXAMPLE_WALLET, true); }} className="rounded-lg border border-line px-4 py-2 hover:border-ray">
             Try an example wallet
           </button>
           {picker && (
-            <div role="menu" className="absolute left-0 top-12 z-10 w-72 rounded-xl border border-line bg-panel2 p-2 shadow-xl">
+            <div role="menu" className="basis-full rounded-xl border border-line bg-panel2 p-2 sm:max-w-sm">
               <p className="px-2 pb-1 text-xs uppercase tracking-[0.16em] text-mute">Solana wallets</p>
               {wallets.map((w) => (
                 <button role="menuitem" key={w.name} onClick={() => connect(w)} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-ink">

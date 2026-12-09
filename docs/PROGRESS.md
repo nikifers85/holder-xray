@@ -2,15 +2,28 @@
 
 Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cada sesión.
 
-## Estado (8-dic-2026, ~22:00 UTC)
+## Estado (9-dic-2026, ~08:00 UTC)
 - Producción: https://holder-xray.up.railway.app (hasta el 9-dic: web-production-233c3bc1.up.railway.app) (Railway, proyecto `holder-xray`,
   servicio `web`, volumen `hx-data` en `/data`). Repo público: https://github.com/nikifers85/holder-xray
 - Railway: project e8bc90f4-5755-43a9-bc7c-95a8a42666da · env dd82b264-486f-4e1a-8d7b-c41a7aeeb5ea ·
   service f1fff367-111e-4d0d-91e6-25506bc64980. Variables: COINGECKO_API_KEY, HELIUS_API_KEY (por CLI, sin
   mostrarlas), DATA_DIR=/data, PORT=8080, PUBLIC_URL, HELIUS_DAILY_CREDIT_CAP=12000 (desde 8-dic 21:42 UTC; diciembre ≤ 350k), CG_CALL_BUDGET=200000,
-  FREEZE_COHORT=0 (el congelado ya se hizo; con cohorte existente no se repite nunca).
+  FREEZE_COHORT=0 (el congelado ya se hizo; con cohorte existente no se repite nunca), RUN_JOBS=1 (sin ella los
+  jobs no arrancan: un clon local no gasta la key en el estudio), HELIUS_VISITOR_RESERVE=6000 (9-dic).
 
 ## Hecho
+- **Addendum 9-dic** (af4b642, 1fe8f61, 7ddc576):
+  - §1 Registro: las 5 de PRIZE/OZA pasan a anotación "issuer-like allocation pattern, inferred" (sin efecto);
+    regla: solo etiqueta pública con URL o regla objetiva en cadena. Exchanges con sourceUrl. Control v1.2:
+    PRIZE sintética (1/30); v1.1 2 (OZA, PRIZE); cohorte sin cambios (30). Notas en PREREG y AUDIT-v1.2.
+  - §2 OG nuevas (ficha: checker vs X-Ray + qué pasó después; portada; /report). /report desde caché del tick
+    (0,3 s; la primera petición tras arrancar ~10 s). Dominio https://holder-xray.up.railway.app.
+  - §3 Ficha: vista baseline (T0) por defecto con selector baseline/latest; volumen 24 h actual; aviso de
+    colapso en Deep X-ray; Helius: fondo se para 6.000 por debajo del tope, visitantes primero, "funding trace
+    paused" o "S1 off" en vez de "sin vínculos"; /bags con Connect wallet, ejemplo (27HFmP…) y polvo oculto.
+  - §4 README, docs/VALIDATION.md (3 auditorías + 15 tokens a mano), SUBMISSION.md, e2e (e2e/, playwright.config.ts),
+    prueba del juez (fallos encontrados y corregidos: jobs locales con la key del juez, 0 % sin S1, /report vacío).
+    Plantilla de vídeo en scripts/video (npm run video) por un subagente.
 - **Addendum 8-dic (2)** (commits 41d41ae, 26e654a, e177f8f, cbe481c):
   - Motor **v1.2** (producto, congelado hasta después del envío): solo fusionan señales con precisión ≥ 0,9
     (S1 relés y S1 directo nuevas 24 h); S2/S3 solas débiles; S3 nunca con traders multi-token; dos señales
