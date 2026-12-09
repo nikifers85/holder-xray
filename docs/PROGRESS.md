@@ -94,6 +94,15 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 ## Instalado
 - Skills de CoinGecko (global) y MCP `coingecko-docs` (ámbito usuario) para próximas sesiones.
 
+## 9-dic ~07:00 UTC (comprobación, sin cambios de código)
+- El prompt del Addendum 8-dic (2) se volvió a pegar; ya estaba hecho (ver arriba). Solo se refrescaron cifras.
+- sinp3F… (UBF) en CoinGecko ahora: precio 0,00000185 $, FDV 1.850 $, liquidez 1.402 $, vol. 24 h 371 $,
+  53 holders (CG 04:54 UTC). En el escaneo (7-dic 11:02 UTC): 0,2832 $, FDV 283 M$, liquidez 557 k$, 2.022 holders.
+  Fondeo de las 39 wallets: 9-nov-2026 15:33:31 → 15:34:46 UTC (75 s), 39 fondeadores distintos (uno por wallet).
+- Deep X-ray: 15 tokens más precalculados entre 00:25 y 03:20 UTC (incl. sinp3F: 52 holders en cadena, 10/50
+  trazadas, 0 compartidas); tope de 12k alcanzado 03:29 UTC, sigue el 10-dic. H2 y saldos no dependen del tope.
+- CoinGecko: 27.791 llamadas en la cuenta este mes (app 25.720; 2.545 hoy).
+
 ## Llamadas de CoinGecko consumidas
 - 8-dic ~22:00 UTC: Helius diciembre ≈ 171,6k (7-dic 80.301 + 3.959 local; 8-dic 80.014 + ~7.366 local).
   Restan ~178k para 9–22 dic → tope 12.000/día (14 × 12k = 168k → ~340k en diciembre). Precálculo Deep: 13
