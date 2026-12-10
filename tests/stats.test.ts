@@ -62,3 +62,26 @@ describe("stats", () => {
     expect(a.hi!).toBeGreaterThan(50);
   });
 });
+
+describe("ties (Addendum 10-dic)", () => {
+  it("never splits a tie across groups", async () => {
+    const { tieSafeGroups } = await import("@/lib/stats");
+    // 46% zeros, like hidden concentration at T0: all zeros must land in one group.
+    const v = [...Array(46).fill(0), ...Array.from({ length: 54 }, (_, i) => i + 1)];
+    const g = tieSafeGroups(v, 5);
+    expect(new Set(g.slice(0, 46)).size).toBe(1);
+    expect(g[0]).toBe(0);
+    // Top group = values above the 80th percentile only.
+    const top = v.filter((_, i) => g[i] === 4);
+    expect(Math.min(...top)).toBeGreaterThan(80 - 46);
+    // Equal values elsewhere also share a group.
+    const w = [1, 2, 2, 2, 2, 2, 3, 4, 5, 6];
+    const gw = tieSafeGroups(w, 5);
+    expect(new Set(gw.slice(1, 6)).size).toBe(1);
+  });
+  it("Spearman uses average ranks for ties", async () => {
+    const { ranks } = await import("@/lib/stats");
+    expect(ranks([0, 0, 0, 5, 7])).toEqual([2, 2, 2, 4, 5]);
+  });
+});
+

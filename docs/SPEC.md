@@ -327,3 +327,59 @@ Entrega
 - README: enlace directo al vídeo arriba (marcador hasta el día 14) y `engines` relajado si el proyecto funciona con Node 20 y 22.
 
 Informe final en español: duración del vídeo, voz usada y su licencia, qué cambió en producción y qué queda para el día 14.
+
+## Addendum 10-dic
+
+El motor sigue congelado. Despliega solo fuera de 10:53–12:53 UTC. Haz primero el bloque 1 y despliégalo antes de las 10:53 UTC del 10-dic si es posible.
+
+### 1. Estudio: dos aclaraciones antes de los resultados (prioridad)
+Contexto: revisión externa de /report y de video/out/facts.json.
+
+1.1 Empates en los grupos por cuantiles
+En la tabla "by quintile of hidden concentration", Q1 y Q2 tienen el mismo rango (0.00–0.00): 115 de los 250 tokens tienen concentración oculta 0, así que el reparto de esos empates entre Q1, Q2 y Q3 depende del orden de la lista y no del dato. Las cifras "34/50" y "19/50" son arbitrarias, y el test de Fisher de H1 (quintil superior contra inferior) también lo sería.
+- Averigua y anota con qué criterio se ordenan hoy los empates.
+- Regla para todos los grupos por cuantiles (quintiles de H1, deciles de E1, terciles de E3): los cortes se calculan sobre los valores y un empate nunca se parte. Todos los tokens con el mismo valor van al mismo grupo, aunque los grupos queden de distinto tamaño.
+- H1, Fisher: grupo inferior = todos los tokens con valor ≤ percentil 20 (hoy, los 115 con 0); grupo superior = valores > percentil 80. Spearman no cambia; comprueba que ya trata los empates con rangos medios.
+- /report: la tabla y los gráficos usan los grupos nuevos, con su N. Debajo, una nota con el reparto antiguo (34/50, 19/50…) y por qué se sustituye.
+- PREREG.md y EXPLORATORY.md: aclaración con fecha y hora UTC que diga qué se sabía al escribirla (resultados de 1 día públicos; di si los de 3 días existían ya) y que no cambian hipótesis, métricas ni umbrales.
+- Corrige cualquier frase de la web, del README y del vídeo que cite "34 of 50" o "Q1 34/50".
+- Añade a los tests de estadística un caso con empates.
+
+1.2 Veredictos
+En tu informe dices que "H1 se decide por su Spearman primario" y que "H3 se apoya si lo hace cualquiera de sus dos tests".
+- Si esa regla estaba escrita en PREREG.md antes de T0, cítame la línea y déjala.
+- Si no estaba, quítala: /report, la portada, la tarjeta OG y el vídeo dan el resultado de cada uno de los 5 tests registrados, con su p ajustada por Holm, y no un veredicto único por hipótesis. Frase resumen: cuántos de los 5 tests resultan significativos y cuáles. Anótalo en PREREG.md con fecha.
+
+### 2. Vídeo v2.1
+Revisión externa del v2 (2:24): la estructura, el ritmo y el diseño están bien. Corrige esto y regenera holder-xray-demo.mp4, teaser.mp4 y reveal.gif.
+
+2.1 La voz lee mal las cifras (grave)
+Con phonemizer + espeak-ng y preserve_punctuation, "2,022" sale "tˈuː,zˈiəɹoʊ twˈɛnti tˈuː" (two, zero twenty-two), "1,532" sale "one, five hundred thirty-two" y "0.6 percent" sale "zero. six percent".
+- En el campo `say`, escribe todas las cifras en palabras con un normalizador propio: miles, decimales ("zero point six"), porcentajes, ordinales, dinero y expresiones como "34 of 50".
+- Añade una comprobación que falle si a la voz le llega algún dígito.
+- Vuelca los fonemas de cada segmento en video/out/voice/phonemes.txt.
+- El texto de los subtítulos no cambia (sigue con cifras).
+
+2.2 Arranque
+- Los primeros 3–4 s están casi vacíos y el primer fotograma es negro con un rótulo. "2,022 holders" tiene que verse desde el fotograma 0.
+- En 1:10–1:12 pasa lo mismo: pon "Is this rare?" en grande.
+- Genera video/out/thumbnail.png (1280×720) con la tarjeta de apertura completa.
+
+2.3 Escena 4
+Se enseñan dos veces el panel del checker y el de X-Ray. En la primera pasada ("X-Ray pulls the top holders and their trades from the CoinGecko API, then traces each wallet's first funding on Solana") enseña la tabla Holders, con zoom y resaltado en las columnas de CoinGecko (Avg entry, Buys/Sells con "no DEX buys") y en "First SOL from".
+
+2.4 Subtítulos
+En las escenas de web el texto de la página asoma por detrás de los subtítulos. Reserva una franja inferior opaca.
+
+2.5 Tarjeta de rigor
+El rótulo "EVERY LINK TYPE AUDITED BY HAND" no es exacto, porque S4 no está auditada. Pon "MERGING LINKS AUDITED BY HAND · 30 PER TYPE".
+
+2.6 Escena 5
+- Gráfico y frase de H1 con los grupos del punto 1.1.
+- El gráfico principal pasa a ser el de H3: muertes con base sintética frente al resto (motor registrado v1), con la cifra de v1.2 al lado rotulada como exploratoria. El de deciles queda como segundo gráfico. Se dice tal como salga.
+- Resultado por test registrado, según el punto 1.2.
+
+2.7 Fuentes
+Cárgalas en local, sin Google Fonts, para que el render no dependa de la red.
+
+Informe final en español: criterio con el que se ordenaban los empates, tabla nueva de 1 día por grupos, qué decía PREREG.md sobre los veredictos, fonemas de las frases con cifras y duración del vídeo.

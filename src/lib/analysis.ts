@@ -11,7 +11,7 @@ import { buildLinkGroups } from "./engine/links";
 import { analyze } from "./engine/metrics";
 import type { ScanFacts } from "./engine/types";
 import { loadCohortFile, type CohortEntry } from "./study";
-import { bootstrapMedian, fisherGreater, holm, mannWhitneyLess, median, rng, spearmanNegative } from "./stats";
+import { bootstrapMedian, fisherGreater, holm, mannWhitneyLess, median, rng, spearmanNegative, quantile, tieSafeGroups } from "./stats";
 
 export const HORIZONS = [1, 3, 5, 7] as const;
 const H = 3600_000;
@@ -509,8 +509,16 @@ function registeredTests(scanned: Row[]) {
   const notFlagged = h2rows.filter((r) => !r.h2Flag).map((r) => r.ret48to7!);
   const mw = mannWhitneyLess(flagged, notFlagged);
   const adj = holm([spear.p, fisher, mw.p]);
+  // Sensitivity (Addendum 10-dic §1.1, not in the Holm family): Fisher with ties never split —
+  // bottom = hidden concentration <= 20th percentile, top = > 80th percentile.
+  const hv = scanned.map((r) => r.hidden!).sort((a, b) => a - b);
+  const p20 = quantile(hv, 0.2), p80 = quantile(hv, 0.8);
+  const low = scanned.filter((r) => r.hidden! <= p20 && r.dead.d7 !== null);
+  const high = scanned.filter((r) => r.hidden! > p80 && r.dead.d7 !== null);
+  const fisherTies = low.length && high.length ? fisherGreater(high.filter((r) => r.dead.d7).length, high.length, low.filter((r) => r.dead.d7).length, low.length) : NaN;
   return {
     n: scanned.length,
+    h1FisherTies: { p: fisherTies, cutLow: p20, cutHigh: p80, top: { deaths: high.filter((r) => r.dead.d7).length, n: high.length }, bottom: { deaths: low.filter((r) => r.dead.d7).length, n: low.length } },
     h1Spearman: { ...spear, pHolm: adj[0] },
     h1Fisher: { p: fisher, pHolm: adj[1], q5: { deaths: q5.filter((r) => r.dead.d7).length, n: q5.length }, q1: { deaths: q1.filter((r) => r.dead.d7).length, n: q1.length } },
     h2MannWhitney: { ...mw, pHolm: adj[2], medianFlagged: median(flagged), medianNotFlagged: median(notFlagged) },
@@ -597,8 +605,15 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
   const quint = quintiles(scanned);
   const sorted = [...scanned].sort((a, b) => a.hidden! - b.hidden! || a.naive! - b.naive!);
 
+  // Tie-safe groups of hidden concentration (Addendum 10-dic §1.1): ties never split, so all tokens with no hidden
+  // concentration form one group. Descriptive; the registered Fisher test keeps its rank quintiles (PREREG §4).
+  const hGroups = valueGroups(scanned, (r) => r.hidden!, 5, "G");
   const byHorizon = HORIZONS.map((h) => {
     const k = `d${h}`;
+    const groups = hGroups.map((g) => {
+      const deadKnown = g.rows.filter((r) => r.dead[k] !== null);
+      return { label: g.label, n: g.rows.length, valueRange: g.range, medianReturn: bootstrapMedian(g.rows.map((r) => r.ret[k]).filter((x): x is number => x !== null)), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
+    });
     const quintRows = [1, 2, 3, 4, 5].map((qq) => {
       const rs = sorted.filter((r) => quint.get(r.mint) === qq);
       const rets = rs.map((r) => r.ret[k]).filter((x): x is number => x !== null);
@@ -611,7 +626,7 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
       return { synthetic: flag, n: rs.length, medianReturn: bootstrapMedian(rs.map((r) => r.ret[k]).filter((x): x is number => x !== null)), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
     });
     const ctl = control.map((r) => r.ret[k]).filter((x): x is number => x !== null);
-    return { h, ready: rows.some((r) => r.dead[k] !== null), quintiles: quintRows, synthetic: bySyn, control: { medianReturn: bootstrapMedian(ctl), deaths: control.filter((r) => r.dead[k]).length, n: control.filter((r) => r.dead[k] !== null).length } };
+    return { h, ready: rows.some((r) => r.dead[k] !== null), quintiles: quintRows, groups, synthetic: bySyn, control: { medianReturn: bootstrapMedian(ctl), deaths: control.filter((r) => r.dead[k]).length, n: control.filter((r) => r.dead[k] !== null).length } };
   });
 
   const pads = [...new Set(cohort.map((r) => r.launchpad))].map((p) => {
@@ -707,9 +722,16 @@ function mw2(A: number[], B: number[]) {
   return { nA: A.length, nB: B.length, p: two(l.p, g.p), medianA: median(A), medianB: median(B) };
 }
 /** Sorted split into k groups: positions floor((i-1)N/k) .. floor(iN/k)-1, ties broken by mint. */
-function splitK<T extends { mint: string }>(rows: T[], key: (r: T) => number, k: number): T[][] {
-  const s = [...rows].sort((a, b) => key(a) - key(b) || (a.mint < b.mint ? -1 : 1));
-  return Array.from({ length: k }, (_, i) => s.slice(Math.floor((i * s.length) / k), Math.floor(((i + 1) * s.length) / k)));
+/**
+ * Groups rows by value without ever splitting a tie (Addendum 10-dic §1.1, replaces the positional split of
+ * EXPLORATORY.md): k groups by quantile cut points; equal values share a group; empty groups are dropped and
+ * keep their original number in the label (e.g. D1, D3, …).
+ */
+function valueGroups<T>(rows: T[], key: (r: T) => number, k: number, prefix: string): { label: string; rows: T[]; range: [number, number] }[] {
+  const g = tieSafeGroups(rows.map(key), k);
+  return Array.from({ length: k }, (_, i) => rows.filter((_, j) => g[j] === i))
+    .map((rs, i) => ({ label: `${prefix}${i + 1}`, rows: rs, range: [Math.min(...rs.map(key)), Math.max(...rs.map(key))] as [number, number] }))
+    .filter((x) => x.rows.length > 0);
 }
 
 /** E2: >= 20 person wallets of the T0 CoinGecko top 40 within +-1 % of the modal balance. */
@@ -744,10 +766,11 @@ export function computeExploratory() {
     groups.map((g) => ({ label: g.label, n: g.rows.length, stat: g.stat, d1: dead(g.rows, 1), d3: dead(g.rows, 3), d5: dead(g.rows, 5), d7: dead(g.rows, 7) }));
   // E1
   const e1rows = rows.filter((r) => r.naive !== null);
-  const dec = splitK(e1rows, (r) => r.naive!, 10);
+  const dec = valueGroups(e1rows, (r) => r.naive!, 10, "D");
   const k7 = (rs: typeof rows) => rs.filter((r) => r.dead.d7 !== null);
   const e1a = spearman2(k7(e1rows).map((r) => r.naive!), k7(e1rows).map((r) => (r.dead.d7 ? 1 : 0)));
-  const e1b = fisher2(dead(dec[9]).deaths, dead(dec[9]).known, dead(dec[0]).deaths, dead(dec[0]).known);
+  const decTop = dec[dec.length - 1]?.rows ?? [], decBottom = dec[0]?.rows ?? [];
+  const e1b = fisher2(dead(decTop).deaths, dead(decTop).known, dead(decBottom).deaths, dead(decBottom).known);
   // E2
   const e2rows = rows.filter((r) => r.uniform);
   const e2f = e2rows.filter((r) => r.uniform!.flag), e2n = e2rows.filter((r) => !r.uniform!.flag);
@@ -756,9 +779,10 @@ export function computeExploratory() {
   const e2b = mw2(r7(e2f), r7(e2n));
   // E3
   const e3rows = rows.filter((r) => r.noBuyShare !== null);
-  const ter = splitK(e3rows, (r) => r.noBuyShare!, 3);
+  const ter = valueGroups(e3rows, (r) => r.noBuyShare!, 3, "T");
   const e3a = spearman2(k7(e3rows).map((r) => r.noBuyShare!), k7(e3rows).map((r) => (r.dead.d7 ? 1 : 0)));
-  const e3b = fisher2(dead(ter[2]).deaths, dead(ter[2]).known, dead(ter[0]).deaths, dead(ter[0]).known);
+  const terTop = ter[ter.length - 1]?.rows ?? [], terBottom = ter[0]?.rows ?? [];
+  const e3b = fisher2(dead(terTop).deaths, dead(terTop).known, dead(terBottom).deaths, dead(terBottom).known);
   // E4
   const e4rows = rows.filter((r) => r.synthetic12 !== null);
   const s4 = e4rows.filter((r) => r.synthetic12), n4 = e4rows.filter((r) => !r.synthetic12);
@@ -770,9 +794,9 @@ export function computeExploratory() {
   return {
     ready,
     n: rows.length,
-    e1: { deciles: descr(dec.map((d, i) => ({ label: `D${i + 1}`, rows: d, stat: median(d.map((r) => r.naive!)) }))) },
+    e1: { deciles: descr(dec.map((d) => ({ label: d.label, rows: d.rows, stat: median(d.rows.map((r) => r.naive!)) }))) },
     e2: { flagged: e2f.length, notFlagged: e2n.length, groups: descr([{ label: "uniform balances", rows: e2f, stat: null }, { label: "not uniform", rows: e2n, stat: null }]), median7: { flagged: bootstrapMedian(r7(e2f)), notFlagged: bootstrapMedian(r7(e2n)) } },
-    e3: { terciles: descr(ter.map((d, i) => ({ label: `T${i + 1}`, rows: d, stat: median(d.map((r) => r.noBuyShare!)) }))) },
+    e3: { terciles: descr(ter.map((d) => ({ label: d.label, rows: d.rows, stat: median(d.rows.map((r) => r.noBuyShare!)) }))) },
     e4: { synthetic: s4.length, notSynthetic: n4.length, groups: descr([{ label: "synthetic (v1.2)", rows: s4, stat: null }, { label: "not synthetic", rows: n4, stat: null }]), median7: { synthetic: bootstrapMedian(r7(s4)), notSynthetic: bootstrapMedian(r7(n4)) } },
     tests: [
       t("E1a", "Spearman: naive top-10 vs death at 7 d", e1a.p, 0, { rho: e1a.rho, n: e1a.n }),

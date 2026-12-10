@@ -57,3 +57,16 @@ fail, above this block and at the same size. No analysis is added after this com
 columns "registered engine (v1)" and "v1.2"), then this exploratory block with the 8 tests, their N,
 raw and Holm p-values, and the descriptive tables. The code is `computeExploratory()` in
 src/lib/analysis.ts, committed together with this file.
+
+
+## 2026-12-10 06:55 UTC — clarification: ties are never split (E1, E3)
+
+Known when writing: the 1-day outcomes and the 48 h H2 balances; the 3-day outcomes did not exist yet
+(due 2026-12-10 ~11:53 UTC). The positional split above ("ties broken by mint address") could put equal
+values in different groups, which depends on the address and not on the data. From now on deciles (E1) and
+terciles (E3) are cut at the value quantiles and equal values always share a group, so groups can differ in
+size (each table shows its N); empty groups are dropped and keep their number (e.g. T1, T3). E1b and E3b
+compare the highest against the lowest group. Hypotheses, metrics, thresholds, tests and the Holm correction
+over the 8 tests do not change. The 1-day figures quoted at the top of this file ("Q1 34/50 against Q5 7/50")
+are the registered rank quintiles of H1, whose zeros were split by naive top-10; see PREREG.md, note of the
+same date.

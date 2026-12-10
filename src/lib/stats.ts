@@ -177,3 +177,23 @@ export function bootstrapMedian(xs: number[], reps = 10_000, seed = 20261207): {
   meds.sort();
   return { median: median(xs), lo: meds[Math.floor(0.025 * reps)], hi: meds[Math.ceil(0.975 * reps) - 1], n };
 }
+
+/** Quantile of already sorted values (linear interpolation between order statistics, "type 7"). */
+export function quantile(sorted: number[], q: number): number {
+  if (!sorted.length) return NaN;
+  const h = (sorted.length - 1) * q;
+  const lo = Math.floor(h);
+  const hi = Math.ceil(h);
+  return sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo]);
+}
+
+/**
+ * Splits values into at most k groups by value, never splitting a tie (Addendum 10-dic §1.1): cut points are the
+ * i/k quantiles of the values and a value goes to group #{cuts below it}, so equal values always share a group.
+ * Groups can differ in size; empty groups are kept out. Returns the original group index (0 … k−1) of each value.
+ */
+export function tieSafeGroups(values: number[], k: number): number[] {
+  const s = [...values].sort((a, b) => a - b);
+  const cuts = Array.from({ length: k - 1 }, (_, i) => quantile(s, (i + 1) / k));
+  return values.map((v) => cuts.filter((c) => v > c).length);
+}

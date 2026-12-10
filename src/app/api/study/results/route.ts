@@ -1,8 +1,23 @@
-import { cachedStudy } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy } from "@/lib/analysis";
+import { registeredResults, registeredSummary } from "@/lib/verdicts";
 
 export const dynamic = "force-dynamic";
 
 // Study results as JSON (derived numbers only). Updates itself as daily data accumulates.
+// `registered`: the five registered tests, each with its Holm-adjusted p (no per-hypothesis verdict, Addendum 10-dic §1.2).
+// `exploratory`: E1 deciles and E4 groups (ties never split), labelled exploratory.
 export async function GET() {
-  return Response.json({ ...cachedStudy(), attribution: { text: "Data by Coingecko API", url: "https://www.coingecko.com/en/api/" } }, { headers: { "cache-control": "public, max-age=300" } });
+  const s = cachedStudy();
+  const ex = cachedExploratory();
+  const ready7 = !!s.horizons.find((h) => h.h === 7)?.ready;
+  return Response.json(
+    {
+      ...s,
+      registered: ready7 ? registeredResults(s) : null,
+      registeredSummary: registeredSummary(s),
+      exploratory: { ready: ex.ready, n: ex.n, e1: ex.e1.deciles, e4: ex.e4.groups, tests: ex.tests },
+      attribution: { text: "Data by Coingecko API", url: "https://www.coingecko.com/en/api/" },
+    },
+    { headers: { "cache-control": "public, max-age=300" } },
+  );
 }

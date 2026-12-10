@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Attribution } from "@/components/Attribution";
 import { getDb } from "@/lib/db";
 import { cachedExploratory, cachedStudy, HORIZONS, STUDY_DRY_RUN } from "@/lib/analysis";
-import { ALPHA, decileDeaths, pIs, summarySentence, verdicts } from "@/lib/verdicts";
+import { ALPHA, decileDeaths, pFmt, pIs, registeredResults, summarySentence } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
 import { median } from "@/lib/stats";
 
@@ -177,8 +177,10 @@ export default function ReportPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold">What happened next, by quintile of hidden concentration <EngineTag v="v1" /></h2>
-            <p className="mt-1 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Q5 = most hidden concentration.</p>
+            <h2 className="text-2xl font-semibold">What happened next, by group of hidden concentration <EngineTag v="v1" /></h2>
+            <p className="mt-1 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Groups are cut at the 20/40/60/80th percentiles of hidden concentration and a tie is never
+              split, so every token with the same value is in the same group and groups differ in size (G1 = no hidden
+              concentration; G5 = above the 80th percentile).</p>
             <div className="mt-3 space-y-4">
               {s.horizons.map((hz) => (
                 <div key={hz.h} className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
@@ -189,10 +191,10 @@ export default function ReportPage() {
                     <table className="mt-2 w-full text-sm">
                       <thead className="text-left text-xs text-mute"><tr><th className="py-1">Group</th><th className="text-right">N</th><th className="text-right">Hidden range (pts)</th><th className="text-right">Median return [95% CI]</th><th className="text-right">Deaths</th></tr></thead>
                       <tbody>
-                        {hz.quintiles.map((q) => (
-                          <tr key={q.quintile} className="num border-t border-line">
-                            <td className="py-1.5 font-sans">Q{q.quintile}</td><td className="text-right">{q.n}</td>
-                            <td className="text-right">{q.hiddenRange ? `${q.hiddenRange[0].toFixed(2)}–${q.hiddenRange[1].toFixed(2)}` : "—"}</td>
+                        {hz.groups.map((q) => (
+                          <tr key={q.label} className="num border-t border-line">
+                            <td className="py-1.5 font-sans">{q.label}</td><td className="text-right">{q.n}</td>
+                            <td className="text-right">{`${q.valueRange[0].toFixed(2)}–${q.valueRange[1].toFixed(2)}`}</td>
                             <td className="text-right">{pctRet(q.medianReturn.median)} [{pctRet(q.medianReturn.lo)}, {pctRet(q.medianReturn.hi)}]</td>
                             <td className="text-right">{q.deaths} / {q.deathN}</td>
                           </tr>
@@ -205,9 +207,15 @@ export default function ReportPage() {
                       </tbody>
                     </table>
                   )}
+                  {hz.ready && hz.groups.length < 5 && (
+                    <p className="mt-1 text-xs text-mute">
+                      Not shown: {["G1", "G2", "G3", "G4", "G5"].filter((g) => !hz.groups.some((x) => x.label === g)).join(", ")} (empty: its percentile range falls inside a tie, here the tokens with no hidden concentration).
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
+            <QuintileNote s={s} />
           </section>
 
           <ControlReview rows12={s12.rows} rows1={s.rows} />
@@ -408,8 +416,8 @@ function Exploratory({ ex, due }: { ex: Ex; due: string }) {
     <section>
       <h2 className="text-2xl font-semibold">Exploratory analyses</h2>
       <p className="mt-1 max-w-3xl text-[15px] text-mute">
-        Written on 8 Dec <b className="text-text">after the 1-day results were seen</b> (deaths at 1 day: Q1 34/50 against Q5 7/50, the opposite direction to
-        H1) and before the 3-, 5- and 7-day outcomes. Thresholds and tests were fixed that day and nothing is added later (
+        Written on 8 Dec <b className="text-text">after the 1-day results were seen</b> (at 1 day, more deaths among tokens with no hidden concentration
+        than among the most concentrated, the opposite direction to H1; see the table by group above) and before the 3-, 5- and 7-day outcomes. Thresholds and tests were fixed that day and nothing is added later (
         <a className="underline" href="https://github.com/nikifers85/holder-xray/blob/main/docs/EXPLORATORY.md">EXPLORATORY.md</a>). Two-sided tests at
         7 days, Holm over the 8 tests. They do not replace the registered tests above. N = {ex.n} cohort tokens.
       </p>
@@ -491,13 +499,14 @@ function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
     return (
       <section id="results" className="rounded-2xl border border-line bg-panel p-6">
         <p className="text-sm uppercase tracking-[0.18em] text-ray">Final results · 7 days</p>
-        <p className="mt-2 text-xl">Published here automatically after {due}: one verdict per hypothesis, with its Holm-adjusted p-value, whatever it shows.</p>
+        <p className="mt-2 text-xl">Published here automatically after {due}: the result of each of the five registered tests with its Holm-adjusted p-value, whatever it shows.</p>
       </section>
     );
   }
-  const v = verdicts(s);
+  const r = registeredResults(s);
   const d = decileDeaths(ex);
   const summary = summarySentence(s, ex);
+  const ft = s.tests.h1FisherTies;
   return (
     <section id="results" className={`rounded-2xl border p-6 ${STUDY_DRY_RUN ? "border-dashed border-hidden" : "border-ray-dim bg-panel"}`}>
       {STUDY_DRY_RUN && (
@@ -507,22 +516,29 @@ function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
       )}
       <p className="text-sm uppercase tracking-[0.18em] text-ray">Final results · 7 days · registered engine v1</p>
       {summary && <p className="mt-2 text-2xl font-semibold leading-snug">{summary}</p>}
-      <ul className="mt-4 space-y-3">
-        {v.map((x) => (
-          <li key={x.id} className="rounded-xl border border-line bg-panel2 p-4">
-            <p className="text-sm text-mute">{x.id} · {x.claim}</p>
-            <p className="mt-1 text-[17px]">
-              <span className={`mr-2 rounded px-2 py-0.5 text-sm font-semibold uppercase tracking-wider ${x.supported ? "bg-ray/20 text-ray" : x.supported === false ? "bg-line text-text" : "text-mute"}`}>
-                {x.supported === null ? "n/a" : x.supported ? "supported" : "not supported"}
-              </span>
-              {x.sentence}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-[15px]">
+          <thead className="text-left text-sm text-mute"><tr><th className="py-1">Registered test</th><th>Result</th><th className="text-right">p</th><th className="text-right">p (Holm)</th><th className="text-right">α = {ALPHA}</th></tr></thead>
+          <tbody>
+            {r.map((x) => (
+              <tr key={x.id} className="border-t border-line align-top">
+                <td className="py-2 pr-3"><b>{x.id}</b> · {x.label}</td>
+                <td className="num pr-3 text-mute">{x.detail}</td>
+                <td className="num text-right">{pFmt(x.p)}</td>
+                <td className="num text-right">{pFmt(x.pHolm)}</td>
+                <td className={`text-right font-semibold ${x.significant ? "text-ray" : "text-mute"}`}>{x.significant === null ? "n/a" : x.significant ? "significant" : "not significant"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="mt-2 text-sm text-mute">
-        Supported = Holm-adjusted p &lt; {ALPHA} in the registered test (H1: the primary Spearman test; H3: either of its two tests, its own family). One-sided,
-        as registered. A correlation is not a cause.
+        One-sided, as registered; Holm within each registered family (H1a, H1b, H2; H3a, H3b). PREREG.md gives no rule that turns these five tests into one
+        verdict per hypothesis, so each test is reported on its own. A correlation is not a cause.
+      </p>
+      <p className="mt-2 text-sm text-mute">
+        Sensitivity for H1b (10 Dec, not in the Holm family): with ties never split, deaths {ft.top.deaths}/{ft.top.n} above the 80th percentile of
+        hidden concentration vs {ft.bottom.deaths}/{ft.bottom.n} at or below the 20th, Fisher one-sided p{pIs(ft.p)}.
       </p>
       <div className="mt-5">
         <p className="font-semibold">Exploratory · deaths at 7 days by decile of naive top-10 (D10 = most concentrated)</p>
@@ -539,5 +555,25 @@ function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
       </div>
       <Attribution className="mt-4" />
     </section>
+  );
+}
+
+/** The rank quintiles used until 10 Dec, kept for transparency, and why the table above replaced them. */
+function QuintileNote({ s }: { s: StudyT }) {
+  const hz = [...s.horizons].reverse().find((h) => h.ready);
+  if (!hz) return null;
+  const zeros = s.rows.filter((r) => r.group === "cohort" && r.hidden === 0).length;
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-panel p-4 text-sm text-mute">
+      <p className="font-semibold text-text">Note (10 Dec): the equal-size quintiles shown here until 10 Dec</p>
+      <p className="mt-1">
+        At {hz.h} day{hz.h > 1 ? "s" : ""}, deaths by equal-size quintile were{" "}
+        <span className="num">{hz.quintiles.map((q) => `Q${q.quintile} ${q.deaths}/${q.deathN}`).join(" · ")}</span>. {zeros} cohort tokens have no hidden
+        concentration, so Q1, Q2 and part of Q3 were all zeros, split by naive top-10 as PREREG.md registered for the H1 Fisher test (&quot;quintiles are
+        formed on ranks with ties broken by naive_top10&quot;). That split says nothing about hidden concentration, so the description above keeps ties
+        together. The registered H1 Fisher test (H1b) stays exactly as registered; a tie-respecting version is reported next to it as a sensitivity
+        analysis.
+      </p>
+    </div>
   );
 }

@@ -12,6 +12,15 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   jobs no arrancan: un clon local no gasta la key en el estudio), HELIUS_VISITOR_RESERVE=6000 (9-dic).
 
 ## Hecho
+- **Addendum 10-dic §1** (desplegado 10-dic ~07:00 UTC, antes de los resultados a 3 días):
+  - Empates: PREREG §4 (antes de T0) ya fijaba "ties broken by naive_top10" para los quintiles de H1; 115/250
+    tokens con concentración oculta 0. Decisión del usuario: H1b (Fisher) se queda como se registró; se añade la
+    versión sin partir empates como sensibilidad fuera de Holm (≤ p20 frente a > p80). Tabla descriptiva de
+    /report por grupos sin partir empates (G1 = 115 ceros; G2 vacío); nota con el reparto antiguo (34/50…).
+    E1/E3 (EXPLORATORY) pasan a grupos sin partir empates, con nota fechada. stats.tieSafeGroups + test.
+  - Veredictos: PREREG no tenía regla de veredicto por hipótesis → retirados; /report, portada, OG y API dan
+    los 5 tests registrados (H1a, H1b, H2, H3a, H3b) con p de Holm y "k de 5 significativos". Nota en PREREG.
+  - API /api/study/results: horizons[].groups, tests.h1FisherTies, registered, registeredSummary, exploratory.
 - **Addendum 9-dic (vídeo y hilo)** (b4b2126, desplegado 9-dic ~18:15 UTC):
   - §0 Jobs OK: snapshot 9-dic 00:12 UTC (280 tokens); H2 leído 9-dic 11:10 UTC (250 tokens; primer tick tras
     T0+48 h, dentro de la ventana de 2 h).

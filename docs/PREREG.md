@@ -206,3 +206,27 @@ and the v1.2 link rules are unchanged.
 
 Production URL from 2026-12-09 ~07:25 UTC: https://holder-xray.up.railway.app (the Railway domain was renamed from
 web-production-233c3bc1.up.railway.app; same service, same data).
+
+
+### 2026-12-10 06:55 UTC — clarifications before any 3-day outcome (ties in quantile groups; no per-hypothesis verdicts)
+
+Known when writing: the 1-day outcomes (public on /report since 2026-12-08 ~11:53 UTC) and the 48 h H2
+balances (read 2026-12-09 11:10 UTC). The 3-day outcomes did **not** exist yet (due 2026-12-10 ~11:53 UTC).
+Nothing below changes a hypothesis, a metric, a threshold, a test or a Holm family.
+
+1. **Ties in the H1 quintiles.** 115 of the 250 cohort tokens have `hidden_concentration = 0`. The H1 Fisher
+   test was registered with rank quintiles and "ties broken by `naive_top10`" (§4, written before T0), so
+   Q1, Q2 and part of Q3 are all zeros split by naive top-10: the 1-day split "Q1 34/50, Q2 19/50" says
+   nothing about hidden concentration. **The registered test (H1b) is kept exactly as registered.** Added,
+   labelled as a sensitivity analysis outside the Holm family: the same Fisher test with ties never split
+   (bottom = values ≤ 20th percentile, today the 115 zeros; top = values > 80th percentile). The
+   descriptive table on /report now groups tokens at the 20/40/60/80th percentiles without splitting ties
+   (groups of different size, with their N); the old quintile split is shown below it with this reason.
+   Spearman (H1a) already uses average ranks for ties (`ranks()` in src/lib/stats.ts; unit test added).
+2. **No per-hypothesis verdict.** This document registers five tests and their Holm families but no rule
+   that turns them into one verdict per hypothesis ("supported / not supported"). §4 calls the Spearman test
+   "Test 1 (primary)", but gives no decision rule. The verdicts added to /report on 2026-12-09 (H1 decided by
+   Spearman alone, H3 supported if either of its tests is) were not registered and are withdrawn: /report,
+   the home page, the OG cards and the video give each of the five tests (H1a Spearman, H1b Fisher,
+   H2 Mann–Whitney, H3a Fisher, H3b Mann–Whitney) with its Holm-adjusted p, and the summary states how many
+   are significant at α = 0.05 and which.
