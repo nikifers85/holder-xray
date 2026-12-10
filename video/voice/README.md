@@ -23,9 +23,9 @@ an older figure would no longer match the subtitles, so re-record a segment when
 | s2 UBF entity | `s2-a`, `s2-b`, `s2-c` | who funded the wallets; first SOL timing, relays, one funder; no DEX buys |
 | s3 What happened | `s3-a`, `s3-b` | the valuation later; "Wallets aren't people." |
 | s4 Live demo | `s4-a` … `s4-e` | paste a token; how X-Ray works; entities and evidence; checker's top 10; X-Ray + Deep X-ray |
-| s5 Study | `s5-a`, `s5-b`, then `s5-c` … `s5-f` | cohort and pre-registration; synthetic count; until 14 Dec: no verdict yet + preliminary data; from 14 Dec: one sentence per hypothesis (H1–H3) + the exploratory block |
+| s5 Study | `s5-a` … `s5-g` | a: "Is this rare?", cohort and pre-registration; b: synthetic count; c: no test results yet (from 14 Dec: the registered-tests summary); d: H3 deaths, synthetic vs rest; e: same split with engine v1.2 (exploratory); f: H1 deaths by tie-respecting groups; g: exploratory E1 by decile of naive top-10 |
 | s6 Data sources | `s6-a`, `s6-b` | CoinGecko on-chain API; Solana RPC |
-| s7 Rigor | `s7-a`, `s7-b` | hand audit of relay links; failed signals never merge alone |
+| s7 Rigor | `s7-a`, `s7-b` | hand audit of the merging links; failed signals never merge alone |
 | s8 Close | `s8-a`, `s8-b`, `s8-c` | name; open source, live; "Wallets aren't people." |
 
 A segment whose figure is unknown at build time is dropped (it never says a guessed number), so a scene can

@@ -11,6 +11,7 @@ import { pipeline } from "node:stream/promises";
 import { loadFacts } from "./facts.mjs";
 import { capture } from "./capture.mjs";
 import { scenes, teaser } from "./script.mjs";
+import { spoken } from "./speak.mjs";
 import { renderFrames, previewFrames, mixAudio, mux, ffprobeDuration } from "./render.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,8 +50,8 @@ async function ensureTts() {
   }
 }
 
-// What the TTS says differs from the subtitle only where espeak would spell a word out.
-const sayify = (t) => t.replace(/\bSOL\b/g, "sol").replace(/\bDEX\b/g, "dex");
+// What the TTS says (speak.mjs): every figure in words, never a digit (it throws otherwise). The subtitle
+// keeps the digits.
 
 // ---------- subtitles: one sentence → chunks of ≤ 84 characters (≤ 2 lines at 46 px) ----------
 function chunks(text, max = 84) {
@@ -133,12 +134,12 @@ for (const { sc, segs } of plan) {
     const own = join(VOICE_OVERRIDES, `${s.id}.wav`);
     s.file = existsSync(own) ? own : join(OUT, "voice", `${s.id}.wav`);
     s.human = existsSync(own);
-    if (!s.human) ttsJobs.push({ id: s.id, text: s.text, say: sayify(s.text), out: s.file });
+    if (!s.human) ttsJobs.push({ id: s.id, text: s.text, say: spoken(s.text, s.id), out: s.file });
   }
 }
 writeFileSync(join(OUT, "voice", "segments.json"), JSON.stringify({ ...VOICE, segments: ttsJobs }, null, 2));
 log(`narration: ${ttsJobs.length} TTS segments (${VOICE.voice}), ${plan.filter((p) => p.sc.override).length} scene overrides`);
-if (ttsJobs.length) run(venvPython, ["-I", "-X", "utf8", join(HERE, "tts.py"), MODELS, join(OUT, "voice", "segments.json")]);
+if (ttsJobs.length) run(venvPython, ["-I", "-X", "utf8", join(HERE, "tts.py"), MODELS, join(OUT, "voice", "segments.json"), join(OUT, "voice", "phonemes.txt")]);
 
 // Timeline driven by the measured audio.
 let t = 0;
@@ -208,7 +209,7 @@ const srtTs = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms 
 writeFileSync(join(OUT, "subs.srt"), subs.map((s, i) => `${i + 1}\n${srtTs(s.start)} --> ${srtTs(s.end)}\n${s.text}\n`).join("\n"));
 
 // ---------- render the demo ----------
-const main = { mode: "main", W: 1920, H: 1080, top: 92, safe: { x0: 80, y0: 100, x1: 1840, y1: 1080 - 92 - 190 }, duration, visuals, subs, notes, captions: [] };
+const main = { mode: "main", W: 1920, H: 1080, top: 92, safe: { x0: 80, y0: 100, x1: 1840, y1: 1080 - 92 - 210 }, duration, visuals, subs, notes, captions: [] };
 if (process.env.VIDEO_PREVIEW_TEASER) {
   const { data } = teaserData();
   await previewFrames({ out: OUT, data, times: process.env.VIDEO_PREVIEW_TEASER.split(",").map(Number), dir: join(OUT, "preview-teaser") });
@@ -237,7 +238,7 @@ const frameAt = [
   ["2-ubf-entity-map", (() => { const v = pickVis("s2", "graph")[0]; return v && v.end - 0.4; })()],
   ["3-ubf-after", (() => { const v = pickVis("s3")[0]; return v && v.end - 0.6; })()],
   ["4-live-token", (() => { const v = pickVis("s4", "web").find((x) => x.shotId === "live.deep") || pickVis("s4", "web").at(-1); return v && (v.start + v.end) / 2; })()],
-  ["5-study", (() => { const v = pickVis("s5", "bars")[0] || pickVis("s5")[0]; return v && v.end - 0.6; })()],
+  ["5-study", (() => { const v = pickVis("s5", "bars")[0] || pickVis("s5", "study")[0]; return v && v.end - 0.6; })()],
   ["6-close", duration - 0.4],
 ];
 for (const [name, at] of frameAt) {
@@ -245,6 +246,20 @@ for (const [name, at] of frameAt) {
   run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-ss", at.toFixed(2), "-i", join(OUT, "holder-xray-demo.mp4"), "-frames:v", "1", join(OUT, "frames", `${name}.png`)]);
 }
 log(`key frames in ${join(OUT, "frames")}`);
+
+// ---------- thumbnail: the full opening card (all figures and the checker stamp), no subtitles ----------
+{
+  const v = pickVis("s1", "hook")[0];
+  if (v) {
+    const dir = join(OUT, "thumb-tmp");
+    rmSync(dir, { recursive: true, force: true });
+    const at = v.end - 0.6;
+    await previewFrames({ out: OUT, data: { ...main, subs: [], notes: [] }, times: [at], dir });
+    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(dir, `t${at.toFixed(1).padStart(6, "0")}.png`), "-vf", "scale=1280:720:flags=lanczos", join(OUT, "thumbnail.png")]);
+    rmSync(dir, { recursive: true, force: true });
+    log("thumbnail.png 1280x720");
+  }
+}
 
 if (process.env.VIDEO_ONLY !== "main") {
   // ---------- GIF of scene 2 (entity map drawing) ----------

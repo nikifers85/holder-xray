@@ -1,4 +1,4 @@
-# Demo video (v2)
+# Demo video (v2.1)
 
 ```
 npm run video
@@ -13,6 +13,8 @@ One command. It reads every figure from production (`https://holder-xray.up.rail
 | `video/out/teaser.mp4` | 1080×1080, scenes 1–3, no voice, big text |
 | `docs/screens/reveal.gif` | scene 2 (entity map drawing spoke by spoke), 6–8 s, ≤ 5 MB |
 | `video/out/frames/*.png` | 6 key frames |
+| `video/out/thumbnail.png` | 1280×720, the full opening card (no subtitles) |
+| `video/out/voice/phonemes.txt` | per segment: subtitle text, spoken text (numbers in words) and the phonemes actually synthesised |
 | `video/out/subs.srt`, `timeline.json`, `facts.json` | caption track; real timings; every figure read and its source URL |
 
 Needs Node, Python ≥ 3.10 (only to create the TTS venv), Playwright's Chromium, `ffmpeg`/`ffprobe` on PATH.
@@ -23,10 +25,12 @@ of it rendering frames.
 ## 14 December
 
 Nothing to edit. `/api/study/results` marks the 7-day horizon ready at 11:53 UTC; after that a run switches
-scene 5 from "1-day, preliminary / no verdict yet" to one sentence per hypothesis (H1–H3, supported / partly
-supported / not supported with Holm-adjusted p, from the registered engine v1) plus the exploratory E1
-sentence (deaths by decile of naive top-10 at 7 days, read from the rendered /report), and the charts use the
-7-day columns. Any horizon in between (3 or 5 days) is shown as "N-day, preliminary". The live token of
+scene 5 from "1-day, preliminary / no test results yet" to the 7-day figures: the API's `registeredSummary`
+sentence, a card with the five registered tests (H1a, H1b, H2, H3a, H3b) and their Holm-adjusted p from
+`registered`, and the charts at 7 days. There is no per-hypothesis verdict anywhere. Charts: H3 (deaths with a
+synthetic holder base vs the rest, registered engine v1, `horizons[].synthetic`) with the engine v1.2 split
+beside it labelled exploratory (`exploratory.e4`); H1 by the tie-respecting groups (`horizons[].groups`, ties
+never split); exploratory E1 by decile of naive top-10 (`exploratory.e1`). Any horizon in between (3 or 5 days) is shown as "N-day, preliminary". The live token of
 scene 4 is re-chosen on every run.
 
 ## Files
@@ -34,10 +38,11 @@ scene 4 is re-chosen on every run.
 | File | Role |
 |---|---|
 | `script.mjs` | **The script.** 8 scenes; per scene the narration (one sentence = one segment, text built only from facts, unknown figures drop the clause) and the visuals (which shot, which boxes to zoom on, which card). Also the teaser. |
-| `facts.mjs` | GET-only reads, paced at one request per 2.3 s: `/api/study/results`, `/api/report/{mint}?view=baseline` (UBF and each live-token candidate), `/api/deep/{mint}`, the rendered `/report` (v1.2 synthetic count, exploratory tables) and `/method` (audit precision). Picks scene 4's token: cohort rows with the registered synthetic flag, not dead at the latest ready horizon, still synthetic in the product engine, most liquidity in the newest CoinGecko snapshot. |
-| `capture.mjs` | Playwright against production at 540 px wide, deviceScaleFactor 3: screenshots of the blocks the narration talks about plus their element boxes, the EntityMap SVG, and the home search box being filled with the live mint and submitted. |
-| `tts.py` | Kokoro-82M via `kokoro-onnx`, voice `af_heart`, one wav per segment in `video/out/voice/` (re-synthesised only when its text changes). |
-| `stage.html`, `stage.js` | The compositor: draws frame *t* — camera moves and zooms over the screenshots (computed from element boxes), highlight box and cursor, the entity map redrawn spoke by spoke, animated full-screen cards in the site's colours and fonts, subtitles, "Data by Coingecko API" on every frame, the "probable common control, not identity" strip in scenes 2 and 4. |
+| `facts.mjs` | GET-only reads, paced at one request per 2.3 s: `/api/study/results`, `/api/report/{mint}?view=baseline` (UBF and each live-token candidate), `/api/deep/{mint}`, the rendered `/report` (v1.2 synthetic count) and `/method` (audit precision). Picks scene 4's token: cohort rows with the registered synthetic flag, not dead at the latest ready horizon, still synthetic in the product engine, most liquidity in the newest CoinGecko snapshot. |
+| `capture.mjs` | Playwright against production at 540 px wide, deviceScaleFactor 3: screenshots of the blocks the narration talks about plus their element boxes, the Holders table of the live token (at 1000 px, so every column fits; boxes per column), the EntityMap SVG, and the home search box being filled with the live mint and submitted. |
+| `speak.mjs` | Spoken form of each sentence: every number in words (thousands, decimals "zero point six", percents, ordinals, money, ranges, "34 of 50", ids like H3a, v1.2). The run fails if a digit would reach the voice. Subtitles keep the digits. |
+| `tts.py` | Kokoro-82M via `kokoro-onnx`, voice `af_heart`: phonemizes each spoken sentence, writes the phonemes to `video/out/voice/phonemes.txt`, synthesises from exactly those phonemes; one wav per segment in `video/out/voice/` (re-synthesised only when its phonemes change). |
+| `stage.html`, `stage.js` | The compositor: draws frame *t* — camera moves and zooms over the screenshots (computed from element boxes), highlight box and cursor, the entity map redrawn spoke by spoke, animated full-screen cards in the site's colours and fonts (Space Grotesk and JetBrains Mono, vendored in `fonts/` under the SIL OFL 1.1; the render blocks all network access), subtitles over an opaque bottom band in web scenes, "Data by Coingecko API" on every frame, the "probable common control, not identity" strip in scenes 2 and 4. |
 | `render.mjs` | Opens the stage in Chromium, screenshots every frame (30 fps) into ffmpeg, mixes the narration (loudness-normalised) and muxes the mp4. |
 | `run.mjs` | The pipeline: TTS setup → facts → capture → narration → timeline from the measured audio (scene = its sentences + 0.3 s gaps + padding; subtitles per phrase, ≤ 2 lines) → renders. |
 

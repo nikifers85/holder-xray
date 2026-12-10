@@ -21,6 +21,11 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   - Veredictos: PREREG no tenía regla de veredicto por hipótesis → retirados; /report, portada, OG y API dan
     los 5 tests registrados (H1a, H1b, H2, H3a, H3b) con p de Holm y "k de 5 significativos". Nota en PREREG.
   - API /api/study/results: horizons[].groups, tests.h1FisherTies, registered, registeredSummary, exploratory.
+- **Addendum 10-dic §2** (vídeo v2.1, 156,6 s): cifras dichas en palabras (scripts/video/speak.mjs; el build falla
+  si llega un dígito a la voz; fonemas en video/out/voice/phonemes.txt), "2,022 holders" desde el fotograma 0,
+  "Is this rare?" grande, tabla Holders en la escena 4, franja opaca bajo subtítulos, rótulo de rigor
+  "MERGING LINKS AUDITED BY HAND · 30 PER TYPE", escena 5 con H3 (v1 + v1.2 exploratorio), H1 por grupos sin
+  partir empates y E1; fuentes locales (OFL) en scripts/video/fonts; thumbnail.png 1280×720.
 - **Addendum 9-dic (vídeo y hilo)** (b4b2126, desplegado 9-dic ~18:15 UTC):
   - §0 Jobs OK: snapshot 9-dic 00:12 UTC (280 tokens); H2 leído 9-dic 11:10 UTC (250 tokens; primer tick tras
     T0+48 h, dentro de la ventana de 2 h).

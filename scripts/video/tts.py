@@ -1,9 +1,12 @@
 """Narration with Kokoro-82M (ONNX, local, free). Usage:
-    python tts.py <models_dir> <segments.json>
-segments.json: {"voice": "af_heart", "speed": 1.0, "lang": "en-us", "segments": [{"id", "text", "out"}]}
-A segment is re-synthesised only when its text, voice or speed changed (sidecar <out>.key)."""
+    python tts.py <models_dir> <segments.json> <phonemes.txt>
+segments.json: {"voice": "af_heart", "speed": 1.0, "lang": "en-us", "segments": [{"id", "text", "say", "out"}]}
+`say` is the spoken form (numbers already in words, run.mjs); `text` is the subtitle. Each segment is
+phonemized once, the phonemes are written to <phonemes.txt> and the audio is synthesised from exactly
+those phonemes. A segment is re-synthesised only when its phonemes, voice or speed changed (<out>.key)."""
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -12,22 +15,26 @@ from kokoro_onnx import Kokoro
 
 
 def main():
-    models, spec_path = sys.argv[1], sys.argv[2]
+    models, spec_path, phon_path = sys.argv[1], sys.argv[2], sys.argv[3]
     with open(spec_path, encoding="utf-8") as fh:
         spec = json.load(fh)
     voice, speed, lang = spec["voice"], float(spec["speed"]), spec.get("lang", "en-us")
-    kokoro = None
+    kokoro = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
+    dump = []
     for seg in spec["segments"]:
-        key = f"{voice}|{speed}|{lang}|{seg['text']}"
+        say = seg.get("say") or seg["text"]
+        if re.search(r"[0-9]", say):  # run.mjs checks too; never let espeak read digits
+            sys.exit(f"FAIL: digits reach the TTS in {seg['id']}: {say}")
+        phonemes = kokoro.tokenizer.phonemize(say, lang)
+        dump.append(f"[{seg['id']}]\ntext: {seg['text']}\nsay:  {say}\nipa:  {phonemes}\n")
+        key = f"{voice}|{speed}|{lang}|{phonemes}"
         keyfile = seg["out"] + ".key"
         if os.path.exists(seg["out"]) and os.path.exists(keyfile):
             with open(keyfile, encoding="utf-8") as fh:
                 if fh.read() == key:
                     print(f"cached {seg['id']}", flush=True)
                     continue
-        if kokoro is None:
-            kokoro = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
-        samples, sr = kokoro.create(seg["say"] if seg.get("say") else seg["text"], voice=voice, speed=speed, lang=lang)
+        samples, sr = kokoro.create(phonemes, voice=voice, speed=speed, lang=lang, is_phonemes=True)
         # Trim leading/trailing near-silence so timing follows the speech itself.
         a = np.abs(samples)
         idx = np.where(a > 0.01)[0]
@@ -37,6 +44,8 @@ def main():
         with open(keyfile, "w", encoding="utf-8") as fh:
             fh.write(key)
         print(f"tts {seg['id']}: {len(samples) / sr:.2f} s", flush=True)
+    with open(phon_path, "w", encoding="utf-8") as fh:
+        fh.write(f"# Kokoro-82M {voice}, {lang}: phonemes actually synthesised, per segment\n\n" + "\n".join(dump))
 
 
 if __name__ == "__main__":

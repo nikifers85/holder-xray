@@ -10,6 +10,7 @@
   const W = D.W, H = D.H, SH = H - D.top;
   const SAFE = D.safe; // in stage coordinates
   const FADE = 0.32;
+  const BAND = D.mode === "main" ? 200 : 0; // opaque strip behind the subtitles in web / graph scenes
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -126,7 +127,7 @@
         const rk = (lt - h.click) / 0.5;
         if (rk >= 0 && rk <= 1) ripple(cx + 6, cy + 4, rk);
       }
-      return { url: shot.url };
+      return { url: shot.url, band: true };
     };
   }
 
@@ -159,7 +160,7 @@
     const pad = 40;
     const vb = { x: bb.x - pad, y: bb.y - pad - 20, w: bb.width + 2 * pad, h: bb.height + 2 * pad + 20 };
     svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-    const area = sq ? { x0: 40, y0: 100, x1: W - 40, y1: SH - 270 } : { x0: 60, y0: 90, x1: W - 600, y1: SH - 165 };
+    const area = sq ? { x0: 40, y0: 100, x1: W - 40, y1: SH - 270 } : { x0: 60, y0: 90, x1: W - 600, y1: SH - BAND - 10 };
     const scale = Math.min((area.x1 - area.x0) / vb.w, (area.y1 - area.y0) / vb.h);
     const pw = vb.w * scale, ph = vb.h * scale;
     Object.assign(svg.style, { width: `${pw}px`, height: `${ph}px`, display: "block" });
@@ -212,7 +213,7 @@
       callouts.forEach((c, i) => appear(c, lt, r0 + (r1 - r0) * (0.25 + (0.75 * i) / Math.max(1, callouts.length)), 0.5, 24));
       appear(legend, lt, 0.2);
       setCursor(0, 0, false);
-      return { url: v.shot.url };
+      return { url: v.shot.url, band: true };
     };
   }
 
@@ -242,9 +243,10 @@
     const t = { a: mark(v, "holders", 0.6), b: mark(v, "top10", 2.2), c: mark(v, "fdv", 3.8), st: mark(v, "stamp", dur * 0.65) };
     return (lt) => {
       zoomCard(inner, lt, dur);
-      appear(kick, lt, 0.05);
-      // Each figure starts counting a little before the word is spoken and lands on it.
-      if (a) { appear(a.s, lt, t.a - 1.0); counter(a.val, 0, v.holders, lt, t.a - 1.0, 1.1, intf); }
+      appear(kick, lt, -1);
+      // The holder count is on screen from frame 0 (the thumbnail of the video); it pulses when spoken.
+      // The other figures start counting a little before their word is spoken and land on it.
+      if (a) { appear(a.s, lt, -1); a.val.textContent = intf(v.holders); const q = clamp((lt - t.a + 0.3) / 0.7); a.val.style.textShadow = `0 0 ${Math.round(40 * Math.sin(Math.PI * q))}px rgba(94,242,214,.7)`; }
       if (b) { appear(b.s, lt, t.b - 1.0); counter(b.val, 0, v.top10, lt, t.b - 1.0, 1.0, (x) => `${x.toFixed(1)}%`); }
       if (c) { appear(c.s, lt, t.c - 1.0); counter(c.val, 0, v.fdv, lt, t.c - 1.0, 1.1, usdShort); }
       if (stamp) { appear(stamp, lt, t.st - 0.2, 0.45, 0); stamp.style.transform = `scale(${1 + 0.25 * (1 - ease(clamp((lt - t.st + 0.2) / 0.45)))})`; }
@@ -304,46 +306,64 @@
     };
   }
 
+  // Bar chart of deaths k/n; one or more groups side by side (e.g. registered engine v1 | v1.2 exploratory).
+  // A group with `mark` appears when that mark is spoken.
   function barsCard(v, box) {
     const dur = v.end - v.start;
     const { inner } = cardShell(box);
-    const ti = el("div", "h1", esc(v.title), inner); ti.style.fontSize = "64px";
-    const su = el("div", "sub", `<span class="chip ${v.tag.includes("prelim") ? "amberb" : "tealb"}" style="margin-right:18px">${esc(v.tag)}</span>${esc(v.sub)}`, inner);
-    const bars = el("div", "bars", undefined, inner);
-    const max = Math.max(...v.bars.map((b) => b.k / b.n), 0.01);
-    const color = v.accent === "hidden" ? "var(--hidden)" : "var(--ray)";
-    const items = v.bars.map((b) => {
-      const bar = el("div", "bar", undefined, bars);
-      const val = el("div", "val", `${b.k}/${b.n}`, bar);
-      const bb = el("div", "b", undefined, bar); bb.style.background = color;
-      el("div", "lab", esc(b.label), bar);
-      return { val, bb, h: (b.k / b.n / max) * 320 };
+    const ti = el("div", "h1", esc(v.title), inner); ti.style.fontSize = "60px";
+    const su = el("div", "sub", `<span class="chip ${v.tag.includes("prelim") ? "amberb" : "tealb"}" style="margin-right:18px">${esc(v.tag)}</span>${esc(v.sub || "")}`, inner);
+    const wrap = el("div", "bgroups", undefined, inner);
+    const all = v.groups.flatMap((g) => g.bars);
+    const max = Math.max(...all.map((b) => b.k / b.n), 0.01);
+    const groups = v.groups.map((g) => {
+      const ge = el("div", "bgroup", undefined, wrap);
+      ge.style.flex = String(Math.max(2, g.bars.length));
+      const head = g.title ? el("div", "ghead", `${esc(g.title)}${g.chip ? ` <span class="chip amberb" style="font-size:28px;padding:4px 14px">${esc(g.chip)}</span>` : ""}`, ge) : null;
+      const bars = el("div", "bars", undefined, ge);
+      const color = g.accent === "hidden" ? "var(--hidden)" : "var(--ray)";
+      const items = g.bars.map((b) => {
+        const bar = el("div", "bar", undefined, bars);
+        const val = el("div", "val", `${b.k}/${b.n}`, bar);
+        const bb = el("div", "b", undefined, bar); bb.style.background = color;
+        el("div", "lab", esc(b.label), bar);
+        return { val, bb, h: (b.k / b.n / max) * 300 };
+      });
+      return { ge, head, items, at: g.mark ? mark(v, g.mark, 0) : 0 };
     });
-    const foot = el("div", "sub", "Death = liquidity < $5k, 24 h volume < $1k, or price ≤ 10% of T0", inner); foot.style.marginTop = "72px";
+    const foot = el("div", "sub", "Death = liquidity < $5k, 24 h volume < $1k, or price ≤ 10% of T0", inner); foot.style.marginTop = "76px";
     return (lt) => {
       zoomCard(inner, lt, dur);
       appear(ti, lt, 0.05); appear(su, lt, 0.2);
-      items.forEach((it, i) => {
-        const k = ease(clamp((lt - 0.4 - i * 0.12) / 0.8));
-        it.bb.style.height = `${it.h * k}px`;
-        it.val.style.opacity = clamp((lt - 0.9 - i * 0.12) / 0.4);
+      groups.forEach((g) => {
+        appear(g.ge, lt, g.at - 0.2, 0.5, 0);
+        g.items.forEach((it, i) => {
+          const k = ease(clamp((lt - g.at - 0.4 - i * 0.12) / 0.8));
+          it.bb.style.height = `${it.h * k}px`;
+          it.val.style.opacity = clamp((lt - g.at - 0.9 - i * 0.12) / 0.4);
+        });
       });
       appear(foot, lt, 1.5);
       setCursor(0, 0, false);
     };
   }
 
-  function verdictsCard(v, box) {
+  // The registered tests: one row per test with its Holm-adjusted p, or "no result yet". No verdicts.
+  function testsCard(v, box) {
     const dur = v.end - v.start;
     const { inner } = cardShell(box);
     el("div", "chip amberb tag", esc(v.tag), box.firstChild);
-    const ti = el("div", "kicker", "Pre-registered hypotheses · registered engine v1", inner);
-    const rows = v.rows.map((r) => el("div", "vrow", `<span class="id">${esc(r.id)}</span><span>${esc(r.claim)}</span><span class="${r.verdict === "supported" ? "teal" : "amber"}">${esc(r.verdict)}${r.p ? `<span class="mute mono" style="font-size:32px"> · p ${esc(r.p)}</span>` : ""}</span>`, inner));
-    rows[0] && (rows[0].style.marginTop = "40px");
+    const ti = el("div", "kicker", esc(v.title), inner);
+    const rows = v.rows.map((r) => el("div", "vrow", `<span class="id">${esc(r.id)}</span><span>${esc(r.claim)}</span><span class="${r.sig === true ? "teal" : "mute"} mono" style="font-size:36px">${esc(r.value)}${r.sig === true ? " · significant" : r.sig === false ? " · not significant" : ""}</span>`, inner));
+    if (rows.length > 3) rows.forEach((r) => { r.style.fontSize = "36px"; r.style.padding = "16px 0"; });
+    rows[0] && (rows[0].style.marginTop = "36px");
+    const sum = v.summary ? el("div", "h1", esc(v.summary), inner) : null;
+    if (sum) { sum.style.fontSize = "48px"; sum.style.marginTop = "36px"; }
     return (lt) => {
       zoomCard(inner, lt, dur);
       appear(ti, lt, 0.05);
-      rows.forEach((r, i) => appear(r, lt, 0.3 + (i * Math.min(1.6, (dur - 1) / rows.length))));
+      rows.forEach((r, i) => appear(r, lt, 0.3 + i * Math.min(0.6, (dur - 1) / rows.length)));
+      if (sum) appear(sum, lt, 0.6 + rows.length * 0.4);
       setCursor(0, 0, false);
     };
   }
@@ -372,7 +392,9 @@
   function rigorCard(v, box) {
     const dur = v.end - v.start, m = v.m || {};
     const { inner } = cardShell(box);
-    const ti = el("div", "kicker", "Rigor · every link type audited by hand", inner);
+    const merging = [m.s1Relays, m.s1Direct, m.twoSignal].filter(Boolean);
+    const per = merging.length && merging.every((x) => x.n === merging[0].n) ? ` · ${merging[0].n} per type` : "";
+    const ti = el("div", "kicker", `Merging links audited by hand${per}`, inner);
     const r = el("div", "row", undefined, inner); r.style.marginTop = "30px";
     const big = el("div", "big num teal glow", "", r);
     el("div", "h1", "relay funding<br><span class='mute' style='font-size:44px'>links checked, links correct</span>", r).style.marginTop = "0";
@@ -411,7 +433,22 @@
     };
   }
 
-  const builders = { web: webVisual, typing: typingVisual, graph: graphVisual, hook: hookCard, after: afterCard, study: studyCard, bars: barsCard, verdicts: verdictsCard, sources: sourcesCard, rigor: rigorCard, close: closeCard };
+  // Full-screen question, readable from its first frame ("Is this rare?").
+  function questionCard(v, box) {
+    const dur = v.end - v.start;
+    const { inner, card } = cardShell(box);
+    card.style.alignItems = "center"; card.style.textAlign = "center";
+    const q = el("div", "big glow", esc(v.text), inner); q.style.fontSize = D.mode === "square" ? "120px" : "190px";
+    const sub = v.sub ? el("div", "sub", esc(v.sub), inner) : null;
+    if (sub) { sub.style.fontSize = "44px"; sub.style.marginTop = "40px"; }
+    return (lt) => {
+      inner.style.transform = `scale(${1.04 + 0.05 * clamp(lt / Math.max(dur, 1))})`;
+      if (sub) appear(sub, lt, 0.4);
+      setCursor(0, 0, false);
+    };
+  }
+
+  const builders = { question: questionCard, web: webVisual, typing: typingVisual, graph: graphVisual, hook: hookCard, after: afterCard, study: studyCard, bars: barsCard, tests: testsCard, sources: sourcesCard, rigor: rigorCard, close: closeCard };
   const vis = D.visuals.map((v, i) => {
     const box = el("div", "vis", undefined, stage);
     box.style.zIndex = String(i + 1);
@@ -421,7 +458,8 @@
   });
 
   // ---------- text layers ----------
-  const subs = $("subs"), note = $("note"), url = $("url"), caption = $("caption");
+  const subs = $("subs"), note = $("note"), url = $("url"), caption = $("caption"), band = $("band");
+  band.style.height = `${BAND}px`;
   const active = (list, t) => (list || []).find((s) => t >= s.start && t < s.end);
   function textLayer(e, item, html) {
     if (!item) { e.style.display = "none"; e.dataset.k = ""; return; }
@@ -441,6 +479,7 @@
       x.box.style.opacity = i === 0 ? 1 : ease(clamp((t - x.v.start) / FADE));
       topInfo = x.draw(t - x.v.start) || null;
     });
+    band.style.display = BAND && topInfo?.band ? "block" : "none";
     url.innerHTML = topInfo?.url ? esc(topInfo.url).replace(/^([^/]+)/, "<b>$1</b>") : "";
     url.style.visibility = topInfo?.url ? "visible" : "hidden";
     const s = active(D.subs, t);

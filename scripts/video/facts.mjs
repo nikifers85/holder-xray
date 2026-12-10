@@ -40,18 +40,6 @@ function htmlText(html) {
 }
 const cells = (line) => line.split("|").map((c) => c.trim()).filter((c, i) => i > 0 || c);
 
-/** A descriptive table on /report: the lines after `title` that start with " | ", until the next non-row. */
-function tableAfter(lines, title) {
-  const i = lines.findIndex((l) => l.startsWith(title));
-  if (i < 0) return null;
-  const rows = [];
-  for (let j = i + 1; j < lines.length; j++) {
-    if (!lines[j].startsWith("|")) { if (rows.length) break; else continue; }
-    const c = cells(lines[j]);
-    if (c.length) rows.push(c);
-  }
-  return rows.length ? { head: rows[0], rows: rows.slice(1) } : null;
-}
 const frac = (s) => { const m = /^(\d+)\s*\/\s*(\d+)$/.exec(s || ""); return m ? { k: +m[1], n: +m[2] } : null; };
 const pnum = (s) => { const m = /([<≤]?)\s*(\d*\.\d+|\d+)/.exec(s || ""); return m && !/after/.test(s) ? { lt: !!m[1], v: +m[2], text: s } : null; };
 
@@ -61,11 +49,7 @@ function reportPage(lines) {
   out.syntheticV12 = head ? { n: +head[1], of: +head[2], minWallets: +head[3], top: +head[4] } : null;
   const v1 = lines.map((l) => /Registered engine v1: (\d+) of (\d+)/.exec(l)).find(Boolean);
   out.syntheticV1Page = v1 ? { n: +v1[1], of: +v1[2] } : null;
-  // E1 deciles: Group | N | Median naive top-10 % | Deaths 1 d | 3 d | 5 d | 7 d
-  const e1 = tableAfter(lines, "E1 · Deaths by decile");
-  out.e1 = e1 ? e1.rows.map((c) => ({ label: c[0], n: +c[1], median: c[2], d: { 1: frac(c[3]), 3: frac(c[4]), 5: frac(c[5]), 7: frac(c[6]) } })) : [];
-  const e4 = tableAfter(lines, "E4 · Synthetic holder bases");
-  out.e4 = e4 ? e4.rows.map((c) => ({ label: c[0], n: +c[1], d: { 1: frac(c[2]), 3: frac(c[3]), 5: frac(c[4]), 7: frac(c[5]) } })) : [];
+  // E1 / E4 tables are no longer scraped: they come from /api/study/results (exploratory.e1 / .e4).
   // Exploratory tests: Test | p (two-sided) | p (Holm)
   out.exploratoryTests = {};
   for (const l of lines) {
@@ -94,6 +78,33 @@ function methodPage(lines) {
     s3: pick(/launch-block buyers (\d+\/\d+)/),
     twoSignal: pick(/their own audit gave (\d+\/\d+)/),
   };
+}
+
+// ---------- study fields of /api/study/results (all null-safe: missing → null, never a guess) ----------
+const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+/** Exploratory groups (exploratory.e1 / .e4): [{ label, n, range, d: { 1|3|5|7: { k: deaths, n: known } | null } }]. */
+function exploratoryGroups(x) {
+  const arr = Array.isArray(x) ? x : Array.isArray(x?.groups) ? x.groups : null;
+  if (!arr) return null;
+  return arr.map((g) => ({
+    label: g.label ?? null, n: num(g.n), range: Array.isArray(g.valueRange) ? g.valueRange : null,
+    d: Object.fromEntries([1, 3, 5, 7].map((h) => {
+      const c = g[`d${h}`];
+      return [h, c && num(c.deaths) !== null && num(c.known) ? { k: c.deaths, n: c.known } : null];
+    })),
+  }));
+}
+/** H1 groups of a horizon (ties never split): [{ label, n, lo, hi, k: deaths, kn: deathN, medianReturn }]. */
+function h1Groups(hz) {
+  if (!Array.isArray(hz?.groups)) return null;
+  return hz.groups.map((g) => ({
+    label: g.label ?? null, n: num(g.n), lo: num(g.valueRange?.[0]), hi: num(g.valueRange?.[1]),
+    k: num(g.deaths), kn: num(g.deathN), medianReturn: num(g.medianReturn?.median ?? g.medianReturn),
+  }));
+}
+function registeredTests(r) {
+  if (!Array.isArray(r)) return null;
+  return r.map((t) => ({ id: t.id, label: t.label ?? null, p: num(t.p), pHolm: num(t.pHolm), significant: typeof t.significant === "boolean" ? t.significant : null }));
 }
 
 // ---------- token facts from /api/report/{mint} ----------
@@ -195,8 +206,15 @@ export async function loadFacts() {
     latestH,
     final: ready.includes(7),
     due7: Date.parse(results.t0) + 7 * 86400_000 + 3600_000, // the 7-day outcome is read at T0 + 7 d + 1 h (11:53 UTC)
-    quintiles: latestH ? hz(latestH).quintiles.map((q) => ({ q: q.quintile, deaths: q.deaths, n: q.deathN, range: q.hiddenRange })) : [],
-    syntheticSplit: latestH ? hz(latestH).synthetic.map((s) => ({ synthetic: s.synthetic, deaths: s.deaths, n: s.deathN })) : [],
+    // Rank quintiles are not used any more (they split a 115-token tie); H1 uses the tie-respecting groups.
+    groups: latestH ? h1Groups(hz(latestH)) : null,
+    groupsAt: Object.fromEntries(ready.map((h) => [h, h1Groups(hz(h))])),
+    // H3 (registered engine v1): synthetic holder base vs the rest
+    syntheticSplit: latestH ? (hz(latestH).synthetic ?? []).map((s) => ({ synthetic: s.synthetic, deaths: s.deaths, n: s.deathN })) : [],
+    e1: exploratoryGroups(results.exploratory?.e1),
+    e4: exploratoryGroups(results.exploratory?.e4),
+    registered: registeredTests(results.registered),
+    registeredSummary: typeof results.registeredSummary === "string" && results.registeredSummary.trim() ? results.registeredSummary.trim() : null,
     control: latestH ? { deaths: hz(latestH).control.deaths, n: hz(latestH).control.n } : null,
     tests: results.tests,
     h3: results.h3,

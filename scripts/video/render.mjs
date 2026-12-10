@@ -2,7 +2,7 @@
 // frame, screenshots it and pipes the JPEGs into ffmpeg. Also mixes the narration track.
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -21,6 +21,7 @@ export function prepareStage(out, data) {
   copyFileSync(join(HERE, "stage.html"), join(dir, "index.html"));
   copyFileSync(join(HERE, "stage.js"), join(dir, "stage.js"));
   copyFileSync(join(ROOT, "public", "coingecko-logo-dark.png"), join(dir, "assets", "coingecko-logo-dark.png"));
+  cpSync(join(HERE, "fonts"), join(dir, "fonts"), { recursive: true }); // local OFL fonts, no Google Fonts at render time
   writeFileSync(join(dir, "data.js"), `window.DATA = ${JSON.stringify(data)};\n`);
   return pathToFileURL(join(dir, "index.html")).href;
 }
@@ -36,6 +37,7 @@ export async function previewFrames({ out, data, times, dir }) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: data.W, height: data.H }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => log("stage error:", e.message));
+  await page.route(/^https?:/, (r) => r.abort()); // the stage is local only (fonts, logo, shots)
   await page.goto(url);
   await page.waitForFunction(() => typeof window.render === "function", null, { timeout: 30_000 });
   await page.evaluate(() => window.ready());
@@ -54,6 +56,7 @@ export async function renderFrames({ out, data, file, fps = 30, crf = 18 }) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: data.W, height: data.H }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => log("stage error:", e.message));
+  await page.route(/^https?:/, (r) => r.abort()); // the stage is local only (fonts, logo, shots)
   await page.goto(url);
   await page.waitForFunction(() => typeof window.render === "function", null, { timeout: 30_000 });
   await page.evaluate(() => window.ready());

@@ -67,7 +67,8 @@ export async function capture({ base, out, hero, live, recent = [] }) {
     const pad = 18;
     const y0 = Math.max(0, Math.floor(region.y - pad));
     const y1 = Math.ceil(region.y + region.h + pad);
-    const clip = { x: 0, y: y0, width: VW, height: y1 - y0 };
+    const vw = page.viewportSize().width;
+    const clip = { x: 0, y: y0, width: vw, height: y1 - y0 };
     const file = `${id}.png`;
     await page.screenshot({ path: join(dir, file), clip, fullPage: true });
     const rects = {};
@@ -76,7 +77,7 @@ export async function capture({ base, out, hero, live, recent = [] }) {
       if (b) rects[name] = [b.x * DSF, (b.y - y0) * DSF, b.w * DSF, b.h * DSF].map((v) => Math.round(v));
       else log(`  shot ${id}: part "${name}" not found`);
     }
-    shots[id] = { file, w: VW * DSF, h: clip.height * DSF, rects, url: page.url().replace(/^https?:\/\//, ""), ...extra };
+    shots[id] = { file, w: vw * DSF, h: clip.height * DSF, rects, url: page.url().replace(/^https?:\/\//, ""), ...extra };
     log(`  shot ${id}: ${shots[id].w}x${shots[id].h}, parts ${Object.keys(rects).join(", ")}`);
     return shots[id];
   }
@@ -95,7 +96,7 @@ export async function capture({ base, out, hero, live, recent = [] }) {
     log(`  ${id}: svg ${shots[id].svg.length} chars`);
   }
 
-  async function tokenShots(prefix, withDeep) {
+  async function tokenShots(prefix, withDeep, withHolders = false) {
     const checker = page.getByText("What a checker sees", { exact: true }).first().locator("xpath=..");
     const xray = page.getByText("What X-Ray sees", { exact: true }).first().locator("xpath=..");
     const header = page.locator("main h1").first().locator("xpath=ancestor::section[1]");
@@ -132,6 +133,49 @@ export async function capture({ base, out, hero, live, recent = [] }) {
         roots: deep.getByText("Shared funders:", { exact: false }).first().locator("xpath=.."),
       });
     }
+    if (withHolders) await holdersShot(`${prefix}.holders`);
+  }
+
+  /** The Holders table (first rows), at a desktop width so every column fits; boxes per column. */
+  async function holdersShot(id) {
+    const sec = page.locator("section").filter({ has: page.locator("h2", { hasText: /^Holders$/ }) }).first();
+    if (!(await sec.count())) { log(`  ${id}: no Holders section`); return; }
+    await page.setViewportSize({ width: 1000, height: 1100 });
+    await sleep(500);
+    const scroller = sec.locator("table").first().locator("xpath=..");
+    const over = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+    if (over > 0) { await page.setViewportSize({ width: Math.min(1184, 1000 + over + 8), height: 1100 }); await sleep(500); }
+    const table = sec.locator("table").first();
+    const heads = (await table.locator("thead th").allInnerTexts()).map((x) => x.trim());
+    const rows = table.locator("tbody tr");
+    const n = Math.min(9, await rows.count());
+    if (!n) { log(`  ${id}: empty table`); return; }
+    const head = await box(table.locator("thead").first());
+    const last = await box(rows.nth(n - 1));
+    const bottom = last.y + last.h;
+    const col = async (name) => {
+      const i = heads.indexOf(name);
+      if (i < 0) return null;
+      const th = await box(table.locator("thead th").nth(i));
+      return { x: th.x, y: th.y, w: th.w, h: bottom - th.y };
+    };
+    const cols = { rank: await col("#"), wallet: await col("Wallet"), pct: await col("% supply"), funder: await col("First SOL from"), avg: await col("Avg entry"), bs: await col("Buys/Sells") };
+    // first listed wallet whose CoinGecko columns read "no DEX buys"
+    let noDex = null;
+    for (let i = 0; i < n && !noDex; i++) {
+      const tds = rows.nth(i).locator("td");
+      const iAvg = heads.indexOf("Avg entry"), iBs = heads.indexOf("Buys/Sells");
+      if (iBs >= 0 && /no DEX buys/.test(await tds.nth(iBs).innerText())) noDex = union(iAvg >= 0 ? await box(tds.nth(iAvg)) : null, await box(tds.nth(iBs)));
+    }
+    const h2 = await boxOf(sec.locator("h2").first());
+    await shot(id, union(h2, head, last), {
+      table: union(head, last),
+      holders: union(h2, cols.rank, cols.wallet, cols.pct),
+      cgCols: union(cols.avg, cols.bs),
+      noDex,
+      funder: cols.funder,
+    }, { columns: heads });
+    await page.setViewportSize({ width: VW, height: 1100 });
   }
 
   log("capture: hero", hero);
@@ -169,7 +213,7 @@ export async function capture({ base, out, hero, live, recent = [] }) {
     await page.addStyleTag({ content: STYLE });
     await page.getByText("What X-Ray sees").first().waitFor({ timeout: 150_000 });
     await sleep(1500);
-    await tokenShots("live", true);
+    await tokenShots("live", true, true);
   }
   await browser.close();
   writeFileSync(join(dir, "shots.json"), JSON.stringify({ dsf: DSF, viewport: VW, shots, requests }, null, 2));
