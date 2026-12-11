@@ -21,11 +21,18 @@ export interface ListedReport {
   generatedAt: number;
 }
 
-let cache: { at: number; rows: ListedReport[] } | null = null;
+type ListCache = { key: string; rows: ListedReport[] };
+const store = globalThis as unknown as { __hxListing?: ListCache | null };
 
-/** Every stored report with its headline numbers (default options), cached for 2 minutes. */
+/**
+ * Every stored report with its headline numbers (default options). Evaluating them all takes ~3 s, so the list is
+ * kept until a report is added or rescanned (fingerprint of the reports table), not for a fixed 2 minutes
+ * (Addendum 11-dic (d) §2); it is shared by every bundled copy of this module and warmed at startup.
+ */
 export function listReports(): ListedReport[] {
-  if (cache && Date.now() - cache.at < 120_000) return cache.rows;
+  const f = getDb().prepare("SELECT COUNT(*) AS n, MAX(created_at) AS m, SUM(created_at) AS s FROM reports").get() as { n: number; m: number | null; s: number | null };
+  const key = `${f.n}:${f.m ?? 0}:${f.s ?? 0}:${loadCohortFile()?.cohort?.length ?? 0}`;
+  if (store.__hxListing && store.__hxListing.key === key) return store.__hxListing.rows;
   const rows = getDb().prepare("SELECT json FROM reports").all() as { json: string }[];
   const cohort = new Set((loadCohortFile()?.cohort || []).map((e) => e.mint));
   const out: ListedReport[] = [];
@@ -46,6 +53,6 @@ export function listReports(): ListedReport[] {
       /* skip unreadable rows */
     }
   }
-  cache = { at: Date.now(), rows: out };
+  store.__hxListing = { key, rows: out };
   return out;
 }

@@ -158,9 +158,12 @@ export async function runDeep(mint: string, sample = DEEP_SAMPLE): Promise<DeepR
 const DEEP_FIRST = ["sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump", "6Yn92EP2RUysmYU8Rh1CRXuJ7nhn2rhn4sstxsH5pump"];
 
 /** The v1.2 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
-let targets: { at: number; list: string[] } | null = null;
+// Module state on globalThis: Next.js bundles this file into several copies (instrumentation, routes, pages);
+// one shared store lets the startup warm-up serve the first page (Addendum 11-dic (d) §2).
+const G = globalThis as unknown as { __hxDeep?: { targets: { at: number; list: string[] } | null; live: { at: number; mint: string | null } | null; liveHistory: { at: number; spans: StillLiveSpan[] } | null } };
+const DS = (G.__hxDeep ??= { targets: null, live: null, liveHistory: null });
 export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
-  if (targets && Date.now() - targets.at < 30 * 60_000) return targets.list.slice(0, limit);
+  if (DS.targets && Date.now() - DS.targets.at < 30 * 60_000) return DS.targets.list.slice(0, limit);
   const rows: { mint: string; wallets: number; pct: number }[] = [];
   for (const { mint } of getDb().prepare("SELECT mint FROM reports").all() as { mint: string }[]) {
     const r = loadReport(mint);
@@ -171,8 +174,8 @@ export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
     rows.push({ mint, wallets: ax.largestEntityWallets, pct: Math.max(0, ...ev.entities.map((e) => e.pct)) });
   }
   const first = (m: string) => (DEEP_FIRST.includes(m) ? DEEP_FIRST.indexOf(m) : DEEP_FIRST.length);
-  targets = { at: Date.now(), list: rows.sort((a, b) => first(a.mint) - first(b.mint) || b.wallets - a.wallets || b.pct - a.pct).map((r) => r.mint) };
-  return targets.list.slice(0, limit);
+  DS.targets = { at: Date.now(), list: rows.sort((a, b) => first(a.mint) - first(b.mint) || b.wallets - a.wallets || b.pct - a.pct).map((r) => r.mint) };
+  return DS.targets.list.slice(0, limit);
 }
 
 /** Runs at most one missing precomputation (called from the job tick). */
@@ -189,13 +192,12 @@ export async function precomputeDeep(canSpend: () => boolean, log: (s: string) =
   }
 }
 
-let live: { at: number; mint: string | null } | null = null;
 /**
  * The best "still live" example: a synthetic token (engine v1.2) with a usable Deep X-ray that has not collapsed,
  * ranked by current liquidity from the latest CoinGecko snapshot. Recomputed at most every 30 minutes.
  */
 export function bestLiveExample(): string | null {
-  if (live && Date.now() - live.at < 30 * 60_000) return live.mint;
+  if (DS.live && Date.now() - DS.live.at < 30 * 60_000) return DS.live.mint;
   let best: { mint: string; liq: number } | null = null;
   for (const mint of deepTargets(500)) {
     const res = deepResult(mint);
@@ -209,15 +211,14 @@ export function bestLiveExample(): string | null {
     if (liq === null) continue;
     if (!best || liq > best.liq) best = { mint, liq };
   }
-  live = { at: Date.now(), mint: best?.mint ?? null };
-  return live.mint;
+  DS.live = { at: Date.now(), mint: best?.mint ?? null };
+  return DS.live.mint;
 }
 
 /** The home page's "Still live" row went live on 9 Dec 2026 (b4b2126, deployed 17:13 UTC). */
 export const STILL_LIVE_SINCE = "2026-12-09";
 export const STILL_LIVE_SINCE_AT = "2026-12-09T17:13:00Z";
 export interface StillLiveSpan { mint: string; symbol: string; from: string; to: string; fdvShown: number | null; fdvNow: number | null; nowAt: number | null }
-let liveHistory: { at: number; spans: StillLiveSpan[] } | null = null;
 
 export interface LiveCand { mint: string; symbol: string; finishedAt: number; scannedAt: number; priceT0: number | null; holdersT0: number | null; holdersOnChain: number }
 type DaySnap = { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; volume24hUsd?: number | null };
@@ -253,7 +254,7 @@ export function liveSpans(days: string[], cands: LiveCand[], snapOf: (mint: stri
  * in that snapshot. Consecutive days with the same token form one span. No API calls.
  */
 export function stillLiveHistory(): StillLiveSpan[] {
-  if (liveHistory && Date.now() - liveHistory.at < 30 * 60_000) return liveHistory.spans;
+  if (DS.liveHistory && Date.now() - DS.liveHistory.at < 30 * 60_000) return DS.liveHistory.spans;
   const d = getDb();
   const days = (d.prepare("SELECT DISTINCT day FROM snapshots WHERE day >= ? AND day GLOB '[0-9][0-9][0-9][0-9]-*' ORDER BY day").all(STILL_LIVE_SINCE) as { day: string }[]).map((x) => x.day);
   type Snap = { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; volume24hUsd?: number | null };
@@ -275,6 +276,6 @@ export function stillLiveHistory(): StillLiveSpan[] {
     s.fdvNow = now?.fdvUsd ?? null;
     s.nowAt = now?.takenAt ?? null;
   }
-  liveHistory = { at: Date.now(), spans };
+  DS.liveHistory = { at: Date.now(), spans };
   return spans;
 }

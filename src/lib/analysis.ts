@@ -1,6 +1,6 @@
 // The pre-registered study (docs/PREREG.md): exposure at T0, outcomes at 1/3/5/7 days, H1 and H2.
 // Data collection runs in jobs.ts; computeStudy() is pure over what is stored, so /report updates itself.
-import { getDb, kvGet } from "./db";
+import { cacheGet, cacheSet, getDb, kvGet } from "./db";
 import { cg } from "./coingecko";
 import { addressProfile, firstFunding, ownerBalance } from "./solana";
 import { evidenceFromCache } from "./evidence";
@@ -714,7 +714,7 @@ function caches(): StudyCaches {
 /** Cheap fingerprint of the stored study data: changes whenever a snapshot, outcome or H2 row is added. */
 export function studyDataKey(): string {
   const r = getDb().prepare("SELECT COUNT(*) AS n, MAX(taken_at) AS t FROM snapshots").get() as { n: number; t: number | null };
-  return `${r.n}:${r.t ?? 0}${STUDY_DRY_RUN ? ":dry" : ""}`;
+  return `${r.n}:${r.t ?? 0}${STUDY_DRY_RUN ? `:dry${process.env.HX_DRY_SLOT ?? ""}` : ""}`;
 }
 /** Readers recompute inline only if the tick has not refreshed for this long (tick stopped or jobs off). */
 const READER_MAX_AGE_MS = 2 * 60 * 60_000;
@@ -725,24 +725,90 @@ const READER_MAX_AGE_MS = 2 * 60 * 60_000;
  * result (Addendum 9-dic §2). A reader recomputes only on the first request after a restart, or when the
  * cached value is stale (older than 2 h and the stored data changed since).
  */
+// Last computed values are kept in SQLite (Addendum 11-dic (d) §2): after a restart the first visit is served
+// from them at once instead of waiting ~20 s for computeStudy(); if the stored data changed since, a recompute
+// is scheduled right after that response.
+const PERSIST_TTL = 30 * 24 * 3600_000;
+function persist(name: string, entry: { at: number; key: string; value: unknown }) {
+  try {
+    cacheSet(`studycache:${name}`, entry, PERSIST_TTL);
+  } catch {
+    /* a failed write only costs a slower first visit after the next restart */
+  }
+}
+function persisted<T>(name: string): { at: number; key: string; value: T } | null {
+  try {
+    return cacheGet<{ at: number; key: string; value: T }>(`studycache:${name}`, true)?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+function scheduleRefresh() {
+  const g = globalThis as unknown as { __hxStudyRefreshScheduled?: boolean };
+  if (g.__hxStudyRefreshScheduled) return;
+  g.__hxStudyRefreshScheduled = true;
+  setTimeout(() => {
+    g.__hxStudyRefreshScheduled = false;
+    try {
+      refreshStudyCaches((m) => console.log(`[study] ${m} (after serving the stored copy)`));
+    } catch (e) {
+      console.error(`[study] refresh after restart failed: ${(e as Error).message}`);
+    }
+  }, 2_000);
+}
+/**
+ * After a restart (empty memory): load every stored copy at once. If they were all made from the data stored now,
+ * they are current and nothing is recomputed; otherwise they are served while a recompute runs right after.
+ */
+function warmAll() {
+  const g = globalThis as unknown as { __hxStudyWarmed?: boolean };
+  if (g.__hxStudyWarmed) return;
+  g.__hxStudyWarmed = true;
+  const C = caches();
+  const engines = ["v1", "v1.1", "v1.2"] as EngineVersion[];
+  const st = engines.map((e) => [e, persisted<StudyValue>(`study-${e}`)] as const);
+  const ex = persisted<ReturnType<typeof computeExploratory>>("exploratory");
+  for (const [e, p] of st) if (p && !C.study.has(e)) C.study.set(e, p);
+  if (ex && !C.exploratory) C.exploratory = ex;
+  const key = studyDataKey();
+  const all = [...st.map(([, p]) => p), ex];
+  if (all.every((p) => p && p.key === key)) {
+    if (!C.key) C.key = key;
+    const now = Date.now();
+    for (const [e] of st) C.study.get(e)!.at = now; // same data, same result: fresh for the hourly rule
+    C.exploratory!.at = now;
+  } else if (all.some(Boolean)) scheduleRefresh();
+}
+const refreshPending = () => !!(globalThis as { __hxStudyRefreshScheduled?: boolean }).__hxStudyRefreshScheduled;
+
 export function cachedStudy(engine: EngineVersion = "v1") {
+  warmAll();
   const c = caches().study.get(engine);
+  if (c && refreshPending()) return c.value; // stored copy: served while the scheduled recompute runs
   if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
   const key = studyDataKey();
   const value = computeStudy(engine);
-  caches().study.set(engine, { at: Date.now(), key, value });
+  const entry = { at: Date.now(), key, value };
+  caches().study.set(engine, entry);
+  persist(`study-${engine}`, entry);
   return value;
 }
 
 /** Recompute study + exploratory when new stored rows arrived, or at least hourly. Called by the jobs tick. */
 export function refreshStudyCaches(log: (s: string) => void = () => {}): void {
+  warmAll();
   const C = caches();
   const key = studyDataKey();
   const oldest = Math.min(...(["v1", "v1.1", "v1.2"] as EngineVersion[]).map((e) => C.study.get(e)?.at ?? 0), C.exploratory?.at ?? 0);
   if (key === C.key && Date.now() - oldest < 60 * 60_000) return;
   const t = Date.now();
-  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) C.study.set(e, { at: Date.now(), key, value: computeStudy(e) });
+  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) {
+    const entry = { at: Date.now(), key, value: computeStudy(e) };
+    C.study.set(e, entry);
+    persist(`study-${e}`, entry);
+  }
   C.exploratory = { at: Date.now(), key, value: computeExploratory() };
+  persist("exploratory", C.exploratory);
   C.key = key;
   log(`study caches recomputed in ${Date.now() - t} ms`);
 }
@@ -853,9 +919,12 @@ export function computeExploratory() {
 
 export function cachedExploratory() {
   const C = caches();
+  warmAll();
   const c = C.exploratory;
+  if (c && refreshPending()) return c.value;
   if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
   const key = studyDataKey();
   C.exploratory = { at: Date.now(), key, value: computeExploratory() };
+  persist("exploratory", C.exploratory);
   return C.exploratory.value;
 }

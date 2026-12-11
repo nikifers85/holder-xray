@@ -528,3 +528,31 @@ Créditos de RPC que gastan al día los jobs del estudio, tope diario, y cuánto
 Conserva ../hx-prodcopy/ hasta la entrega para repetir el ensayo. No la subas a ningún sitio.
 
 Informe final en español: fonemas de s3b-b y s4-e, duración de las dos variantes y del corte para X, tokens vivos y Deep X-ray lanzados, y los números del punto 3.
+
+## Addendum 11-dic (d)
+
+El motor y los tests registrados siguen congelados. Despliega solo fuera de 10:53–12:53 UTC. Revisado desde fuera lo del (c): vídeo, corte para X, fonemas y producción están bien. Queda preparar el día de entrega y la semana del jurado.
+
+### 1. Que nada opcional tumbe la ejecución del 14-dic
+- Si x-cut.mp4 supera su límite, `npm run video` no termina con error: el vídeo completo, la miniatura, el teaser y run.json se generan igual, el corte se rehace sin la escena 3b y el aviso sale al final. Límite del corte: 139 s (X admite 140).
+- Lo mismo para el GIF, las capturas y el teaser: un fallo ahí se avisa al final y no impide el vídeo completo.
+- Pruébalo con VIDEO_DRY_RUN=1 forzando un texto final más largo.
+
+### 2. Despliegues
+- Los commits que solo tocan README.md, SUBMISSION.md, docs/ o video/ no redespliegan la app (watch paths de Railway). Compruébalo con un commit de prueba en docs/.
+- Cada despliegue deja la web unos segundos caída y después recalcula las cachés durante unos 22 s. Dime cuánto tardan la portada y /report en la primera visita tras un reinicio. Si es más de 3 s, que sirvan la última caché guardada mientras se recalcula.
+
+### 3. Capturas
+La ejecución real regenera docs/screens (home, report, token y bags a 1440 y 390; hoy son del 9-dic) y añade docs/screens/og-home.png con la tarjeta OG de la portada.
+
+### 4. Vídeo, escena 6
+- El rótulo dice "CoinGecko on-chain API · 15 endpoints in the code", pero 2 de los 15 son de /coins. Pon "CoinGecko API · 15 endpoints in the code · 13 on-chain".
+- La mitad derecha del cuadro queda vacía los 19 s. Usa el ancho completo: CoinGecko a la izquierda y Solana RPC a la derecha.
+
+### 5. Números para la semana del jurado (no cambies nada)
+- CoinGecko: llamadas gastadas este mes, límite del plan, llamadas de un escaneo nuevo de 100 carteras y cuántos escaneos nuevos caben al día.
+- Deep X-ray: quién puede lanzarlo (cualquier visitante o solo los jobs), si se guarda por token y qué ve el visitante si el tope de RPC se agota a mitad.
+- Escaneo nuevo: duración p50 y p90 de los últimos del log y qué la limita (peticiones por segundo de RPC, CoinGecko u otra cosa).
+- Qué ve un visitante que pega un token nuevo cuando el tope diario de RPC ya está agotado.
+
+Informe final en español: resultado de las pruebas de 1 y 2 y los números de 5.

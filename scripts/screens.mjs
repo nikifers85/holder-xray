@@ -1,25 +1,40 @@
-// Screenshots of production for the README (read-only). Run: node scripts/screens.mjs
+// Screenshots of production for the README (read-only): home, token, report and bags at 390 and 1440 px, plus the
+// share cards. Run alone with `node scripts/screens.mjs`; `npm run video` (real run) calls takeScreens() too
+// (Addendum 11-dic (d) §3).
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
-const BASE = process.env.E2E_BASE_URL || "https://holder-xray.up.railway.app";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
 const UBF = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
-const pages = [["home", "/"], ["token-sinp3F", `/t/${UBF}`], ["report", "/report"], ["bags", "/bags"]];
-const browser = await chromium.launch();
-for (const [w, h] of [[390, 844], [1440, 900]]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w === 390 ? 2 : 1 });
-  const page = await ctx.newPage();
-  for (const [name, path] of pages) {
-    await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 90_000 });
-    if (name === "bags") {
-      await page.getByRole("button", { name: "Try an example wallet" }).click();
-      await page.locator("table tbody tr").first().waitFor({ timeout: 60_000 });
+
+export async function takeScreens({ base = process.env.E2E_BASE_URL || "https://holder-xray.up.railway.app", dir = "docs/screens", log = console.log } = {}) {
+  const pages = [["home", "/"], ["token-sinp3F", `/t/${UBF}`], ["report", "/report"], ["bags", "/bags"]];
+  const browser = await chromium.launch();
+  try {
+    for (const [w, h] of [[390, 844], [1440, 900]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w === 390 ? 2 : 1 });
+      const page = await ctx.newPage();
+      for (const [name, path] of pages) {
+        await page.goto(base + path, { waitUntil: "networkidle", timeout: 90_000 });
+        if (name === "bags") {
+          await page.getByRole("button", { name: "Try an example wallet" }).click();
+          await page.locator("table tbody tr").first().waitFor({ timeout: 60_000 });
+        }
+        await page.screenshot({ path: join(dir, `${name}-${w}.png`), fullPage: false });
+        log(`screens: ${name}-${w}.png`);
+      }
+      await ctx.close();
     }
-    await page.screenshot({ path: `docs/screens/${name}-${w}.png`, fullPage: false });
-    console.log("saved", name, w);
+  } finally {
+    await browser.close();
   }
-  await ctx.close();
+  for (const [file, path] of [["og-token-sinp3F.png", `/t/${UBF}/opengraph-image`], ["og-home.png", "/opengraph-image"]]) {
+    const res = await fetch(base + path);
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    await writeFile(join(dir, file), Buffer.from(await res.arrayBuffer()));
+    log(`screens: ${file}`);
+  }
 }
-await browser.close();
-const og = await fetch(`${BASE}/t/${UBF}/opengraph-image`);
-await writeFile("docs/screens/og-token-sinp3F.png", Buffer.from(await og.arrayBuffer()));
-console.log("saved og", og.status);
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await takeScreens();

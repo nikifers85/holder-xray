@@ -300,7 +300,7 @@ function v5(f) {
 // Scene 6 (Addendum 11-dic (c) §1.4): the real routes (abbreviated as in the README), in the order the voice names
 // them, each with its use; the count is the CoinGecko endpoint templates the code calls.
 const v6 = (f) => [{
-  at: 0, type: "sources", nCg: f.cgEndpoints?.length ?? null,
+  at: 0, type: "sources", nCg: f.cgEndpoints?.length ?? null, nOnchain: f.cgEndpoints?.filter((e) => e.startsWith("/onchain/")).length ?? null,
   cg: [
     ["tokens/{mint}/top_holders (PnL)", "who bought, at what cost", "top holders"],
     ["wallets/{wallet}/transfers", "how tokens arrived and left", "wallet transfers"],

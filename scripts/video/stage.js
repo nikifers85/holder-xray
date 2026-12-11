@@ -379,21 +379,27 @@
     };
   }
 
+  // Scene 6 (11-dic (c) §1.4, (d) §4): full width, CoinGecko on the left and Solana RPC on the right; each route
+  // appears as the voice names it, its use under it.
   function sourcesCard(v, box) {
     const dur = v.end - v.start;
     const { inner } = cardShell(box);
     const ti = el("div", "kicker", "Under the hood", inner);
+    const cols = el("div", "row", undefined, inner);
+    Object.assign(cols.style, { alignItems: "flex-start", gap: "80px", marginTop: "22px" });
+    const col = (flex) => { const c = el("div", undefined, undefined, cols); Object.assign(c.style, { flex, minWidth: "0" }); return c; };
+    const left = col("1.35"), right = col("1");
+    const head = (html, parent) => { const e = el("div", "h1", html, parent); Object.assign(e.style, { fontSize: "46px", marginTop: "0" }); return e; };
     const row = (path, use, parent) => {
-      const e = el("div", "item", `<span class="mono teal">${esc(path)}</span> <span class="mute">· ${esc(use)}</span>`, parent);
-      Object.assign(e.style, { fontSize: "36px", marginTop: "4px", padding: "8px 0", whiteSpace: "nowrap" });
+      const e = el("div", "item", `<div class="mono teal" style="white-space:nowrap">${esc(path)}</div><div class="mute" style="font-size:30px">${esc(use)}</div>`, parent);
+      Object.assign(e.style, { fontSize: "34px", padding: "10px 0", lineHeight: "1.25" });
       return e;
     };
-    const cgHead = el("div", "h1", `CoinGecko on-chain API${v.nCg ? ` <span class="mute" style="font-size:36px">· ${v.nCg} endpoints in the code</span>` : ""}`, inner);
-    Object.assign(cgHead.style, { fontSize: "46px", marginTop: "14px" });
-    const cg = v.cg.map(([p, u]) => row(p, u, inner));
-    const rpcHead = el("div", "h1", "Solana RPC", inner);
-    Object.assign(rpcHead.style, { fontSize: "46px", marginTop: "24px" });
-    const rpc = v.rpc.map(([p, u]) => row(p, u, inner));
+    const counts = v.nCg ? ` <span class="mute" style="font-size:32px">· ${v.nCg} endpoints in the code${v.nOnchain ? ` · ${v.nOnchain} on-chain` : ""}</span>` : "";
+    const cgHead = head(`CoinGecko API${counts}`, left);
+    const cg = v.cg.map(([p, u]) => row(p, u, left));
+    const rpcHead = head("Solana RPC", right);
+    const rpc = v.rpc.map(([p, u]) => row(p, u, right));
     const tCg = v.cg.map((_, i) => mark(v, `cg${i}`, 0.6 + i * 1.6));
     const tRpcHead = mark(v, "rpc", dur * 0.7);
     const tRpc = v.rpc.map((_, i) => mark(v, `rpc${i}`, tRpcHead + 0.3 + i * 1.2));
@@ -401,7 +407,7 @@
       zoomCard(inner, lt, dur);
       appear(ti, lt, 0.05); appear(cgHead, lt, 0.2);
       cg.forEach((e, i) => appear(e, lt, tCg[i] - 0.15, 0.4, 16));
-      appear(rpcHead, lt, tRpcHead - 0.3);
+      appear(rpcHead, lt, 0.35); // both headings from the start: the frame is never half empty
       rpc.forEach((e, i) => appear(e, lt, tRpc[i] - 0.15, 0.4, 16));
       setCursor(0, 0, false);
     };

@@ -126,7 +126,9 @@ if ((process.env.VIDEO_SKIP_CAPTURE || reuse) && existsSync(join(OUT, "shots", "
 const shots = shotsInfo.shots;
 
 // Narration: per scene, per sentence. Overrides: video/voice/<segment-id>.wav or video/voice/<scene-id>.wav.
-const plan = scenes.map((sc) => ({ sc, segs: sc.narration(facts).map((s) => ({ ...s })) })).filter((p) => p.segs.length); // a scene without data says nothing and is left out
+const plan = scenes.map((sc) => ({ sc, segs: sc.narration(facts).map((s) => ({ ...s })) })).filter((p) => p.segs.length);
+// Rehearsal only (11-dic (d) §1): VIDEO_TEST_EXTRA appends a sentence to scene 5, to test a longer final text.
+if (DRY && process.env.VIDEO_TEST_EXTRA) plan.find((p) => p.sc.id === "s5")?.segs.push({ id: "s5-x", text: process.env.VIDEO_TEST_EXTRA }); // a scene without data says nothing and is left out
 const ttsJobs = [];
 for (const { sc, segs } of plan) {
   const sceneOverride = join(VOICE_OVERRIDES, `${sc.id}.wav`);
@@ -230,19 +232,42 @@ mux({ video: join(OUT, "video-only.mp4"), audio: join(OUT, "narration.wav"), fil
 const finalDur = ffprobeDuration(join(OUT, "holder-xray-demo.mp4"));
 log(`holder-xray-demo.mp4: ${finalDur.toFixed(2)} s ${finalDur <= MAX_SECONDS + 0.5 ? "(OK)" : "(TOO LONG)"}`);
 
-// Cut for X (Addendum 11-dic (c) §1.6): scenes 1–5 and the close, without scenes 6 and 7; X without Premium takes 2:20.
-{
-  const X_MAX = 138; // 2:18
-  const s6 = sceneTimes.find((x) => x.id === "s6"), s8 = sceneTimes.find((x) => x.id === "s8");
-  if (s6 && s8) {
-    const parts = [[0, s6.start], [s8.start, finalDur]];
-    const f = parts.map(([a, b], i) => `[0:v]trim=${a.toFixed(3)}:${b.toFixed(3)},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`).join(";") + `;[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]`;
-    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
-    const xd = ffprobeDuration(join(OUT, "x-cut.mp4"));
-    log(`x-cut.mp4: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : "(TOO LONG for X without Premium: 2:18 max)"}`);
-    if (xd > X_MAX) process.exitCode = 1;
+// Optional outputs (Addendum 11-dic (d) §1): none of them may stop the run. A failure is collected and reported at
+// the end; the full video, run.json and every other output are still written.
+const warnings = [];
+// Rehearsal only: VIDEO_FAIL_TEST=gif,teaser,screens forces those optional steps to fail (before they write anything).
+const failTest = (name) => DRY && (process.env.VIDEO_FAIL_TEST || "").split(",").includes(name);
+async function optional(name, fn) {
+  try {
+    await fn();
+  } catch (e) {
+    warnings.push(`${name}: ${(e && e.message ? e.message : String(e)).split("\n")[0]}`);
+    log(`WARNING ${name} failed: ${e && e.message ? e.message.split("\n")[0] : e}`);
   }
 }
+
+// Cut for X (11-dic (c) §1.6, (d) §1): scenes 1–5 and the close, without scenes 6 and 7. X without Premium takes 2:20;
+// limit 139 s. Over it, the cut is made again without scene 3b; still over it, a warning.
+const X_MAX = Number(process.env.VIDEO_X_MAX || 139);
+await optional("x-cut", async () => {
+  const sc = (id) => sceneTimes.find((x) => x.id === id);
+  const s6 = sc("s6"), s8 = sc("s8"), s3b = sc("s3b");
+  if (!s6 || !s8) throw new Error("scenes 6 or 8 missing");
+  const cut = (parts) => {
+    const f = parts.map(([a, b], i) => `[0:v]trim=${a.toFixed(3)}:${b.toFixed(3)},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`).join(";") +
+      `;${parts.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${parts.length}:v=1:a=1[v][a]`;
+    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
+    return ffprobeDuration(join(OUT, "x-cut.mp4"));
+  };
+  let xd = cut([[0, s6.start], [s8.start, finalDur]]);
+  log(`x-cut.mp4: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : `(over ${X_MAX} s: cutting again without scene 3b)`}`);
+  if (xd > X_MAX && s3b) {
+    xd = cut([[0, s3b.start], [s3b.end, s6.start], [s8.start, finalDur]]);
+    warnings.push(`x-cut: over ${X_MAX} s with all of scenes 1–5; made again without scene 3b: ${xd.toFixed(2)} s`);
+    log(`x-cut.mp4 without scene 3b: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : "(STILL TOO LONG)"}`);
+  }
+  if (xd > X_MAX) throw new Error(`${xd.toFixed(2)} s, over ${X_MAX} s even without scene 3b`);
+});
 
 // ---------- key frames ----------
 rmSync(join(OUT, "frames"), { recursive: true, force: true });
@@ -259,12 +284,12 @@ const frameAt = [
 ];
 for (const [name, at] of frameAt) {
   if (at === undefined || at === null) continue;
-  run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-ss", at.toFixed(2), "-i", join(OUT, "holder-xray-demo.mp4"), "-frames:v", "1", join(OUT, "frames", `${name}.png`)]);
+  await optional(`key frame ${name}`, async () => run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-ss", at.toFixed(2), "-i", join(OUT, "holder-xray-demo.mp4"), "-frames:v", "1", join(OUT, "frames", `${name}.png`)]));
 }
 log(`key frames in ${join(OUT, "frames")}`);
 
 // ---------- thumbnail: the contrast (checker figures in grey vs the entity in orange, with the graph), 11-dic §1.4 ----------
-{
+await optional("thumbnail", async () => {
   const tv = thumbVisual(facts);
   if (shots[tv.shot]) {
     const dir = join(OUT, "thumb-tmp");
@@ -275,13 +300,15 @@ log(`key frames in ${join(OUT, "frames")}`);
     run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(dir, `t${at.toFixed(1).padStart(6, "0")}.png`), "-vf", "scale=1280:720:flags=lanczos", join(OUT, "thumbnail.png")]);
     rmSync(dir, { recursive: true, force: true });
     log("thumbnail.png 1280x720");
-  }
-}
+  } else throw new Error(`shot ${tv.shot} missing`);
+});
 
-if (process.env.VIDEO_ONLY !== "main" && !DRY) { // the GIF goes to docs/screens: never from a rehearsal
-  // ---------- GIF of scene 2 (entity map drawing) ----------
-  const g = pickVis("s2", "graph")[0];
-  if (g) {
+if (process.env.VIDEO_ONLY !== "main") {
+  // ---------- GIF of scene 2 (entity map drawing); it goes to docs/screens: never from a rehearsal ----------
+  if (!DRY || failTest("gif")) await optional("reveal.gif", async () => {
+    if (failTest("gif")) throw new Error("forced failure (VIDEO_FAIL_TEST)");
+    const g = pickVis("s2", "graph")[0];
+    if (!g) throw new Error("no entity-map visual in scene 2");
     const gifLen = Math.min(7.5, Math.max(6, g.end - g.start));
     const gif = join(ROOT, "docs", "screens", "reveal.gif");
     for (const [w, fps] of [[800, 12], [720, 10], [640, 10]]) {
@@ -291,14 +318,27 @@ if (process.env.VIDEO_ONLY !== "main" && !DRY) { // the GIF goes to docs/screens
       log(`reveal.gif ${w}px ${fps} fps: ${mb.toFixed(2)} MB`);
       if (mb <= 5) break;
     }
-  }
+  });
   // ---------- teaser: 1080×1080, scenes 1–3, no voice, big text ----------
-  const { data } = teaserData();
-  log(`rendering teaser (${data.duration.toFixed(1)} s)`);
-  await renderFrames({ out: OUT, data, file: join(OUT, "teaser.mp4") });
-  log(`teaser.mp4: ${ffprobeDuration(join(OUT, "teaser.mp4")).toFixed(2)} s`);
+  await optional("teaser", async () => {
+    if (failTest("teaser")) throw new Error("forced failure (VIDEO_FAIL_TEST)");
+    const { data } = teaserData();
+    log(`rendering teaser (${data.duration.toFixed(1)} s)`);
+    await renderFrames({ out: OUT, data, file: join(OUT, "teaser.mp4") });
+    log(`teaser.mp4: ${ffprobeDuration(join(OUT, "teaser.mp4")).toFixed(2)} s`);
+  });
+  // ---------- README screenshots + home share card (11-dic (d) §3); production only ----------
+  if (!DRY || failTest("screens")) await optional("docs/screens", async () => {
+    if (failTest("screens")) throw new Error("forced failure (VIDEO_FAIL_TEST)");
+    const { takeScreens } = await import("../screens.mjs");
+    await takeScreens({ base: facts.base, dir: join(ROOT, "docs", "screens"), log });
+  });
 }
 
 const capReq = shotsInfo.requests?.length ?? 0;
-writeFileSync(join(OUT, "run.json"), JSON.stringify({ at: new Date().toISOString(), duration: finalDur, voice: VOICE, requests: { facts: facts.requests.length, capture: capReq }, live: facts.live?.mint ?? null }, null, 2));
+writeFileSync(join(OUT, "run.json"), JSON.stringify({ at: new Date().toISOString(), duration: finalDur, voice: VOICE, requests: { facts: facts.requests.length, capture: capReq }, live: facts.live?.mint ?? null, warnings }, null, 2));
 log(`done. requests to ${facts.base} this run: ${facts.requests.length} (facts) + ${capReq} (capture, incl. static assets)`);
+if (warnings.length) {
+  console.log(`\nWARNINGS (${warnings.length}): optional outputs, the full video is done`);
+  for (const w of warnings) console.log(`  - ${w}`);
+}
