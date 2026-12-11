@@ -6,6 +6,9 @@ import { holderAxis } from "./payload";
 import { sinceScan } from "./since";
 
 // Shared 1200x630 card frame for the Open Graph images (token page, home, /report).
+/** Font size for the study sentence on a card: smaller as it grows, so 5 significant tests still fit (11-dic dry run). */
+export const ogSentenceSize = (text: string | null | undefined) => (!text ? 28 : text.length > 330 ? 21 : text.length > 250 ? 24 : 28);
+
 export const OG_SIZE = { width: 1200, height: 630 };
 export const C = { bg: "#06080c", text: "#e6edf6", mute: "#a3afc2", ray: "#5ef2d6", hidden: "#ffb547", line: "#1c2636", panel: "#0c1118" };
 

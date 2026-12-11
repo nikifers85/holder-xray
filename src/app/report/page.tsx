@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Attribution } from "@/components/Attribution";
 import { getDb } from "@/lib/db";
-import { cachedExploratory, cachedStudy, HORIZONS, STUDY_DRY_RUN } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy, dryRunSource, HORIZONS } from "@/lib/analysis";
 import { ALPHA, decileDeaths, pFmt, pIs, registeredResults, summarySentence } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
 import { median } from "@/lib/stats";
@@ -183,8 +183,8 @@ export default function ReportPage() {
               concentration; G5 = above the 80th percentile).</p>
             <div className="mt-3 space-y-4">
               {s.horizons.map((hz) => (
-                <div key={hz.h} className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
-                  <p className="font-semibold">{hz.h} day{hz.h > 1 ? "s" : ""}{hz.h === 7 ? " (primary)" : ""}</p>
+                <div key={hz.h} data-horizon={hz.h} data-ready={hz.ready ? "1" : "0"} className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+                  <p className="font-semibold">{hz.h} day{hz.h > 1 ? "s" : ""}{hz.h === 7 ? " (primary)" : ""}{hz.h === 7 && dryRunSource() !== null ? ` · DRY RUN (${dryRunSource()}-day data)` : ""}</p>
                   {!hz.ready ? (
                     <p className="mt-1 text-sm text-mute">Available after {due(hz.h)}.</p>
                   ) : (
@@ -386,12 +386,12 @@ function FinalTable({ s, s12, ready, due }: { s: StudyT; s12: StudyT; ready: boo
 }
 
 type Ex = ReturnType<typeof cachedExploratory>;
-function DeathCell({ d }: { d: { deaths: number; known: number } }) {
-  return <>{d.known ? `${d.deaths}/${d.known}` : "—"}</>;
+function DeathCell({ d, h }: { d: { deaths: number; known: number }; h: number }) {
+  return <td className="text-right" data-ex-h={h} data-known={d.known}>{d.known ? `${d.deaths}/${d.known}` : "—"}</td>;
 }
-function ExTable({ title, groups, statLabel, fmt }: { title: string; groups: Ex["e1"]["deciles"]; statLabel?: string; fmt?: (x: number) => string }) {
+function ExTable({ id, title, groups, statLabel, fmt }: { id: string; title: string; groups: Ex["e1"]["deciles"]; statLabel?: string; fmt?: (x: number) => string }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+    <div data-ex={id} className="overflow-x-auto rounded-2xl border border-line bg-panel p-4">
       <p className="font-semibold">{title}</p>
       <table className="mt-2 w-full text-[15px]">
         <thead className="text-left text-sm text-mute">
@@ -402,7 +402,7 @@ function ExTable({ title, groups, statLabel, fmt }: { title: string; groups: Ex[
             <tr key={g.label} className="border-t border-line">
               <td className="py-1.5 font-sans">{g.label}</td><td className="text-right">{g.n}</td>
               {statLabel && <td className="text-right">{g.stat === null ? "—" : fmt ? fmt(g.stat) : g.stat.toFixed(1)}</td>}
-              <td className="text-right"><DeathCell d={g.d1} /></td><td className="text-right"><DeathCell d={g.d3} /></td><td className="text-right"><DeathCell d={g.d5} /></td><td className="text-right"><DeathCell d={g.d7} /></td>
+              <DeathCell d={g.d1} h={1} /><DeathCell d={g.d3} h={3} /><DeathCell d={g.d5} h={5} /><DeathCell d={g.d7} h={7} />
             </tr>
           ))}
         </tbody>
@@ -436,11 +436,11 @@ function Exploratory({ ex, due }: { ex: Ex; due: string }) {
         </table>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <ExTable title="E1 · Deaths by decile of naive top-10 (D10 = most concentrated)" groups={ex.e1.deciles} statLabel="Median naive top-10 %" />
+        <ExTable id="E1" title="E1 · Deaths by decile of naive top-10 (D10 = most concentrated)" groups={ex.e1.deciles} statLabel="Median naive top-10 %" />
         <div className="space-y-4">
-          <ExTable title={`E2 · "Uniform balances": ≥ 20 of the top-40 person wallets within ±1% of one balance (CoinGecko at T0)`} groups={ex.e2.groups} />
-          <ExTable title="E3 · Deaths by tercile of top-40 wallets with no DEX buys (CoinGecko PnL)" groups={ex.e3.terciles} statLabel="Median share" fmt={(x) => `${(x * 100).toFixed(0)}%`} />
-          <ExTable title="E4 · Synthetic holder bases under engine v1.2" groups={ex.e4.groups} />
+          <ExTable id="E2" title={`E2 · "Uniform balances": ≥ 20 of the top-40 person wallets within ±1% of one balance (CoinGecko at T0)`} groups={ex.e2.groups} />
+          <ExTable id="E3" title="E3 · Deaths by tercile of top-40 wallets with no DEX buys (CoinGecko PnL)" groups={ex.e3.terciles} statLabel="Median share" fmt={(x) => `${(x * 100).toFixed(0)}%`} />
+          <ExTable id="E4" title="E4 · Synthetic holder bases under engine v1.2" groups={ex.e4.groups} />
         </div>
       </div>
     </section>
@@ -495,6 +495,7 @@ function ControlReview({ rows12, rows1 }: { rows12: StudyT["rows"]; rows1: Study
 /** Final results in sentences: fills itself once the 7-day outcome exists (14 Dec ~11:53 UTC). */
 function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
   const ready = !!s.horizons.find((h) => h.h === 7)?.ready;
+  const dry = dryRunSource();
   if (!ready) {
     return (
       <section id="results" className="rounded-2xl border border-line bg-panel p-6">
@@ -508,10 +509,10 @@ function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
   const summary = summarySentence(s, ex);
   const ft = s.tests.h1FisherTies;
   return (
-    <section id="results" className={`rounded-2xl border p-6 ${STUDY_DRY_RUN ? "border-dashed border-hidden" : "border-ray-dim bg-panel"}`}>
-      {STUDY_DRY_RUN && (
+    <section id="results" className={`rounded-2xl border p-6 ${dry !== null ? "border-dashed border-hidden" : "border-ray-dim bg-panel"}`}>
+      {dry !== null && (
         <p role="status" className="mb-3 rounded-lg bg-hidden/15 px-3 py-2 text-[15px] font-semibold text-hidden">
-          DRY RUN: 1-day outcomes placed in the 7-day slot to test this section locally. Not the study result and never published.
+          DRY RUN: {dry}-day outcomes placed in the 7-day slot to test this section locally. Not the study result and never published.
         </p>
       )}
       <p className="text-sm uppercase tracking-[0.18em] text-ray">Final results · 7 days · registered engine v1</p>

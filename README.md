@@ -24,8 +24,13 @@ established tokens as a control):
   $283M FDV. X-Ray sees **39 of 39 top wallets: one entity**, each funded with its first SOL between
   15:33:31 and 15:34:46 UTC on 9 Nov 2026 (75 seconds) through a separate relay wallet; none bought on a DEX.
   Two days after the scan, CoinGecko reported an FDV under $2,000 and about 50 holders.
+- It happened again, with `$USOV` (`FBZjKf…Vtgppump`, also 39 of 39 top wallets in one entity). Scanned on
+  7 Dec 2026 at an FDV of $98.9M. On 9 Dec this site's home page started showing it as *still live*
+  (deploy `b4b2126`, 17:13 UTC), at the day's FDV of $141.6M; the 10 Dec snapshot had $173.1M. The 11 Dec snapshot
+  (00:02 UTC) had **$2.51M, down 98% in two days**. The home page now lists every token the row has shown,
+  with its valuation then and now (CoinGecko daily snapshots).
 - Beyond the top 40 (*Deep X-ray*, a sample estimate, not part of the study): on `$USOV`
-  (`FBZjKf…Vtgppump`), still trading, a checker sees a top 10 of 0.8% with 2,716 holders; X-Ray sees 39 of 39 top
+  (`FBZjKf…Vtgppump`), then still trading, a checker sees a top 10 of 0.8% with 2,716 holders; X-Ray sees 39 of 39 top
   wallets in one entity, and **an estimated 94–100% of 2,729 smaller holders share a first funder** (59 of 60
   sampled wallets traced, 95% interval; run on 9 Dec 2026). The token page shows the same line in
   "What X-Ray sees".

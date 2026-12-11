@@ -40,15 +40,19 @@ export class RpcError extends Error {
   }
 }
 
-let lastStart = 0;
-let chain: Promise<void> = Promise.resolve();
+// One limiter per process, not per bundled copy of this module (Next.js loads it separately for the jobs,
+// the route handlers and the pages; Addendum 11-dic §0).
+const lim = (() => {
+  const g = globalThis as unknown as { __hxLimiter_sol?: { lastStart: number; chain: Promise<void> } };
+  return (g.__hxLimiter_sol ??= { lastStart: 0, chain: Promise.resolve() });
+})();
 function slot(): Promise<void> {
-  const next = chain.then(async () => {
-    const wait = lastStart + MIN_INTERVAL_MS - Date.now();
+  const next = lim.chain.then(async () => {
+    const wait = lim.lastStart + MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastStart = Date.now();
+    lim.lastStart = Date.now();
   });
-  chain = next.catch(() => {});
+  lim.chain = next.catch(() => {});
   return next;
 }
 

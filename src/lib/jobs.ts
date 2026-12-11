@@ -4,7 +4,8 @@ import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapsh
 import { loadReport, scanToken } from "./scan";
 import { ownerBalance } from "./solana";
 import { precomputeDeep } from "./deep";
-import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, pinBaseline, refreshStudyCaches } from "./analysis";
+import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, HORIZONS, pinBaseline, refreshStudyCaches } from "./analysis";
+import { unpaintedHorizons } from "./reportCheck";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
 // estimated spend reaches this cap (on-demand scans from users are not affected).
@@ -96,11 +97,31 @@ export async function tick() {
       await classifyExits([...first, ...mints.map((m) => m.mint).filter((m) => !first.includes(m))], log, Date.now() + 4 * 60_000);
     }
     refreshStudyCaches(log);
+    await checkReportPaints();
     if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => canSpend("background"), log);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);
   } finally {
     running = false;
+  }
+}
+
+/**
+ * Watchdog (Addendum 11-dic §0): once a horizon is more than 30 minutes past due (T0 + h days + 1 h), /report must
+ * paint it. Fetches the page from this same process, as a visitor would, and logs an error line if it does not.
+ */
+async function checkReportPaints(): Promise<void> {
+  const file = loadCohortFile();
+  if (!file) return;
+  const t0 = Date.parse(file.t0);
+  const overdue = HORIZONS.filter((h) => Date.now() > t0 + h * 86400_000 + 3600_000 + 30 * 60_000);
+  if (!overdue.length) return;
+  try {
+    const res = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}/report`, { signal: AbortSignal.timeout(60_000) });
+    const problems = res.ok ? unpaintedHorizons(await res.text(), [...overdue]) : [`/report HTTP ${res.status}`];
+    if (problems.length) console.error(`[jobs] ${new Date().toISOString()} ERROR /report does not paint overdue horizons: ${problems.join("; ")}`);
+  } catch (e) {
+    console.error(`[jobs] ${new Date().toISOString()} ERROR /report check failed: ${(e as Error).message}`);
   }
 }
 

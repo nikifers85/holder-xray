@@ -8,9 +8,9 @@ import { evaluate, loadView } from "@/lib/scan";
 import { holderAxis } from "@/lib/payload";
 import { entitiesOnTheMove, sinceScan, type EntitySince } from "@/lib/since";
 import { baselineReport, cachedExploratory, cachedStudy } from "@/lib/analysis";
-import { summarySentence } from "@/lib/verdicts";
-import { short, usd } from "@/lib/format";
-import { bestLiveExample, deepContext, deepResult } from "@/lib/deep";
+import { preliminarySentence, summarySentence } from "@/lib/verdicts";
+import { dayRange, fdvUsd, short, usd } from "@/lib/format";
+import { bestLiveExample, deepContext, deepResult, stillLiveHistory } from "@/lib/deep";
 import { deepRange } from "@/lib/deepLine";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         </div>
         <LiveExample />
         <StillLive />
+        <StillLiveHistory />
         {cohortRows.length > 0 && <StudyFigure rows={cohortRows} t0={cohort?.t0 ?? null} />}
         {rows.length > 0 && (
           <p className="mt-6 text-sm text-mute">
@@ -245,6 +246,34 @@ function StillLive() {
   );
 }
 
+/**
+ * What the "Still live" row showed before (Addendum 11-dic §2.1): the same rule replayed on each day's snapshot.
+ * The token on show now is left out; every earlier one is listed with the valuation it had that day and today.
+ */
+function StillLiveHistory() {
+  const current = bestLiveExample();
+  const spans = stillLiveHistory();
+  const past = spans.filter((s, i) => !(i === spans.length - 1 && s.mint === current));
+  if (!past.length) return null;
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-panel p-4" data-still-live-history>
+      <p className="text-sm uppercase tracking-[0.16em] text-mute">Earlier in this row</p>
+      <ul className="mt-2 space-y-1.5 text-[15px]">
+        {past.map((s) => (
+          <li key={`${s.mint}${s.from}`} className="num">
+            <Link href={`/t/${s.mint}`} className="font-sans font-semibold underline hover:text-ray">{s.symbol}</Link>{" "}
+            <span className="font-sans text-mute">shown as still live {dayRange(s.from, s.to)}, FDV</span> {fdvUsd(s.fdvShown)}{" "}
+            <span className="font-sans text-mute">that day</span> → <span className="text-hidden">{fdvUsd(s.fdvNow)}</span>
+            <span className="font-sans text-mute"> on {utc(s.nowAt)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-mute">Rebuilt from the daily CoinGecko snapshots with the rule that picks the row: a synthetic holder base with a Deep X-ray, not collapsed, most liquidity.</p>
+      <Attribution className="mt-1" />
+    </div>
+  );
+}
+
 /** Study figure: how many cohort tokens have how much of their top 40 linked (engine v1.2). */
 function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) {
   const buckets = [
@@ -257,6 +286,7 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
   const max = Math.max(...buckets.map((b) => b.n), 1);
   const synth = rows.filter((r) => r.synthetic).length;
   const final = t0 ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
+  const prelim = t0 && !final ? preliminarySentence(cachedStudy("v1")) : null;
   return (
     <div className="mt-8 rounded-2xl border border-line bg-panel2 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -272,6 +302,12 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
       {final && (
         <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]">
           {final} <Link href="/report#results" className="underline hover:text-ray">Results</Link>
+        </p>
+      )}
+      {prelim && (
+        <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]" data-study-line="preliminary">
+          <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs uppercase tracking-wider text-hidden">Preliminary · {prelim.h}-day</span>
+          {prelim.text} <Link href="/report" className="underline hover:text-ray">Report</Link>
         </p>
       )}
       <div className="mt-4 space-y-1.5" role="table" aria-label="Tokens by linked wallet share">

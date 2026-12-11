@@ -419,10 +419,22 @@ function t0Balance(mint: string, members: string[], report: Report): Record<stri
 }
 
 /**
- * Local dry run of the final-results section (Addendum 9-dic (vídeo y hilo) §3): STUDY_DRY_RUN=1 copies the 1-day
- * outcome into the 7-day slot. Refused where the study jobs run (production has RUN_JOBS=1), so it can never publish.
+ * Local dry run of the final-results section (Addendum 9-dic (vídeo y hilo) §3; 11-dic §0: dress rehearsal):
+ * STUDY_DRY_RUN=1 copies the latest stored horizon before 7 days (1, 3 or 5) into the 7-day slot, H2's 48 h → 7 d
+ * return included. Refused where the study jobs run (production has RUN_JOBS=1), so it can never publish; nothing
+ * is written to the database (the copy lives only in memory).
  */
 export const STUDY_DRY_RUN = process.env.STUDY_DRY_RUN === "1" && process.env.RUN_JOBS !== "1";
+/** The horizon standing in for 7 days in a dry run (latest one with stored outcomes), else null. */
+export function dryRunSource(): number | null {
+  if (!STUDY_DRY_RUN) return null;
+  for (const h of [...HORIZONS].reverse()) {
+    if (h === 7) continue;
+    const n = (getDb().prepare("SELECT COUNT(*) AS n FROM snapshots WHERE mint LIKE '%:outcome' AND day = ?").get(`h${h}`) as { n: number }).n;
+    if (n > 0) return h;
+  }
+  return null;
+}
 
 export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
   const file = loadCohortFile();
@@ -431,6 +443,7 @@ export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
   const entries = [...file.cohort, ...file.control];
   const reports = new Map(entries.map((e) => [e.mint, baselineReport(e.mint)] as const));
   const fam = tokenFamilies([...reports.values()].filter((r): r is Report => !!r), t0);
+  const dry = dryRunSource();
   return entries.map((e: CohortEntry) => {
     const r = reports.get(e.mint) || null;
     const ex = r ? exposureAsOf(r, t0, engine) : null;
@@ -451,12 +464,12 @@ export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
       const ents = engine === "v1" ? h2.entities : (ex?.entities || []).filter((x) => x.members.length >= 2).map((x) => ({ id: x.id, members: x.members }));
       h2Flag = h2FlagFor(ents, t0Balance(e.mint, ents.flatMap((x) => x.members), r), h2.balances);
     }
-    if (STUDY_DRY_RUN) {
-      // Local dry run of the final-results section only: the 1-day outcome stands in for the 7-day one.
-      ret.d7 = ret.d1;
-      dead.d7 = dead.d1;
+    if (dry !== null) {
+      // Local dry run only: the latest stored horizon stands in for the 7-day one.
+      ret.d7 = ret[`d${dry}`];
+      dead.d7 = dead[`d${dry}`];
     }
-    const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, "h7");
+    const o7 = getRow<OutcomeRow>(`${e.mint}:outcome`, dry !== null ? `h${dry}` : "h7");
     const p48 = getRow<{ price: number | null }>(`${e.mint}:p48`, "t48");
     const ret48to7 = o7?.price.price && p48?.price ? o7.price.price / p48.price - 1 : null;
     return {
@@ -680,30 +693,56 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
   };
 }
 
-const studyCache = new Map<EngineVersion, { at: number; value: ReturnType<typeof computeStudy> }>();
+/**
+ * Process-wide caches (Addendum 11-dic §0). Next.js bundles this module more than once: the jobs tick (loaded from
+ * instrumentation), the route handlers (API, OG cards) and the pages each get their own copy, so a module-level
+ * Map refreshed by the tick was never seen by /report, which kept the value computed at its first request
+ * (10 Dec, before the 3-day outcome). The caches live on globalThis, shared by every copy in the process.
+ */
+type StudyValue = ReturnType<typeof computeStudy>;
+type StudyCaches = {
+  study: Map<EngineVersion, { at: number; key: string; value: StudyValue }>;
+  exploratory: { at: number; key: string; value: ReturnType<typeof computeExploratory> } | null;
+  key: string;
+};
+function caches(): StudyCaches {
+  const g = globalThis as unknown as { __hxStudyCaches?: StudyCaches };
+  if (!g.__hxStudyCaches) g.__hxStudyCaches = { study: new Map(), exploratory: null, key: "" };
+  return g.__hxStudyCaches;
+}
+/** Cheap fingerprint of the stored study data: changes whenever a snapshot, outcome or H2 row is added. */
+export function studyDataKey(): string {
+  const r = getDb().prepare("SELECT COUNT(*) AS n, MAX(taken_at) AS t FROM snapshots").get() as { n: number; t: number | null };
+  return `${r.n}:${r.t ?? 0}${STUDY_DRY_RUN ? ":dry" : ""}`;
+}
+/** Readers recompute inline only if the tick has not refreshed for this long (tick stopped or jobs off). */
+const READER_MAX_AGE_MS = 2 * 60 * 60_000;
+
 /**
  * computeStudy() takes seconds (it re-runs the engine on every baseline report), so requests never wait
  * for it once a value exists: the jobs tick recomputes (refreshStudyCaches) and pages serve the cached
- * result (Addendum 9-dic §2). Only the very first request after a restart computes inline.
+ * result (Addendum 9-dic §2). A reader recomputes only on the first request after a restart, or when the
+ * cached value is stale (older than 2 h and the stored data changed since).
  */
 export function cachedStudy(engine: EngineVersion = "v1") {
-  const c = studyCache.get(engine);
-  if (c) return c.value;
+  const c = caches().study.get(engine);
+  if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
+  const key = studyDataKey();
   const value = computeStudy(engine);
-  studyCache.set(engine, { at: Date.now(), value });
+  caches().study.set(engine, { at: Date.now(), key, value });
   return value;
 }
 
-let studyKey = "";
 /** Recompute study + exploratory when new stored rows arrived, or at least hourly. Called by the jobs tick. */
 export function refreshStudyCaches(log: (s: string) => void = () => {}): void {
-  const n = (getDb().prepare("SELECT COUNT(*) AS n FROM snapshots").get() as { n: number }).n;
-  const oldest = Math.min(...(["v1", "v1.1", "v1.2"] as EngineVersion[]).map((e) => studyCache.get(e)?.at ?? 0), exploratoryCache?.at ?? 0);
-  if (String(n) === studyKey && Date.now() - oldest < 60 * 60_000) return;
+  const C = caches();
+  const key = studyDataKey();
+  const oldest = Math.min(...(["v1", "v1.1", "v1.2"] as EngineVersion[]).map((e) => C.study.get(e)?.at ?? 0), C.exploratory?.at ?? 0);
+  if (key === C.key && Date.now() - oldest < 60 * 60_000) return;
   const t = Date.now();
-  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) studyCache.set(e, { at: Date.now(), value: computeStudy(e) });
-  exploratoryCache = { at: Date.now(), value: computeExploratory() };
-  studyKey = String(n);
+  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) C.study.set(e, { at: Date.now(), key, value: computeStudy(e) });
+  C.exploratory = { at: Date.now(), key, value: computeExploratory() };
+  C.key = key;
   log(`study caches recomputed in ${Date.now() - t} ms`);
 }
 
@@ -811,8 +850,11 @@ export function computeExploratory() {
   };
 }
 
-let exploratoryCache: { at: number; value: ReturnType<typeof computeExploratory> } | null = null;
 export function cachedExploratory() {
-  if (!exploratoryCache) exploratoryCache = { at: Date.now(), value: computeExploratory() };
-  return exploratoryCache.value;
+  const C = caches();
+  const c = C.exploratory;
+  if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
+  const key = studyDataKey();
+  C.exploratory = { at: Date.now(), key, value: computeExploratory() };
+  return C.exploratory.value;
 }

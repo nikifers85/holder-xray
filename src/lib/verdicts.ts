@@ -3,7 +3,7 @@
 // hypothesis, so none is given: each test is reported with its Holm-adjusted p, and the summary counts how many
 // are significant. Everything is read from computeStudy("v1") (registered engine) and computeExploratory().
 import type { cachedExploratory, cachedStudy } from "./analysis";
-import { STUDY_DRY_RUN } from "./analysis";
+import { dryRunSource } from "./analysis";
 
 type Study = ReturnType<typeof cachedStudy>;
 type Ex = ReturnType<typeof cachedExploratory>;
@@ -66,11 +66,31 @@ export function registeredSummary(s: Study | null): string | null {
 export function summarySentence(s: Study | null, ex: Ex | null): string | null {
   const head = registeredSummary(s);
   if (!head) return null;
-  const pre = STUDY_DRY_RUN ? "DRY RUN with 1-day data, not the study result. " : "";
+  const dry = dryRunSource();
+  const pre = dry !== null ? `DRY RUN with ${dry}-day data, not the study result. ` : "";
   const base = `${pre}7-day results: ${head}`;
   if (!ex?.ready) return base;
   const d = decileDeaths(ex);
   const top = d[d.length - 1], bottom = d[0];
   if (!top?.known || !bottom?.known) return base;
   return `${base} Exploratory: deaths at 7 days ${pc(top.deaths, top.known)} in the most concentrated decile of naive top-10 vs ${pc(bottom.deaths, bottom.known)} in the least.`;
+}
+
+/**
+ * Preliminary line for the home page and the OG cards (Addendum 11-dic §2.2): the latest ready horizon before
+ * 7 days, registered engine v1, synthetic holder base vs the rest. Null once the 7-day outcome exists (the final
+ * summary replaces it) or before any horizon is ready.
+ */
+export function preliminarySentence(s: Study | null): { h: number; text: string } | null {
+  if (!s || s.horizons.find((h) => h.h === 7)?.ready) return null;
+  const hz = [...s.horizons].reverse().find((h) => h.ready && h.h < 7);
+  if (!hz) return null;
+  const f = hz.synthetic.find((g) => g.synthetic), r = hz.synthetic.find((g) => !g.synthetic);
+  if (!f?.deathN || !r?.deathN) return null;
+  return {
+    h: hz.h,
+    text:
+      `Of the ${f.n} tokens flagged on 7 Dec (registered engine), ${f.deaths} were dead after ${hz.h} day${hz.h > 1 ? "s" : ""} (${pc(f.deaths, f.deathN)}), ` +
+      `against ${r.deaths} of ${r.deathN} of the rest (${pc(r.deaths, r.deathN)}). Registered tests at 7 days.`,
+  };
 }

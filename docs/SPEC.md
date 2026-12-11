@@ -383,3 +383,55 @@ El rótulo "EVERY LINK TYPE AUDITED BY HAND" no es exacto, porque S4 no está au
 Cárgalas en local, sin Google Fonts, para que el render no dependa de la red.
 
 Informe final en español: criterio con el que se ordenaban los empates, tabla nueva de 1 día por grupos, qué decía PREREG.md sobre los veredictos, fonemas de las frases con cifras y duración del vídeo.
+
+## Addendum 11-dic
+
+Lee docs/SPEC.md y docs/PROGRESS.md y añade este prompt a SPEC.md como "Addendum 11-dic". El motor y los tests registrados siguen congelados. Despliega solo fuera de 10:53–12:53 UTC. Las cifras de la web y del vídeo salen de la base de datos; las de este prompt son orientativas.
+
+### 0. Fallo: /report no enseña los resultados a 3 días (prioridad)
+Comprobado el 11-dic a las 06:30 UTC desde fuera:
+- Log de Railway: "2026-12-10T12:02:51Z outcomes h3: 280 rows", y "study caches recomputed" cada hora desde entonces.
+- /api/study/results: el horizonte h=3 tiene ready: true y datos (grupos G1 76/115, G3 17/35, G4 22/50, G5 15/50; sintéticas 33/42 frente a 97/208).
+- /report: "3 days — Available after 2026-12-10 11:53 UTC" y guiones en la columna "3 d" de E1–E4, aunque la línea "Daily snapshots" ya incluye el 2026-12-11.
+Haz esto:
+- Encuentra la causa y corrígela.
+- Test de regresión: todo horizonte con ready: true en la API se pinta en /report (tabla por grupos y columnas de E1–E4). Añádelo también al e2e de producción.
+- Ensayo general del 14-dic en local, con una copia de la base de datos de producción y el reloj puesto después del 2026-12-14 11:53 UTC, usando los resultados a 3 días como si fueran los de 7 con el rótulo "DRY RUN". Debe cubrir la sección de resultados finales de /report (los 5 tests con su p de Holm y la versión de H1b sin partir empates), la frase resumen en portada y tarjeta OG, la API y la escena 5 de `npm run video`. Nada del ensayo se despliega ni se guarda como resultado. Dime qué falló y qué corregiste.
+- Aviso: si un horizonte ha vencido hace más de 30 minutos y la página no lo pinta, escribe una línea de error en el log.
+
+### 1. Vídeo final
+1.1 Ancla fija de UBF
+La escena 3 y el teaser dicen ahora "61 hours later… 2,040 dollars" porque leen el último snapshot. Fíjalos al snapshot del 2026-12-09 00:09 UTC, el mismo del hilo publicado: "37 hours later, the valuation was 1,532 dollars", 2,022 → 52 holders. La web puede seguir enseñando el dato del día.
+
+1.2 Escena nueva tras la 3: el segundo caso
+Token: USOV, FBZjKfyDuWRBHqfq93w3WmCAvJGJCkPnueQ8Vtgppump. Datos de los snapshots guardados: escaneado el 7-dic con FDV $98.9M; el 9-dic la portada lo enseñaba como "Still live" con FDV $141.6M (despliegue b4b2126, 17:13 UTC); 10-dic $173.1M; 11-dic $2.51M.
+- Imagen: el gráfico de precio de su ficha dibujándose, con una marca en el 9-dic ("shown on the home page as still live"), y después el bloque "Since this scan".
+- Voz: "It happened again. On December ninth, this site's home page showed a second token as still live, at a hundred forty-one million dollars. Two days later it was down ninety-eight percent."
+- La demo de la escena 4 sigue con el token vivo que toque por la regla (hoy ABR).
+
+1.3 Escena 5, versión final a 7 días
+La actual encadena cuatro frases de fracciones y no se sigue. Voz en porcentajes redondeados y con estas frases fijas (elige la variante según el dato; no añadas otras):
+- a. "Is this rare? On December seventh I froze 250 new launchpad tokens and pre-registered five tests before any outcome existed."
+- b. "The registered engine flagged {N} of them: one entity holding twenty or more of the forty largest wallets."
+- c. "Seven days later, {A} percent of the flagged tokens were dead, against {B} percent of the rest."
+- d. Si H3a es significativa tras Holm: "That is a registered test, and it holds." Si no: "In the registered test, that difference is not significant."
+- e. Si ningún test de H1 es significativo y mueren más los de concentración oculta 0 que el grupo superior: "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less." Si ninguno es significativo sin esa inversión: "My first hypothesis was not confirmed." Si alguno lo es: "My first hypothesis held: more hidden concentration, more deaths."
+- f. Solo si en E1 muere más el décimo menos concentrado que el más concentrado: "One exploratory finding: by plain top-ten share, the tokens that looked best distributed died most."
+- g. "{K} of the five registered tests reached significance. Every result is on the site, as registered."
+En pantalla:
+- La tarjeta de la escena enseña primero el número del motor registrado ("42 / 250 · product engine v1.2: 30").
+- Gráfico de H3 en porcentaje (v1 registrado; v1.2 al lado como exploratorio), gráfico de H1 por grupos y tabla de los 5 tests con su p.
+- El gráfico de deciles solo si se dice la frase f.
+Hasta el 14-dic la escena usa el último horizonte disponible con el rótulo "{h}-day, preliminary", y las frases d, e y g se sustituyen por "The registered tests run at seven days, on December fourteenth."
+
+1.4 Miniatura
+No la tarjeta de apertura, sino el contraste: "2,022 holders · top 10: 0.6%" en gris frente a "39 of 39 top wallets: one entity" en naranja, con el grafo.
+
+1.5 Arregla la décima fila cortada de la tabla Holders. Duración total ≤ 2:55.
+
+### 2. Producto
+2.1 Portada, fila "Still live": añade debajo el historial de los tokens que esa fila ha enseñado, reconstruido con la misma regla sobre los snapshots diarios. Para cada uno: desde qué día se mostró, FDV de ese día y FDV actual. Hoy: USOV (9–10 dic, $141.6M) → $2.51M.
+2.2 Portada y tarjeta OG: una frase con el último horizonte disponible del estudio, rotulada como preliminar: "Of the {N} tokens flagged on 7 Dec (registered engine), {X} were dead after {h} days ({A}%), against {Y} of {M} of the rest ({B}%). Registered tests at 7 days." El 14-dic la sustituye la frase resumen final.
+2.3 README, "The finding": añade el caso USOV con sus fechas y cifras.
+
+Informe final en español: causa del fallo de /report, resultado del ensayo general, duración del vídeo y qué queda para el 14-dic.

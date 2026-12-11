@@ -18,3 +18,14 @@ export const ago = (ts: number) => {
   if (s < 129600) return `${Math.round(s / 3600)} h ago`;
   return `${Math.round(s / 86400)} days ago`;
 };
+
+/** Valuations in millions: one decimal from $10M ($141.6M), two below ($2.51M); usd() otherwise. */
+export const fdvUsd = (x: number | null | undefined) =>
+  x !== null && x !== undefined && Number.isFinite(x) && Math.abs(x) >= 1e6 && Math.abs(x) < 1e9 ? `$${(x / 1e6).toFixed(Math.abs(x) >= 1e7 ? 1 : 2)}M` : usd(x);
+
+/** "9–10 Dec" / "11 Dec" for two UTC days (YYYY-MM-DD) of the same month. */
+export const dayRange = (from: string, to: string) => {
+  const m = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  const dd = (d: string) => Number(d.slice(8, 10));
+  return from === to ? `${dd(from)} ${m(from)}` : m(from) === m(to) ? `${dd(from)}–${dd(to)} ${m(to)}` : `${dd(from)} ${m(from)} – ${dd(to)} ${m(to)}`;
+};

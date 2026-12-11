@@ -212,3 +212,57 @@ export function bestLiveExample(): string | null {
   live = { at: Date.now(), mint: best?.mint ?? null };
   return live.mint;
 }
+
+/** The home page's "Still live" row went live on 9 Dec 2026 (b4b2126, deployed 17:13 UTC). */
+export const STILL_LIVE_SINCE = "2026-12-09";
+export interface StillLiveSpan { mint: string; symbol: string; from: string; to: string; fdvShown: number | null; fdvNow: number | null; nowAt: number | null }
+let liveHistory: { at: number; spans: StillLiveSpan[] } | null = null;
+/**
+ * Which token the "Still live" row showed on each day since it went live (Addendum 11-dic §2.1), rebuilt with
+ * bestLiveExample()'s rule on each day's stored snapshot: a v1.2 synthetic base with a finished Deep X-ray (>= 20
+ * traced wallets, finished by the end of that day) that had not collapsed by that day's snapshot, most liquidity
+ * in that snapshot. Consecutive days with the same token form one span. No API calls.
+ */
+export function stillLiveHistory(): StillLiveSpan[] {
+  if (liveHistory && Date.now() - liveHistory.at < 30 * 60_000) return liveHistory.spans;
+  const d = getDb();
+  const days = (d.prepare("SELECT DISTINCT day FROM snapshots WHERE day >= ? AND day GLOB '[0-9][0-9][0-9][0-9]-*' ORDER BY day").all(STILL_LIVE_SINCE) as { day: string }[]).map((x) => x.day);
+  type Snap = { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; volume24hUsd?: number | null };
+  const snapOf = (mint: string, day: string) => {
+    const r = d.prepare("SELECT json FROM snapshots WHERE mint = ? AND day = ?").get(mint, day) as { json: string } | undefined;
+    return r ? (JSON.parse(r.json) as Snap) : null;
+  };
+  const cands = deepTargets(500)
+    .map((mint) => ({ mint, res: deepResult(mint), r: loadReport(mint) }))
+    .filter((c) => c.r && c.res && c.res.status === "done" && c.res.estimate && c.res.traced >= 20 && c.res.finishedAt);
+  const picks: { day: string; mint: string; symbol: string; fdv: number | null }[] = [];
+  for (const day of days) {
+    const end = Date.parse(`${day}T23:59:59.999Z`);
+    let best: { mint: string; symbol: string; liq: number; fdv: number | null } | null = null;
+    for (const { mint, res, r } of cands) {
+      if (res!.finishedAt! > end) continue;
+      const s = snapOf(mint, day);
+      if (!s || s.takenAt <= r!.generatedAt) continue;
+      const p0 = r!.market.priceUsd;
+      const dead = (s.liquidityUsd ?? Infinity) < 5_000 || (s.volume24hUsd ?? Infinity) < 1_000 || (p0 !== null && s.priceUsd !== null && s.priceUsd <= 0.1 * p0);
+      const shrank = r!.market.holderCount !== null && res!.holdersOnChain < 0.5 * r!.market.holderCount;
+      if (dead || shrank || s.liquidityUsd === null) continue;
+      if (!best || s.liquidityUsd > best.liq) best = { mint, symbol: r!.token.symbol, liq: s.liquidityUsd, fdv: s.fdvUsd };
+    }
+    if (best) picks.push({ day, mint: best.mint, symbol: best.symbol, fdv: best.fdv });
+  }
+  const spans: StillLiveSpan[] = [];
+  for (const p of picks) {
+    const last = spans[spans.length - 1];
+    if (last && last.mint === p.mint) last.to = p.day;
+    else spans.push({ mint: p.mint, symbol: p.symbol, from: p.day, to: p.day, fdvShown: p.fdv, fdvNow: null, nowAt: null });
+  }
+  for (const s of spans) {
+    const r = d.prepare("SELECT json FROM snapshots WHERE mint = ? AND day GLOB '[0-9][0-9][0-9][0-9]-*' ORDER BY day DESC LIMIT 1").get(s.mint) as { json: string } | undefined;
+    const now = r ? (JSON.parse(r.json) as Snap) : null;
+    s.fdvNow = now?.fdvUsd ?? null;
+    s.nowAt = now?.takenAt ?? null;
+  }
+  liveHistory = { at: Date.now(), spans };
+  return spans;
+}
