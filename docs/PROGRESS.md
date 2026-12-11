@@ -195,3 +195,6 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - 7-dic ~11:15 UTC: **4.484** en la cuenta (`/key`, script `npx tsx scripts/key-usage.ts`), de 500k;
   límite propio 200k antes del envío. Estimación restante del estudio: escaneos base ~85 × 250 ≈ 21k,
   snapshots 3 × 280/día ≈ 840/día, resultados + H2 ≈ 1,4k.
+
+## 11-dic (d) (en curso)
+- Commit de prueba solo en docs/ para comprobar los watch paths de Railway.
