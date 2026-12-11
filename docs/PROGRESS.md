@@ -210,3 +210,17 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §3: scripts/screens.mjs exporta takeScreens(); la ejecución real regenera docs/screens y og-home.png
   (probado contra producción en una carpeta temporal 11-dic 10:51 UTC: 10 ficheros).
 - §4 escena 6: dos columnas (CoinGecko | Solana RPC), "CoinGecko API" + "15 endpoints in the code · 13 on-chain".
+
+## 11-dic (e) (996ec7f, subido 12:54 UTC junto con 2a5c3ca)
+- §1 cachés guardadas en SQLite con clave = huella de los datos (nº y último taken_at de snapshots; el token
+  vivo y su historial, por la foto diaria y los Deep X-ray terminados). Una copia guardada nunca se sirve si hay
+  un resultado o foto más nuevo (tests/stored-cache.test.ts). Ensayo del paso a 5 días (copias de la BD,
+  reloj falso 12-dic 11:55Z): API, /report, portada y tarjeta OG pasan a "5 días" sin reiniciar (recálculo
+  22,8 s) y tras reiniciar (arranque 41 ms con copias guardadas); con h5 metido en parado no se sirve la copia vieja.
+- §2 escaneo a demanda: top 40 (medido en local, token con 2.457 holders: 874 créditos Helius en 163 llamadas,
+  83 llamadas CoinGecko, 50,7 s). Puestos 41–100 con botón, solo si quedan ≥3.000 créditos del día tras
+  ellos (coste estimado 1.500; medido +1.345 créditos, 60,8 s). Todas las llamadas RPC pequeñas cuentan
+  contra el tope. La ficha dice cuántas wallets se analizaron y que las cifras son un mínimo.
+- §3 Deep X-ray guardado no caduca (se sirve con su fecha). Resto del addendum (e) recibido cortado.
+- Despliegue 12:54 UTC: caída 12:54:54–12:55:57 (~63 s). Primer arranque sin copias guardadas (claves
+  nuevas): warm-up 28,4 s (estudio 22,6 s) + páginas 1,5 s. Watch paths siguen sin configurar.
