@@ -80,3 +80,23 @@ test("method page and public API", async ({ page, request }) => {
   expect(og.status()).toBe(200);
   expect(og.headers()["content-type"]).toContain("image/png");
 });
+
+test("study lines: no dry-run marks, preliminary or final sentence, death link, per-horizon deaths table", async ({ page, request }) => {
+  const api = await (await request.get("/api/study/results")).json();
+  expect(api.dryRun).toBe(false); // the real site never serves rehearsal data
+  const final = api.horizons.some((h: { h: number; ready: boolean }) => h.h === 7 && h.ready);
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByText("DRY RUN · NOT REAL RESULTS")).toHaveCount(0);
+  if (final) await expect(page.getByText(/Registered result, 7 days: \d+ of the \d+ flagged tokens were dead/)).toBeVisible();
+  else {
+    const line = page.locator('[data-study-line="preliminary"]');
+    await expect(line).toContainText(/Of the \d+ tokens the registered engine \(v1\) flagged on 7 Dec, \d+ were dead after \d days/);
+    await expect(line).toContainText("Product engine (v1.2)");
+    await expect(line.getByRole("link", { name: "dead" })).toHaveAttribute("href", "/report#death");
+  }
+  await page.goto("/report", { waitUntil: "networkidle" });
+  await expect(page.getByText("DRY RUN · NOT REAL RESULTS")).toHaveCount(0);
+  await expect(page.locator("#death")).toContainText("Death = liquidity");
+  await expect(page.locator("[data-synthetic-deaths]")).toContainText("engine v1 (registered)");
+  await expect(page.getByText("Note (11 Dec 2026).")).toBeVisible();
+});

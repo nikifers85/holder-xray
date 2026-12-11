@@ -435,3 +435,43 @@ No la tarjeta de apertura, sino el contraste: "2,022 holders · top 10: 0.6%" en
 2.3 README, "The finding": añade el caso USOV con sus fechas y cifras.
 
 Informe final en español: causa del fallo de /report, resultado del ensayo general, duración del vídeo y qué queda para el 14-dic.
+
+## Addendum 11-dic (b)
+
+La interrupción fue accidental. Sigue con el Addendum 11-dic donde lo dejaste y añade lo siguiente a docs/SPEC.md como "Addendum 11-dic (b)". Despliega solo fuera de 10:53–12:53 UTC.
+
+### A. Ensayo general: separado de los entregables (prioridad)
+Comprobado desde fuera a las 07:15 UTC:
+- video/out/facts.json tiene base "http://127.0.0.1:3100", study.final true y los datos de 3 días en el hueco de 7.
+- video/out/subs.srt dice "Seven days later, 79% of the flagged tokens were dead… Two of the five registered tests reached significance."
+- video/out/timeline.json no contiene "DRY RUN" y la tarjeta de cierre lleva "127.0.0.1:3100".
+- video/out/video-only.mp4 es de las 07:00 UTC. holder-xray-demo.mp4 y teaser.mp4 siguen siendo los del 10-dic.
+Haz esto:
+1. El servidor del ensayo expone dryRun: true en /api/study/results. Con dryRun, /report, la frase de portada, la tarjeta OG y todos los fotogramas del vídeo llevan la marca "DRY RUN · NOT REAL RESULTS".
+2. Los interruptores del ensayo no funcionan en producción: en el contenedor de Railway se ignoran y escriben una línea de error en el log. Test.
+3. El servidor del ensayo arranca con los jobs apagados: solo lee la copia de la base de datos, sin peticiones a CoinGecko ni a Solana RPC. Dime cuántas peticiones externas ha hecho hasta ahora.
+4. `npm run video` con el interruptor de ensayo escribe en video/out-dryrun/ (en .gitignore). Sin él, falla si la base no es https://holder-xray.up.railway.app, si la API devuelve dryRun, o si study.final es true antes de due7 según el reloj real.
+5. La tarjeta de cierre enseña siempre holder-xray.up.railway.app.
+6. Ensayo de la transición, con el servidor compilado (next start) y en un solo proceso: /report servido antes del vencimiento; después vence el horizonte y entra el outcome; /report lo pinta tras el recálculo sin reiniciar. Es el caso que falló el 10-dic.
+7. Termina el ensayo completo (web local, API, tarjeta OG y vídeo) y apunta qué falló y qué corregiste.
+8. Al acabar: para el servidor del puerto 3100 (solo el proceso que arrancaste tú) y comprueba que ni la copia de la base de datos de producción ni ningún fichero del ensayo están en git (git status y los commits de hoy).
+9. Dime qué comandos ejecutaste por SSH en el contenedor de producción entre las 06:36 y las 06:42 UTC y confirma que fueron solo de lectura.
+
+### B. Vídeo real (después del ensayo)
+1. `npm run video` contra producción, a video/out/. Al terminar no puede quedar en video/out/ ningún fichero del ensayo.
+2. En el informe: base, study.final y latestH de facts.json; el texto de subs.srt de la escena 5; duración.
+3. Subtítulos: el mismo formato de cifras en todo el vídeo, con símbolos ("0.6%", "$283 million", "$1,532", "94–100%"). No cortes una línea tras "a", "the", "of" o "to".
+4. Gráfico de H3: debajo, en una línea, la definición literal de "death" de /report.
+5. Duración ≤ 2:55. Deja los mp4 en video/out/, no los subas al repo.
+
+### C. Producto
+1. Portada, frase preliminar: el titular dice "30 of 250" (v1.2) y la frase "42" (v1) sin explicar la diferencia. Texto nuevo: "Of the {N} tokens the registered engine (v1) flagged on 7 Dec, {X} were dead after {h} days ({A}%), against {Y} of {M} of the rest ({B}%). Product engine (v1.2): {X2} of {N2} ({A2}%), against {Y2} of {M2} ({B2}%). Registered tests at 7 days." La palabra "dead" enlaza a su definición en /report.
+2. /report: tabla descriptiva "Deaths with and without a synthetic holder base · engine v1 (registered)" por horizonte (1 d, 3 d, 5 d, 7 d), junto a la tabla por grupos, con la nota de que los tests son a 7 días. Hoy la portada da 33/42 y 97/208 y /report no los enseña.
+3. /report, junto a "Nothing is computed early": nota fechada el 11-dic que diga que la publicación se ensayó en local con los outcomes de 3 días en el hueco de 7, que nada de ese ensayo se publica y que motor, tests y umbrales estaban congelados antes.
+4. Frase final del 14-dic en portada y tarjeta OG, en lugar de "2 of 5 registered tests significant after Holm correction: H3a…":
+   - Si H3a es significativa: "Registered result, 7 days: {X} of the {N} flagged tokens were dead ({A}%), against {Y} of {M} of the rest ({B}%). Fisher exact, Holm p {p}. {K} of 5 registered tests significant."
+   - Si no: "Registered result, 7 days: {X} of the {N} flagged tokens were dead ({A}%), against {Y} of {M} of the rest ({B}%). Not significant after Holm (p = {p}). {K} of 5 registered tests significant."
+   Inclúyela en el ensayo.
+5. e2e en producción después de desplegar.
+
+Informe final en español: resultado del ensayo (incluida la transición), respuestas de A.3 y A.9, comprobaciones de B.2 y qué queda para el 14-dic.

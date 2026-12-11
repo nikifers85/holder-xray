@@ -4,6 +4,7 @@
 // are significant. Everything is read from computeStudy("v1") (registered engine) and computeExploratory().
 import type { cachedExploratory, cachedStudy } from "./analysis";
 import { dryRunSource } from "./analysis";
+import { DRY_RUN_MARK } from "./dryRun";
 
 type Study = ReturnType<typeof cachedStudy>;
 type Ex = ReturnType<typeof cachedExploratory>;
@@ -62,35 +63,45 @@ export function registeredSummary(s: Study | null): string | null {
   return `${sig.length} of ${r.length} registered tests significant after Holm correction${list}${nc ? ` (${nc} not computable)` : ""}.`;
 }
 
-/** One sentence for /report, the home page and the OG cards. Null until the 7-day outcome exists. */
-export function summarySentence(s: Study | null, ex: Ex | null): string | null {
-  const head = registeredSummary(s);
-  if (!head) return null;
+/**
+ * The 14 Dec headline for /report, the home page and the OG cards (Addendum 11-dic (b) §C.4): the registered H3
+ * Fisher test (H3a) in words, then how many of the five registered tests are significant. Null until 7 days.
+ */
+export function summarySentence(s: Study | null, _ex?: Ex | null): string | null {
+  void _ex;
+  if (!s || !s.horizons.find((h) => h.h === 7)?.ready) return null;
+  const r = registeredResults(s);
+  const f = s.h3.fisher, h3a = r.find((x) => x.id === "H3a")!;
+  const K = r.filter((x) => x.significant).length;
   const dry = dryRunSource();
-  const pre = dry !== null ? `DRY RUN with ${dry}-day data, not the study result. ` : "";
-  const base = `${pre}7-day results: ${head}`;
-  if (!ex?.ready) return base;
-  const d = decileDeaths(ex);
-  const top = d[d.length - 1], bottom = d[0];
-  if (!top?.known || !bottom?.known) return base;
-  return `${base} Exploratory: deaths at 7 days ${pc(top.deaths, top.known)} in the most concentrated decile of naive top-10 vs ${pc(bottom.deaths, bottom.known)} in the least.`;
+  const pre = dry !== null ? `${DRY_RUN_MARK} (${dry}-day outcomes in the 7-day slot). ` : "";
+  const counts = `${f.flagged.deaths} of the ${f.flagged.n} flagged tokens were dead (${pc(f.flagged.deaths, f.flagged.n)}), against ${f.notFlagged.deaths} of ${f.notFlagged.n} of the rest (${pc(f.notFlagged.deaths, f.notFlagged.n)})`;
+  const test = h3a.significant ? `Fisher exact, Holm p${pIs(h3a.pHolm)}.` : `Not significant after Holm (p${pIs(h3a.pHolm)}).`;
+  return `${pre}Registered result, 7 days: ${counts}. ${test} ${K} of ${r.length} registered tests significant.`;
 }
 
+type Split = { synthetic: boolean; n: number; deaths: number; deathN: number };
+const splitOf = (st: Study, h: number) => {
+  const hz = st.horizons.find((x) => x.h === h);
+  const f = hz?.synthetic.find((g: Split) => g.synthetic), r = hz?.synthetic.find((g: Split) => !g.synthetic);
+  return f?.deathN && r?.deathN ? { f, r } : null;
+};
 /**
- * Preliminary line for the home page and the OG cards (Addendum 11-dic §2.2): the latest ready horizon before
- * 7 days, registered engine v1, synthetic holder base vs the rest. Null once the 7-day outcome exists (the final
- * summary replaces it) or before any horizon is ready.
+ * Preliminary line for the home page and the OG cards (Addendum 11-dic §2.2, wording of 11-dic (b) §C.1): the latest
+ * ready horizon before 7 days, registered engine v1 and product engine v1.2. `before` + "dead" + `after` (the home
+ * page links "dead" to its definition on /report). Null once the 7-day outcome exists, or before any horizon.
  */
-export function preliminarySentence(s: Study | null): { h: number; text: string } | null {
+export function preliminarySentence(s: Study | null, s12: Study | null = null): { h: number; before: string; after: string; text: string } | null {
   if (!s || s.horizons.find((h) => h.h === 7)?.ready) return null;
   const hz = [...s.horizons].reverse().find((h) => h.ready && h.h < 7);
   if (!hz) return null;
-  const f = hz.synthetic.find((g) => g.synthetic), r = hz.synthetic.find((g) => !g.synthetic);
-  if (!f?.deathN || !r?.deathN) return null;
-  return {
-    h: hz.h,
-    text:
-      `Of the ${f.n} tokens flagged on 7 Dec (registered engine), ${f.deaths} were dead after ${hz.h} day${hz.h > 1 ? "s" : ""} (${pc(f.deaths, f.deathN)}), ` +
-      `against ${r.deaths} of ${r.deathN} of the rest (${pc(r.deaths, r.deathN)}). Registered tests at 7 days.`,
-  };
+  const a = splitOf(s, hz.h);
+  if (!a) return null;
+  const b = s12 ? splitOf(s12, hz.h) : null;
+  const before = `Of the ${a.f.n} tokens the registered engine (v1) flagged on 7 Dec, ${a.f.deaths} were `;
+  const after =
+    ` after ${hz.h} day${hz.h > 1 ? "s" : ""} (${pc(a.f.deaths, a.f.deathN)}), against ${a.r.deaths} of ${a.r.deathN} of the rest (${pc(a.r.deaths, a.r.deathN)}).` +
+    (b ? ` Product engine (v1.2): ${b.f.deaths} of ${b.f.deathN} (${pc(b.f.deaths, b.f.deathN)}), against ${b.r.deaths} of ${b.r.deathN} (${pc(b.r.deaths, b.r.deathN)}).` : "") +
+    " Registered tests at 7 days.";
+  return { h: hz.h, before, after, text: `${before}dead${after}` };
 }

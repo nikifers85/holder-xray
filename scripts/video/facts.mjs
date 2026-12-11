@@ -2,8 +2,15 @@
 // API (/api/study/results, /api/report/{mint}, /api/deep/{mint}) and the rendered /report and /method
 // pages. Nothing numeric is typed into the script by hand. GET only, paced well under 30 requests/min.
 
-export const BASE = process.env.VIDEO_BASE_URL || "https://holder-xray.up.railway.app";
+export const PROD_BASE = "https://holder-xray.up.railway.app";
+// Dress rehearsal (Addendum 11-dic (b) §A.4): VIDEO_DRY_RUN=1 reads a local rehearsal server and writes to
+// video/out-dryrun/. Without it the run is the real video: production only, no dry-run data, no early "final".
+export const DRY = process.env.VIDEO_DRY_RUN === "1";
+export const BASE = process.env.VIDEO_BASE_URL || (DRY ? "http://127.0.0.1:3100" : PROD_BASE);
 export const HERO_MINT = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump"; // UBF: synthetic base that collapsed after the scan
+// Scene 3 is pinned to this daily snapshot (the one quoted in the published X thread), not to the latest one
+// (Addendum 11-dic §1.1). The web keeps showing the latest figures.
+export const HERO_ANCHOR_DAY = "2026-12-09";
 export const REPO_URL = "https://github.com/nikifers85/holder-xray";
 export const X_HANDLE = "@rmendezz__";
 const MIN_GAP_MS = 2300; // ≤ 26 requests/min from this process
@@ -166,6 +173,33 @@ function deepFacts(d) {
   };
 }
 
+/** Scene 3b (Addendum 11-dic §1.2): the first token the home page's "Still live" row showed that later lost
+ *  ≥ 90% of the valuation it had on the day it was first shown. Figures from /api/still-live (the row's own rule
+ *  replayed on the daily snapshots), /api/snapshots (daily CoinGecko snapshots), the baseline report and the
+ *  token page's own price chart data (/api/chart). */
+async function secondCase(still) {
+  const span = (still?.spans ?? []).find((s) => s.mint !== still.current && s.fdvShown && s.fdvNow !== null && s.fdvNow <= 0.1 * s.fdvShown);
+  if (!span) return null;
+  const snaps = (await get(`/api/snapshots/${span.mint}`))?.snapshots ?? [];
+  const rep = await get(`/api/report/${span.mint}?view=baseline`);
+  const chart = await get(`/api/chart/${span.mint}`);
+  const shownSnap = snaps.find((s) => s.day === span.from) ?? null;
+  const drop = snaps.find((s) => s.day > span.from && s.fdvUsd !== null && s.fdvUsd <= 0.1 * span.fdvShown) ?? null;
+  const dayMs = (d) => Date.parse(`${d}T00:00:00Z`);
+  return {
+    mint: span.mint, symbol: span.symbol,
+    scannedAt: rep?.report?.generatedAt ?? null, fdvScan: rep?.report?.market?.fdvUsd ?? null,
+    shownDay: span.from, shownTo: span.to,
+    // The row went live with deploy b4b2126 on its first day (rowLiveSince); later days start at their snapshot.
+    shownAt: still.rowLiveSince && span.from === still.rowLiveSince.slice(0, 10) ? Date.parse(still.rowLiveSince) : shownSnap?.at ?? dayMs(span.from),
+    fdvShown: span.fdvShown,
+    drop: drop && { day: drop.day, at: drop.at, fdv: drop.fdvUsd, days: Math.round((dayMs(drop.day) - dayMs(span.from)) / 86400_000), pct: Math.round((1 - drop.fdvUsd / span.fdvShown) * 100) },
+    snapshots: snaps.map((s) => ({ day: s.day, at: s.at, fdv: s.fdvUsd })),
+    price: Array.isArray(chart?.price) ? chart.price : null,
+    since: rep?.since?.now ? { scanAt: rep.since.scan.at, nowAt: rep.since.now.at } : null,
+  };
+}
+
 /** The live token of scene 4: among cohort rows that are synthetic (registered flag) and not dead at the
  *  latest ready horizon, the one whose product report is still synthetic and has the most liquidity in the
  *  newest CoinGecko snapshot (since.now, else the scan's own market). Only cached reports are read. */
@@ -184,14 +218,28 @@ async function pickLive(results, latestH) {
 }
 
 export async function loadFacts() {
+  if (!DRY && BASE !== PROD_BASE) throw new Error(`FAIL: the real video reads only ${PROD_BASE} (got ${BASE}); a rehearsal needs VIDEO_DRY_RUN=1`);
   const results = await get("/api/study/results");
+  if (!DRY && results.dryRun) throw new Error("FAIL: the API says dryRun: true; the real video never uses rehearsal data");
+  if (DRY && !results.dryRun) throw new Error("FAIL: VIDEO_DRY_RUN=1 but the server is not a dry-run server (dryRun is not true)");
+  const due7Real = Date.parse(results.t0) + 7 * 86400_000 + 3600_000;
+  if (!DRY && results.horizons.some((h) => h.h === 7 && h.ready) && Date.now() < due7Real) throw new Error("FAIL: 7-day results reported before they are due (real clock): refusing");
   const ready = results.horizons.filter((h) => h.ready).map((h) => h.h);
   const latestH = ready.length ? Math.max(...ready) : null;
   const hero = await get(`/api/report/${HERO_MINT}?view=baseline`);
   if (!hero) throw new Error("hero token has no cached report: refusing to open /t/ (it would start a scan)");
+  const heroSnaps = (await get(`/api/snapshots/${HERO_MINT}`))?.snapshots ?? [];
+  const anchor = heroSnaps.find((s) => s.day === HERO_ANCHOR_DAY);
+  if (!anchor) throw new Error(`hero snapshot of ${HERO_ANCHOR_DAY} not found: scene 3 is pinned to it`);
+  const still = await get("/api/still-live");
+  const case2 = await secondCase(still);
   const reportLines = htmlText(await get("/report", "text"));
   const methodLines = htmlText(await get("/method", "text"));
-  const live = latestH ? await pickLive(results, latestH) : { best: null, candidates: [] };
+  // Scene 4 shows the token the home page's "Still live" row shows now (same rule); the older pick is the fallback.
+  const liveRep = still?.current ? await get(`/api/report/${still.current}?view=baseline`) : null;
+  const live = liveRep?.axis?.synthetic
+    ? { best: { mint: still.current, rep: liveRep }, candidates: [{ mint: still.current, symbol: liveRep.report.token.symbol, rule: "home page Still live row" }] }
+    : latestH ? await pickLive(results, latestH) : { best: null, candidates: [] };
   const liveDeep = live.best ? await get(`/api/deep/${live.best.mint}`) : null; // GET only; never POST
 
   const hz = (h) => results.horizons.find((x) => x.h === h);
@@ -222,8 +270,12 @@ export async function loadFacts() {
   };
   const facts = {
     base: BASE,
+    dryRun: !!results.dryRun,
+    dryRunSourceHorizon: results.dryRunSourceHorizon ?? null,
+    deathDefinition: (reportLines.join(" ").match(/Death = [^.]*\./) ?? [null])[0],
     generatedAt: new Date().toISOString(),
-    hero: tokenFacts(hero),
+    hero: { ...tokenFacts(hero), anchor: { day: anchor.day, at: anchor.at, fdv: anchor.fdvUsd, holders: anchor.holderCount } },
+    case2,
     live: live.best ? tokenFacts(live.best.rep) : null,
     liveDeep: deepFacts(liveDeep),
     liveCandidates: live.candidates,
@@ -237,6 +289,8 @@ export async function loadFacts() {
   facts.sources = {
     results: `${BASE}/api/study/results`,
     hero: `${BASE}/api/report/${HERO_MINT}?view=baseline`,
+    heroAnchor: `${BASE}/api/snapshots/${HERO_MINT} (day ${HERO_ANCHOR_DAY})`,
+    case2: case2 ? `${BASE}/api/still-live, ${BASE}/api/snapshots/${case2.mint}, ${BASE}/api/chart/${case2.mint}` : null,
     live: live.best ? `${BASE}/api/report/${live.best.mint}?view=baseline` : null,
     liveDeep: live.best ? `${BASE}/api/deep/${live.best.mint}` : null,
     report: facts.report.source,

@@ -9,6 +9,7 @@ import { holderAxis } from "@/lib/payload";
 import { entitiesOnTheMove, sinceScan, type EntitySince } from "@/lib/since";
 import { baselineReport, cachedExploratory, cachedStudy } from "@/lib/analysis";
 import { preliminarySentence, summarySentence } from "@/lib/verdicts";
+import { DRY_RUN_MARK, STUDY_DRY_RUN } from "@/lib/dryRun";
 import { dayRange, fdvUsd, short, usd } from "@/lib/format";
 import { bestLiveExample, deepContext, deepResult, stillLiveHistory } from "@/lib/deep";
 import { deepRange } from "@/lib/deepLine";
@@ -286,7 +287,7 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
   const max = Math.max(...buckets.map((b) => b.n), 1);
   const synth = rows.filter((r) => r.synthetic).length;
   const final = t0 ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
-  const prelim = t0 && !final ? preliminarySentence(cachedStudy("v1")) : null;
+  const prelim = t0 && !final ? preliminarySentence(cachedStudy("v1"), cachedStudy("v1.2")) : null;
   return (
     <div className="mt-8 rounded-2xl border border-line bg-panel2 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -307,7 +308,9 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
       {prelim && (
         <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]" data-study-line="preliminary">
           <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs uppercase tracking-wider text-hidden">Preliminary · {prelim.h}-day</span>
-          {prelim.text} <Link href="/report" className="underline hover:text-ray">Report</Link>
+          {STUDY_DRY_RUN && <b className="mr-2 text-warn">{DRY_RUN_MARK}</b>}
+          {prelim.before}<Link href="/report#death" className="underline decoration-dotted hover:text-ray">dead</Link>{prelim.after}{" "}
+          <Link href="/report" className="underline hover:text-ray">Report</Link>
         </p>
       )}
       <div className="mt-4 space-y-1.5" role="table" aria-label="Tokens by linked wallet share">

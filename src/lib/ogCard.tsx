@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { evaluate, type Report } from "./scan";
 import { holderAxis } from "./payload";
 import { sinceScan } from "./since";
+import { DRY_RUN_MARK, STUDY_DRY_RUN } from "./dryRun";
 
 // Shared 1200x630 card frame for the Open Graph images (token page, home, /report).
 /** Font size for the study sentence on a card: smaller as it grows, so 5 significant tests still fit (11-dic dry run). */
@@ -19,6 +20,7 @@ export async function ogFrame(body: ReactNode, footLeft = ""): Promise<ReactElem
       <div style={{ display: "flex", alignItems: "center", fontSize: 28, color: C.ray }}>
         <div style={{ width: 18, height: 18, borderRadius: 9, background: C.ray, marginRight: 14 }} />
         Holder X-Ray · wallets aren&apos;t people
+        {STUDY_DRY_RUN && <div style={{ display: "flex", marginLeft: "auto", padding: "6px 16px", background: "#ff6b6b", color: "#06080c", fontWeight: 700, fontSize: 26, borderRadius: 8 }}>{DRY_RUN_MARK}</div>}
       </div>
       {body}
       <div style={{ display: "flex", flexGrow: 1 }} />

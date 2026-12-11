@@ -7,6 +7,14 @@
   const $ = (id) => document.getElementById(id);
   document.body.classList.toggle("square", D.mode === "square");
   root.style.setProperty("--top", `${D.top}px`);
+  if (D.dryRun) {
+    // Every frame of a rehearsal carries the mark (Addendum 11-dic (b) §A.1).
+    const m = document.createElement("div");
+    m.textContent = "DRY RUN · NOT REAL RESULTS";
+    // in the top bar, between the brand and the attribution, so it never covers a title
+    Object.assign(m.style, { position: "absolute", left: "50%", top: D.mode === "main" ? `${Math.round(D.top / 2)}px` : `${D.H - 34}px`, transform: "translate(-50%, -50%)", zIndex: "9999", background: "#ff6b6b", color: "#06080c", font: `700 ${D.mode === "main" ? 32 : 26}px 'Space Grotesk', sans-serif`, padding: "6px 22px", borderRadius: "10px", letterSpacing: "2px", whiteSpace: "nowrap" });
+    root.appendChild(m);
+  }
   const W = D.W, H = D.H, SH = H - D.top;
   const SAFE = D.safe; // in stage coordinates
   const FADE = 0.32;
@@ -290,8 +298,8 @@
     const r = el("div", "row", undefined, inner); r.style.marginTop = "30px";
     const n = el("div", "big num teal glow", "0", r);
     el("div", "h1", "new launchpad tokens", r).style.marginTop = "0";
-    const hy = el("div", undefined, `${v.hypotheses.map((h) => `<span class="chip tealb mono">${h}</span>`).join(" ")} <span class="sub" style="display:inline">pre-registered before any outcome</span>`, inner); hy.style.marginTop = "34px";
-    const sy = v.synthetic ? el("div", "row", `<div class="big num amber glowa">${v.synthetic.n}<span class="mute" style="font-size:80px"> / ${v.synthetic.of}</span></div><div class="h1" style="margin-top:0;font-size:56px">one entity holds 20+ of<br>the 40 largest wallets</div>`, inner) : null;
+    const hy = el("div", undefined, `${v.hypotheses.map((h) => `<span class="chip tealb mono">${h}</span>`).join(" ")} <span class="sub" style="display:inline">${esc(v.hypLabel || "pre-registered before any outcome")}</span>`, inner); hy.style.marginTop = "34px";
+    const sy = v.synthetic ? el("div", "row", `<div class="big num amber glowa" style="white-space:nowrap;flex-shrink:0">${v.synthetic.n}<span class="mute" style="font-size:80px"> / ${v.synthetic.of}</span></div><div class="h1" style="margin-top:0;font-size:52px">${v.synLabel || "one entity holds 20+ of<br>the 40 largest wallets"}</div>`, inner) : null;
     if (sy) sy.style.marginTop = "50px";
     const eng = el("div", "chip mono", esc(v.engineLine), inner); eng.style.marginTop = "34px"; eng.style.color = "var(--text)";
     const t = { c: mark(v, "cohort", 1.5), h: mark(v, "hyp", 4), s: mark(v, "syn", dur * 0.6) };
@@ -321,17 +329,20 @@
       ge.style.flex = String(Math.max(2, g.bars.length));
       const head = g.title ? el("div", "ghead", `${esc(g.title)}${g.chip ? ` <span class="chip amberb" style="font-size:28px;padding:4px 14px">${esc(g.chip)}</span>` : ""}`, ge) : null;
       const bars = el("div", "bars", undefined, ge);
+      if (v.foot) bars.style.height = "250px";
       const color = g.accent === "hidden" ? "var(--hidden)" : "var(--ray)";
       const items = g.bars.map((b) => {
         const bar = el("div", "bar", undefined, bars);
-        const val = el("div", "val", `${b.k}/${b.n}`, bar);
+        // pct: the share dead, rounded, with k/n under the label (Addendum 11-dic §1.3)
+        const val = el("div", "val", v.pct ? `${Math.round((100 * b.k) / b.n)}%` : `${b.k}/${b.n}`, bar);
         const bb = el("div", "b", undefined, bar); bb.style.background = color;
-        el("div", "lab", esc(b.label), bar);
-        return { val, bb, h: (b.k / b.n / max) * 300 };
+        el("div", "lab", v.pct ? `${esc(b.label)} <span style="color:var(--text)">${b.k}/${b.n}</span>` : esc(b.label), bar);
+        return { val, bb, h: (b.k / b.n / max) * (v.foot ? 190 : 300) }; // shorter bars leave room for the definition line
       });
       return { ge, head, items, at: g.mark ? mark(v, g.mark, 0) : 0 };
     });
-    const foot = el("div", "sub", "Death = liquidity < $5k, 24 h volume < $1k, or price ≤ 10% of T0", inner); foot.style.marginTop = "76px";
+    // H3 carries /report's literal definition of death, on one line (11-dic (b) §B.4); other charts none.
+    const foot = el("div", "sub", esc(v.foot || ""), inner); foot.style.marginTop = "70px"; foot.style.whiteSpace = "nowrap"; foot.style.fontSize = "32px";
     return (lt) => {
       zoomCard(inner, lt, dur);
       appear(ti, lt, 0.05); appear(su, lt, 0.2);
@@ -448,7 +459,89 @@
     };
   }
 
-  const builders = { question: questionCard, web: webVisual, typing: typingVisual, graph: graphVisual, hook: hookCard, after: afterCard, study: studyCard, bars: barsCard, tests: testsCard, sources: sourcesCard, rigor: rigorCard, close: closeCard };
+  // Price line of a token page's chart data (CoinGecko 4 h closes), drawn left to right, with dated markers:
+  // the scan, the day the home page showed it as still live, and the crash (Addendum 11-dic §1.2).
+  function priceCard(v, box) {
+    const dur = v.end - v.start;
+    const { inner } = cardShell(box);
+    const ti = el("div", "h1", `${esc(v.symbol)} <span class="mute" style="font-size:.6em">· price, as on its page (CoinGecko, 4 h closes)</span>`, inner); ti.style.fontSize = "60px";
+    const CW = 1560, CH = 520, P = { l: 20, r: 40, t: 70, b: 20 };
+    const pts = v.series.filter((d) => d[1] > 0);
+    const t0 = pts[0][0], t1 = pts.at(-1)[0];
+    const ymax = Math.max(...pts.map((d) => d[1])) * 1.08;
+    const X = (t) => P.l + ((t - t0) / Math.max(1, t1 - t0)) * (CW - P.l - P.r);
+    const Y = (p) => P.t + (1 - p / ymax) * (CH - P.t - P.b);
+    const path = pts.map((d, i) => `${i ? "L" : "M"}${X(d[0]).toFixed(1)},${Y(d[1]).toFixed(1)}`).join("");
+    const wrap = el("div", undefined, undefined, inner); wrap.style.marginTop = "30px"; wrap.style.position = "relative";
+    wrap.innerHTML = `<svg width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}" style="display:block;background:var(--panel2);border:1px solid var(--line);border-radius:24px">
+      <path d="${path}" fill="none" stroke="#c9d3e0" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    const line = wrap.querySelector("path");
+    const len = line.getTotalLength();
+    line.style.strokeDasharray = `${len} ${len}`;
+    const near = (t) => pts.reduce((b, d) => (Math.abs(d[0] - t) < Math.abs(b[0] - t) ? d : b));
+    const marker = (m, cls, place) => {
+      if (!m || m.at < t0 || m.at > t1) return null;
+      const x = X(m.at), y = Y(near(m.at)[1]);
+      const e = el("div", undefined, undefined, wrap);
+      Object.assign(e.style, { position: "absolute", left: `${x}px`, top: "0px", height: `${CH}px`, width: "0px" });
+      e.innerHTML = `<div style="position:absolute;left:-2px;top:${P.t - 20}px;bottom:${P.b}px;border-left:4px dashed var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
+        <div style="position:absolute;left:-14px;top:${y - 14}px;width:28px;height:28px;border-radius:50%;background:var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
+        <div class="${cls}" style="position:absolute;${place === "left" ? "right:18px;text-align:right" : "left:18px"};top:${place === "below" ? y + 26 : P.t - 64}px;white-space:nowrap;font-size:34px;line-height:1.25">${m.html}</div>`;
+      return { e, x };
+    };
+    const ms = {
+      scan: marker(v.scan && { at: v.scan.at, html: esc(v.scan.label) }, "mute", "below"), // under its dot: clear of the "shown" label
+      shown: marker({ at: v.shown.at, html: `${esc(v.shown.label)}<br><b class="num">${esc(v.shown.value)}</b>` }, "amber", "left"),
+      drop: marker(v.drop && { at: v.drop.at, html: `<b class="num">${esc(v.drop.value)}</b> <span class="num">${esc(v.drop.pct)}</span>` }, "amber", "left"),
+    };
+    const foot = el("div", "sub", "Daily CoinGecko snapshots for the FDV figures; the line is the token page's own price chart data.", inner); foot.style.marginTop = "26px"; foot.style.fontSize = "30px";
+    const tShown = mark(v, "shown", dur * 0.35), tDrop = mark(v, "drop", dur * 0.75);
+    return (lt) => {
+      zoomCard(inner, lt, dur);
+      appear(ti, lt, 0.05);
+      // the line reaches the "shown" marker as it is spoken, and the crash as "down" is spoken
+      const xs = ms.shown?.x ?? CW * 0.6, xd = ms.drop?.x ?? CW;
+      const px = lt < tShown ? lerp(P.l, xs, ease(clamp(lt / Math.max(0.5, tShown)))) : lerp(xs, CW, ease(clamp((lt - tShown) / Math.max(0.5, tDrop - tShown))));
+      const frac = clamp((px - P.l) / (CW - P.l - P.r));
+      line.style.strokeDashoffset = String(len * (1 - frac));
+      for (const [k, m] of Object.entries(ms)) if (m) m.e.style.opacity = px >= m.x - 2 ? ease(clamp((lt - (k === "shown" ? tShown - 0.3 : k === "drop" ? tDrop - 0.3 : 0.3)) / 0.4)) : 0;
+      void xd;
+      appear(foot, lt, 0.8);
+      setCursor(0, 0, false);
+    };
+  }
+
+  // Thumbnail: the checker's figures in grey against the entity in orange, with the entity map fully drawn.
+  function contrastCard(v, box) {
+    const { inner } = cardShell(box);
+    const row = el("div", "row", undefined, inner); row.style.alignItems = "center"; row.style.gap = "40px";
+    const txt = el("div", undefined, undefined, row); txt.style.flex = "0 0 880px";
+    el("div", "kicker", `${esc(v.symbol)} · a Solana token`, txt);
+    const l = el("div", "num mute", esc(v.left), txt); Object.assign(l.style, { fontSize: "64px", marginTop: "36px", lineHeight: "1.15" });
+    el("div", "sub", "what a holder checker sees", txt).style.fontSize = "34px";
+    const r = el("div", "num amber glowa", esc(v.right), txt); Object.assign(r.style, { fontSize: "92px", marginTop: "56px", lineHeight: "1.08", fontWeight: "700" });
+    el("div", "sub", "what Holder X-Ray sees · probable common control", txt).style.fontSize = "34px";
+    const wrap = el("div", "graphwrap", v.shot.svg, row);
+    Object.assign(wrap.style, { position: "relative", left: "auto", top: "auto" });
+    const svg = wrap.querySelector("svg");
+    svg.removeAttribute("class");
+    return (lt) => {
+      if (!svg.dataset.fit) {
+        const bb = svg.getBBox(), pad = 30;
+        svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + 2 * pad} ${bb.height + 2 * pad}`);
+        const sc = Math.min(820 / (bb.width + 2 * pad), 760 / (bb.height + 2 * pad));
+        Object.assign(svg.style, { width: `${(bb.width + 2 * pad) * sc}px`, height: `${(bb.height + 2 * pad) * sc}px`, display: "block" });
+        svg.querySelectorAll("text").forEach((t) => t.remove());
+        svg.querySelectorAll("line").forEach((ln) => { ln.setAttribute("stroke-width", String(2.4 / sc)); ln.setAttribute("stroke-opacity", "0.9"); });
+        svg.querySelectorAll("circle").forEach((c) => c.setAttribute("stroke-width", String(2 / sc)));
+        svg.dataset.fit = "1";
+      }
+      void lt;
+      setCursor(0, 0, false);
+    };
+  }
+
+  const builders = { question: questionCard, web: webVisual, typing: typingVisual, graph: graphVisual, hook: hookCard, after: afterCard, study: studyCard, bars: barsCard, tests: testsCard, price: priceCard, contrast: contrastCard, sources: sourcesCard, rigor: rigorCard, close: closeCard };
   const vis = D.visuals.map((v, i) => {
     const box = el("div", "vis", undefined, stage);
     box.style.zIndex = String(i + 1);

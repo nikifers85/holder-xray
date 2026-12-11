@@ -8,19 +8,19 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { loadFacts } from "./facts.mjs";
+import { loadFacts, DRY } from "./facts.mjs";
 import { capture } from "./capture.mjs";
-import { scenes, teaser } from "./script.mjs";
+import { scenes, teaser, thumbVisual } from "./script.mjs";
 import { spoken } from "./speak.mjs";
 import { renderFrames, previewFrames, mixAudio, mux, ffprobeDuration } from "./render.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
-const OUT = join(ROOT, "video", "out");
+const OUT = join(ROOT, "video", DRY ? "out-dryrun" : "out"); // rehearsal output never lands in video/out
 const VOICE_OVERRIDES = join(ROOT, "video", "voice");
 const VENV = join(ROOT, "video", ".venv");
 const MODELS = join(VENV, "models");
-const MAX_SECONDS = 165; // 2:45
+const MAX_SECONDS = 175; // 2:55 (Addendum 11-dic §1.5)
 const VOICE = { voice: "af_heart", speed: 1.0, lang: "en-us" };
 const GAP = 0.3; // between sentences of a scene
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -61,7 +61,8 @@ function chunks(text, max = 84) {
   // Prefer breaks after punctuation near the ideal position, else a space.
   const cands = [];
   for (let i = 1; i < text.length - 1; i++) {
-    if (text[i] === " ") cands.push({ i, w: /[,:;]$/.test(text.slice(0, i)) ? 0 : 1 });
+    // never break after "a", "the", "of", "to" (Addendum 11-dic (b) §B.3)
+    if (text[i] === " " && !/\b(a|an|the|of|to)$/i.test(text.slice(0, i))) cands.push({ i, w: /[,:;]$/.test(text.slice(0, i)) ? 0 : 1 });
   }
   let best = null;
   for (const c of cands) {
@@ -99,7 +100,7 @@ function teaserData() {
     for (const [a, b, text] of part.captions) if (text) caps.push({ start: u + a, end: u + b, text });
     u += part.dur;
   }
-  return { data: { mode: "square", W: 1080, H: 1080, top: 80, safe: { x0: 40, y0: 100, x1: 1040, y1: 1000 - 260 }, duration: u, visuals: tv, subs: [], notes, captions: caps } };
+  return { data: { dryRun: !!facts.dryRun, mode: "square", W: 1080, H: 1080, top: 80, safe: { x0: 40, y0: 100, x1: 1040, y1: 1000 - 260 }, duration: u, visuals: tv, subs: [], notes, captions: caps } };
 }
 
 // ---------- main ----------
@@ -120,12 +121,12 @@ if ((process.env.VIDEO_SKIP_CAPTURE || reuse) && existsSync(join(OUT, "shots", "
   shotsInfo.requests = [];
   log("reusing video/out/shots");
 } else {
-  shotsInfo = await capture({ base: facts.base, out: OUT, hero: facts.hero.mint, live: facts.live?.mint ?? null, recent: facts.requests.map((r) => Date.parse(r.at)) });
+  shotsInfo = await capture({ base: facts.base, out: OUT, hero: facts.hero.mint, live: facts.live?.mint ?? null, case2: facts.case2?.drop ? facts.case2.mint : null, recent: facts.requests.map((r) => Date.parse(r.at)) });
 }
 const shots = shotsInfo.shots;
 
 // Narration: per scene, per sentence. Overrides: video/voice/<segment-id>.wav or video/voice/<scene-id>.wav.
-const plan = scenes.map((sc) => ({ sc, segs: sc.narration(facts).map((s) => ({ ...s })) }));
+const plan = scenes.map((sc) => ({ sc, segs: sc.narration(facts).map((s) => ({ ...s })) })).filter((p) => p.segs.length); // a scene without data says nothing and is left out
 const ttsJobs = [];
 for (const { sc, segs } of plan) {
   const sceneOverride = join(VOICE_OVERRIDES, `${sc.id}.wav`);
@@ -200,7 +201,7 @@ writeFileSync(join(OUT, "timeline.json"), JSON.stringify(timeline, null, 2));
 log(`timeline: ${duration.toFixed(1)} s, ${visuals.length} visuals, ${subs.length} subtitle cues`);
 for (const s of sceneTimes) log(`  ${s.id} ${s.name}: ${s.start.toFixed(1)}–${s.end.toFixed(1)} s`);
 if (duration > MAX_SECONDS) {
-  console.error(`\nFAIL: the narration makes the video ${duration.toFixed(1)} s long, over the ${MAX_SECONDS} s limit (2:45). Shorten the script or record faster overrides.`);
+  console.error(`\nFAIL: the narration makes the video ${duration.toFixed(1)} s long, over the ${MAX_SECONDS} s limit (2:55). Shorten the script or record faster overrides.`);
   process.exit(1);
 }
 
@@ -209,7 +210,7 @@ const srtTs = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms 
 writeFileSync(join(OUT, "subs.srt"), subs.map((s, i) => `${i + 1}\n${srtTs(s.start)} --> ${srtTs(s.end)}\n${s.text}\n`).join("\n"));
 
 // ---------- render the demo ----------
-const main = { mode: "main", W: 1920, H: 1080, top: 92, safe: { x0: 80, y0: 100, x1: 1840, y1: 1080 - 92 - 210 }, duration, visuals, subs, notes, captions: [] };
+const main = { dryRun: !!facts.dryRun, mode: "main", W: 1920, H: 1080, top: 92, safe: { x0: 80, y0: 100, x1: 1840, y1: 1080 - 92 - 210 }, duration, visuals, subs, notes, captions: [] };
 if (process.env.VIDEO_PREVIEW_TEASER) {
   const { data } = teaserData();
   await previewFrames({ out: OUT, data, times: process.env.VIDEO_PREVIEW_TEASER.split(",").map(Number), dir: join(OUT, "preview-teaser") });
@@ -237,6 +238,7 @@ const frameAt = [
   ["1-opening", (() => { const v = pickVis("s1")[0]; return v && v.end - 0.6; })()],
   ["2-ubf-entity-map", (() => { const v = pickVis("s2", "graph")[0]; return v && v.end - 0.4; })()],
   ["3-ubf-after", (() => { const v = pickVis("s3")[0]; return v && v.end - 0.6; })()],
+  ["3b-second-case", (() => { const v = pickVis("s3b", "price")[0]; return v && v.end - 0.4; })()],
   ["4-live-token", (() => { const v = pickVis("s4", "web").find((x) => x.shotId === "live.deep") || pickVis("s4", "web").at(-1); return v && (v.start + v.end) / 2; })()],
   ["5-study", (() => { const v = pickVis("s5", "bars")[0] || pickVis("s5", "study")[0]; return v && v.end - 0.6; })()],
   ["6-close", duration - 0.4],
@@ -247,21 +249,22 @@ for (const [name, at] of frameAt) {
 }
 log(`key frames in ${join(OUT, "frames")}`);
 
-// ---------- thumbnail: the full opening card (all figures and the checker stamp), no subtitles ----------
+// ---------- thumbnail: the contrast (checker figures in grey vs the entity in orange, with the graph), 11-dic §1.4 ----------
 {
-  const v = pickVis("s1", "hook")[0];
-  if (v) {
+  const tv = thumbVisual(facts);
+  if (shots[tv.shot]) {
     const dir = join(OUT, "thumb-tmp");
     rmSync(dir, { recursive: true, force: true });
-    const at = v.end - 0.6;
-    await previewFrames({ out: OUT, data: { ...main, subs: [], notes: [] }, times: [at], dir });
+    const at = 1.0;
+    const v = { ...tv, shotId: tv.shot, shot: shots[tv.shot], start: 0, end: 2, scene: "thumb" };
+    await previewFrames({ out: OUT, data: { ...main, duration: 2, visuals: [v], subs: [], notes: [] }, times: [at], dir });
     run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(dir, `t${at.toFixed(1).padStart(6, "0")}.png`), "-vf", "scale=1280:720:flags=lanczos", join(OUT, "thumbnail.png")]);
     rmSync(dir, { recursive: true, force: true });
     log("thumbnail.png 1280x720");
   }
 }
 
-if (process.env.VIDEO_ONLY !== "main") {
+if (process.env.VIDEO_ONLY !== "main" && !DRY) { // the GIF goes to docs/screens: never from a rehearsal
   // ---------- GIF of scene 2 (entity map drawing) ----------
   const g = pickVis("s2", "graph")[0];
   if (g) {

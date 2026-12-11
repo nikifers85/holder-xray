@@ -6,6 +6,7 @@ import { ownerBalance } from "./solana";
 import { precomputeDeep } from "./deep";
 import { backfillEvidence, baselineReport, retraceVersionErrors, collectH2, collectOutcomes, collectP48, collectUpstream, HORIZONS, pinBaseline, refreshStudyCaches } from "./analysis";
 import { unpaintedHorizons } from "./reportCheck";
+import { STUDY_DRY_RUN } from "./dryRun";
 
 // The Helius key is shared with other production bots: background work stops for the day once the
 // estimated spend reaches this cap (on-demand scans from users are not affected).
@@ -22,6 +23,18 @@ const TICK_MS = 10 * 60_000;
 const BASELINE_BUDGET_MS = 9 * 60_000;
 
 export function startJobs() {
+  // Dress rehearsal (Addendum 11-dic (b) §A.3/A.6): the study jobs stay off (no CoinGecko, no RPC); only the
+  // study-cache refresh and the /report watchdog run, as in the production tick, so a horizon that comes due
+  // can be watched being painted without a restart. Never in production (STUDY_DRY_RUN is refused there).
+  if (STUDY_DRY_RUN && process.env.RUN_JOBS !== "1") {
+    const g = globalThis as unknown as { __hxDryTick?: boolean };
+    if (g.__hxDryTick) return;
+    g.__hxDryTick = true;
+    const every = Number(process.env.HX_REFRESH_MS || 60_000);
+    log(`dry run: study jobs off; cache refresh + /report check every ${every} ms`);
+    setInterval(() => { try { refreshStudyCaches(log); } catch (e) { log(`refresh failed: ${(e as Error).message}`); } void checkReportPaints(); }, every);
+    return;
+  }
   // The study jobs run only where RUN_JOBS=1 (production). A local clone serves on-demand scans only, so a
   // reviewer's key is never spent on the 280-token study.
   if (process.env.RUN_JOBS !== "1" || process.env.DISABLE_JOBS === "1") return;

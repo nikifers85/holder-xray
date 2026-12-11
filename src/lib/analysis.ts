@@ -424,10 +424,11 @@ function t0Balance(mint: string, members: string[], report: Report): Record<stri
  * return included. Refused where the study jobs run (production has RUN_JOBS=1), so it can never publish; nothing
  * is written to the database (the copy lives only in memory).
  */
-export const STUDY_DRY_RUN = process.env.STUDY_DRY_RUN === "1" && process.env.RUN_JOBS !== "1";
+export { STUDY_DRY_RUN } from "./dryRun";
+import { STUDY_DRY_RUN } from "./dryRun";
 /** The horizon standing in for 7 days in a dry run (latest one with stored outcomes), else null. */
 export function dryRunSource(): number | null {
-  if (!STUDY_DRY_RUN) return null;
+  if (!STUDY_DRY_RUN || process.env.HX_DRY_SLOT === "0") return null; // HX_DRY_SLOT=0: transition rehearsal, no copy
   for (const h of [...HORIZONS].reverse()) {
     if (h === 7) continue;
     const n = (getDb().prepare("SELECT COUNT(*) AS n FROM snapshots WHERE mint LIKE '%:outcome' AND day = ?").get(`h${h}`) as { n: number }).n;

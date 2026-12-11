@@ -12,3 +12,4 @@ next-env.d.ts
 *.tsbuildinfo
 video/out/
 video/.venv/
+video/out-dryrun/

@@ -17,7 +17,7 @@ const EXAMPLE = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
 export default async function Image() {
   const s = loadCohortFile() ? cachedStudy("v1.2") : null;
   const final = s ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
-  const prelim = s && !final ? preliminarySentence(cachedStudy("v1")) : null;
+  const prelim = s && !final ? preliminarySentence(cachedStudy("v1"), s) : null;
   const r = loadView(EXAMPLE)?.report ?? null;
   const ax = r ? holderAxis(r, evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" }).entities) : null;
   const body = (

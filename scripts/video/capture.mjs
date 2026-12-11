@@ -14,7 +14,7 @@ const DSF = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
-export async function capture({ base, out, hero, live, recent = [] }) {
+export async function capture({ base, out, hero, live, case2 = null, recent = [] }) {
   const dir = join(out, "shots");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -66,7 +66,8 @@ export async function capture({ base, out, hero, live, recent = [] }) {
     if (!region) { log(`  shot ${id}: region not found, skipped`); return null; }
     const pad = 18;
     const y0 = Math.max(0, Math.floor(region.y - pad));
-    const y1 = Math.ceil(region.y + region.h + pad);
+    // padBottom: the Holders table ends exactly under its last row (no half row of the next one, 11-dic §1.5)
+    const y1 = Math.ceil(region.y + region.h + (extra.padBottom ?? pad));
     const vw = page.viewportSize().width;
     const clip = { x: 0, y: y0, width: vw, height: y1 - y0 };
     const file = `${id}.png`;
@@ -148,7 +149,7 @@ export async function capture({ base, out, hero, live, recent = [] }) {
     const table = sec.locator("table").first();
     const heads = (await table.locator("thead th").allInnerTexts()).map((x) => x.trim());
     const rows = table.locator("tbody tr");
-    const n = Math.min(9, await rows.count());
+    const n = Math.min(10, await rows.count());
     if (!n) { log(`  ${id}: empty table`); return; }
     const head = await box(table.locator("thead").first());
     const last = await box(rows.nth(n - 1));
@@ -174,7 +175,7 @@ export async function capture({ base, out, hero, live, recent = [] }) {
       cgCols: union(cols.avg, cols.bs),
       noDex,
       funder: cols.funder,
-    }, { columns: heads });
+    }, { columns: heads, padBottom: 2 });
     await page.setViewportSize({ width: VW, height: 1100 });
   }
 
@@ -182,6 +183,15 @@ export async function capture({ base, out, hero, live, recent = [] }) {
   await open(`/t/${hero}`, "What X-Ray sees");
   await tokenShots("hero", false);
   await sleep(3000);
+
+  if (case2) {
+    // Scene 3b: the second case's "Since this scan" block (baseline view, cached report: no scan is started).
+    log("capture: case 2", case2);
+    await open(`/t/${case2}`, "Since this scan");
+    const sec = page.locator("section").filter({ has: page.locator("h2", { hasText: /^Since this scan$/ }) }).first();
+    await shot("case2.since", await boxOf(sec), { since: sec, market: sec.locator("div.grid").first() });
+    await sleep(3000);
+  }
 
   if (live) {
     log("capture: home + search", live);

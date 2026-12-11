@@ -1,4 +1,5 @@
-import { cachedExploratory, cachedStudy } from "@/lib/analysis";
+import { cachedExploratory, cachedStudy, dryRunSource } from "@/lib/analysis";
+import { STUDY_DRY_RUN } from "@/lib/dryRun";
 import { registeredResults, registeredSummary } from "@/lib/verdicts";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,9 @@ export async function GET() {
   return Response.json(
     {
       ...s,
+      // Dress rehearsal marker (11-dic (b) §A.1): true only on a local rehearsal server, never in production.
+      dryRun: STUDY_DRY_RUN,
+      dryRunSourceHorizon: dryRunSource(),
       registered: ready7 ? registeredResults(s) : null,
       registeredSummary: registeredSummary(s),
       exploratory: { ready: ex.ready, n: ex.n, e1: ex.e1.deciles, e4: ex.e4.groups, tests: ex.tests },

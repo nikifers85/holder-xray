@@ -13,7 +13,7 @@ export default async function Image() {
   const c = loadCohortFile();
   const s = c ? cachedStudy("v1.2") : null;
   const final = c ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
-  const prelim = c && !final ? preliminarySentence(cachedStudy("v1")) : null;
+  const prelim = c && !final ? preliminarySentence(cachedStudy("v1"), s) : null;
   const body = (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", fontSize: 26, marginTop: 30, color: C.hidden, letterSpacing: 4, textTransform: "uppercase" }}>Pre-registered study · December 2026</div>

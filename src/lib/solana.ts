@@ -1,3 +1,4 @@
+import { OFFLINE } from "./dryRun";
 import { b58encode, isOnCurve } from "./base58";
 import { countCall, kvGet, kvSet } from "./db";
 
@@ -61,6 +62,7 @@ function slot(): Promise<void> {
 export const HELIUS_CREDITS: Record<string, number> = { getTransactionsForAddress: 10, getProgramAccounts: 10, getAsset: 10, getTokenAccounts: 10 };
 
 export async function rpc<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
+  if (OFFLINE) throw new Error("dry run: offline, no Solana RPC");
   let attempt = 0;
   for (;;) {
     await slot();

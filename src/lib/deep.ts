@@ -215,6 +215,7 @@ export function bestLiveExample(): string | null {
 
 /** The home page's "Still live" row went live on 9 Dec 2026 (b4b2126, deployed 17:13 UTC). */
 export const STILL_LIVE_SINCE = "2026-12-09";
+export const STILL_LIVE_SINCE_AT = "2026-12-09T17:13:00Z";
 export interface StillLiveSpan { mint: string; symbol: string; from: string; to: string; fdvShown: number | null; fdvNow: number | null; nowAt: number | null }
 let liveHistory: { at: number; spans: StillLiveSpan[] } | null = null;
 /**

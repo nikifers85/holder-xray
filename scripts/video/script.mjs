@@ -12,14 +12,16 @@
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 export const word = (n) => (Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n] : int(n));
 export const int = (n) => Math.round(n).toLocaleString("en-US");
-const pct1 = (x) => `${x.toFixed(1)} percent`;
+const pct1 = (x) => `${x.toFixed(1)}%`; // subtitles use symbols; speak.mjs says "percent"
+const PROD_HOST = "holder-xray.up.railway.app"; // the close card and the teaser always show production (11-dic (b) §A.5)
 const pctShort1 = (x) => `${x.toFixed(1)}%`;
 const pc0 = (x) => `${Math.round(x * 100)}`;
+/** Money in subtitles: "$283 million", "$1.2 billion", "$1,532" (speak.mjs says "dollars"). */
 export function usdWords(n) {
   if (n === null || n === undefined) return null;
-  if (n >= 1e9) return `${+(n / 1e9).toFixed(1)} billion dollar`;
-  if (n >= 1e6) return `${Math.round(n / 1e6)} million dollar`;
-  return `${int(n)} dollar`;
+  if (n >= 1e9) return `$${+(n / 1e9).toFixed(1)} billion`;
+  if (n >= 1e6) return `$${Math.round(n / 1e6)} million`;
+  return `$${int(n)}`;
 }
 export function usdShort(n) {
   if (n === null || n === undefined) return "n/a";
@@ -34,6 +36,17 @@ const pvalShort = (p) => (p === null || p === undefined ? "n/a" : p < 0.001 ? "<
 const checkerSays = (cg) => (cg === null || cg === undefined ? null : cg < 20 ? "well distributed" : cg < 50 ? "moderately concentrated" : "concentrated");
 const horizonLabel = (h) => `${h}-day`;
 const join = (...parts) => parts.filter(Boolean).join(" ");
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const pctOf = (k, n) => Math.round((100 * k) / n);
+/** $141.6 million / $2.51 million: one decimal from $10M, two below (as on the home page). */
+export const usdMillions = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : `$${int(n)}`);
+const usdM = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M` : `$${int(n)}`);
+/** UBF's fixed after-figures: the daily snapshot of HERO_ANCHOR_DAY (Addendum 11-dic §1.1). */
+const anchorOf = (f) => (f.hero.anchor?.fdv !== null && f.hero.anchor?.fdv !== undefined ? f.hero.anchor : null);
+const anchorHours = (f) => Math.round((f.hero.anchor.at - f.hero.scannedAt) / 3_600_000);
+/** The five registered tests (H1a, H1b, H2, H3a, H3b): from `registered` once final, else from the test fields. */
+const nTests = (st) => st.registered?.length ?? [st.tests?.h1Spearman, st.tests?.h1Fisher, st.tests?.h2MannWhitney, st.h3?.fisher, st.h3?.mannWhitney].filter(Boolean).length;
+const TEST_IDS = ["H1a", "H1b", "H2", "H3a", "H3b"];
 
 // ---------- study wording ----------
 // No per-hypothesis verdicts: the video reports each registered test with its Holm-adjusted p (field
@@ -77,7 +90,7 @@ function s1(f) {
   const parts = [
     h.holders !== null && `${int(h.holders)} holders`,
     h.cgTop10 !== null && `a top ten holding ${pct1(h.cgTop10)}`,
-    h.fdv && `a ${usdWords(h.fdv)} valuation`,
+    h.fdv && `a valuation of ${usdWords(h.fdv)}`,
   ].filter(Boolean);
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}` : parts[0];
   return [
@@ -102,12 +115,12 @@ function s2(f) {
   return out;
 }
 function s3(f) {
-  const s = f.hero.since;
+  const a = anchorOf(f);
   const out = [];
-  if (s && s.fdvNow !== null) {
-    const hours = Math.round((s.nowAt - s.scanAt) / 3_600_000);
+  if (a) {
+    const hours = anchorHours(f);
     const when = hours < 72 ? `${hours} hours later` : `${Math.round(hours / 24)} days later`;
-    out.push({ id: "s3-a", text: `${when}, the valuation was ${usdWords(s.fdvNow).replace(/ dollar$/, " dollars")}.` });
+    out.push({ id: "s3-a", text: `${when}, the valuation was ${usdWords(a.fdv)}.` });
   }
   out.push({ id: "s3-b", text: "Wallets aren't people." });
   return out;
@@ -123,29 +136,49 @@ function s4(f) {
   const alive = f.study.latestH !== null; // picked among tokens not dead at the latest horizon
   if (t.cgTop10 !== null) out.push({ id: "s4-d", text: `${alive ? "This token is still trading: a" : "A"} checker sees ${pct1(t.cgTop10)} in the top ten.` });
   if (t.e1) {
-    const est = d && !d.collapsed ? `, and estimates that ${pc0(d.lo) === pc0(d.hi) ? `${pc0(d.lo)} percent` : `${pc0(d.lo)} to ${pc0(d.hi)} percent`} of the smaller holders share a funder too` : "";
+    const est = d && !d.collapsed ? `, and estimates that ${pc0(d.lo) === pc0(d.hi) ? `${pc0(d.lo)}%` : `${pc0(d.lo)}–${pc0(d.hi)}%`} of the smaller holders share a funder too` : "";
     out.push({ id: "s4-e", text: `X-Ray sees ${t.largestEntityWallets} of ${t.personWallets} top wallets in one entity${est}.` });
   }
   return out;
 }
+/** Scene 3b (Addendum 11-dic §1.2): the second case, a token this site's home page showed as still live. */
+function s3b(f) {
+  const c = f.case2;
+  if (!c?.drop || !c.fdvShown) return [];
+  return [
+    { id: "s3b-a", text: "It happened again." },
+    { id: "s3b-b", text: `On ${monthDay(c.shownAt)}, this site's home page showed a second token as still live, at ${usdMillions(c.fdvShown)}.` },
+    { id: "s3b-c", text: `${cap(word(c.drop.days))} days later it was down ${c.drop.pct}%.` },
+  ];
+}
+/** Deaths rate of a {k, n} split. */
+const rateOf = (x) => (x?.n ? x.k / x.n : null);
+/** Scene 5 sentences, fixed wording (Addendum 11-dic §1.3); the variant is chosen by the data. */
+function s5Parts(f) {
+  const st = f.study, h = studyH(f), h3 = h ? h3Split(f) : null;
+  const reg = st.final ? st.registered ?? [] : [];
+  const sig = (id) => reg.find((t) => t.id === id)?.significant === true;
+  const g = h1Ends(f), e1 = h ? e1Ends(f, h) : null;
+  const h1Sig = sig("H1a") || sig("H1b");
+  const h1Inverted = !!g && g.low.hi === 0 && rateOf({ k: g.low.k, n: g.low.kn }) > rateOf({ k: g.high.k, n: g.high.kn });
+  const fSaid = !!e1 && rateOf(e1.low) > rateOf(e1.high);
+  return { st, h, h3, reg, sig, h1Sig, h1Inverted, fSaid, K: reg.filter((t) => t.significant === true).length };
+}
 function s5(f) {
-  const st = f.study, syn = f.report?.syntheticV12, h = studyH(f);
-  const out = [{ id: "s5-a", text: `Is this rare? On ${monthDay(st.t0)} I froze ${int(st.cohort)} new launchpad tokens and pre-registered ${word(st.hypotheses.length)} hypotheses before any outcome existed.` }];
-  if (syn) out.push({ id: "s5-b", text: `In ${syn.n} of them, one entity holds ${syn.minWallets} or more of the ${syn.top} largest wallets.` });
-  if (st.final && st.registeredSummary) out.push({ id: "s5-c", text: `Seven-day results: ${st.registeredSummary.replace(/\.$/, "")}.` });
-  else out.push({ id: "s5-c", text: `The registered tests run at seven days, on ${monthDay(st.due7)}, so there are no test results yet.` });
-  if (!h) return out;
-  const h3 = h3Split(f);
-  if (h3) out.push({ id: "s5-d", text: `${dataLabel(f)}: ${deathPhrase(h3.syn.k, h3.syn.n)} tokens with a synthetic holder base died, against ${deathPhrase(h3.rest.k, h3.rest.n)} of the rest.` });
-  const e4 = e4Split(f, h);
-  if (h3 && e4) out.push({ id: "s5-e", text: `With the newer engine, exploratory: ${deathPhrase(e4.syn.k, e4.syn.n)} against ${deathPhrase(e4.rest.k, e4.rest.n)}.` });
-  const g = h1Ends(f);
-  if (g) out.push({ id: "s5-f", text: `By hidden concentration, ${deathPhrase(g.low.k, g.low.kn)} tokens ${g.low.hi === 0 ? "with none" : "in the lowest group"} died, against ${deathPhrase(g.high.k, g.high.kn)} in the highest group.` });
-  const e1 = e1Ends(f, h);
-  if (e1) {
-    const part = e1.n === 10 ? "tenth" : "group";
-    out.push({ id: "s5-g", text: `Exploratory, by top-ten share: ${deathPhrase(e1.low.k, e1.low.n)} died in the least concentrated ${part}, ${deathPhrase(e1.high.k, e1.high.n)} in the most.` });
+  const { st, h, h3, sig, h1Sig, h1Inverted, fSaid, K } = s5Parts(f);
+  const out = [
+    { id: "s5-a", text: `Is this rare? On ${monthDay(st.t0)} I froze ${int(st.cohort)} new launchpad tokens and pre-registered ${word(nTests(st))} tests before any outcome existed.` },
+    { id: "s5-b", text: `The registered engine flagged ${int(st.syntheticV1)} of them: one entity holding twenty or more of the forty largest wallets.` },
+  ];
+  if (h3) out.push({ id: "s5-c", text: `${cap(word(h))} days later, ${pctOf(h3.syn.k, h3.syn.n)}% of the flagged tokens were dead, against ${pctOf(h3.rest.k, h3.rest.n)}% of the rest.` });
+  if (st.final) {
+    out.push({ id: "s5-d", text: sig("H3a") ? "That is a registered test, and it holds." : "In the registered test, that difference is not significant." });
+    out.push({ id: "s5-e", text: h1Sig ? "My first hypothesis held: more hidden concentration, more deaths." : h1Inverted ? "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less." : "My first hypothesis was not confirmed." });
+  } else {
+    out.push({ id: "s5-r", text: `The registered tests run at seven days, on ${monthDay(st.due7)}.` });
   }
+  if (fSaid) out.push({ id: "s5-f", text: "One exploratory finding: by plain top-ten share, the tokens that looked best distributed died most." });
+  if (st.final) out.push({ id: "s5-g", text: `${cap(word(K))} of the ${word(nTests(st))} registered tests reached significance. Every result is on the site, as registered.` });
   return out;
 }
 const s6 = () => [
@@ -185,8 +218,24 @@ function v2(f) {
   return out;
 }
 function v3(f) {
-  const s = f.hero.since;
-  return [{ at: 0, type: "after", symbol: f.hero.symbol, hours: s ? Math.round((s.nowAt - s.scanAt) / 3_600_000) : null, fdvScan: s?.fdvScan ?? null, fdvNow: s?.fdvNow ?? null, holdersScan: s?.holdersScan ?? null, holdersNow: s?.holdersNow ?? null, date: s ? shortDate(s.nowAt) : null, marks: { fdv: ["s3-a", "valuation"], people: ["s3-b"] } }];
+  const h = f.hero, a = anchorOf(f);
+  return [{ at: 0, type: "after", symbol: h.symbol, hours: a ? anchorHours(f) : null, fdvScan: h.fdv ?? null, fdvNow: a?.fdv ?? null, holdersScan: h.holders ?? null, holdersNow: a?.holders ?? null, date: a ? shortDate(a.at) : null, marks: { fdv: ["s3-a", "valuation"], people: ["s3-b"] } }];
+}
+function v3b(f) {
+  const c = f.case2;
+  if (!c?.drop) return [];
+  const out = [];
+  if (c.price?.length >= 2) {
+    out.push({
+      at: 0, type: "price", symbol: c.symbol, series: c.price,
+      scan: c.scannedAt && c.fdvScan ? { at: c.scannedAt, label: `scanned ${shortDate(c.scannedAt)} · FDV ${usdM(c.fdvScan)}` } : null,
+      shown: { at: c.shownAt, label: "shown on the home page as still live", value: `FDV ${usdM(c.fdvShown)}` },
+      drop: { at: c.drop.at, value: `FDV ${usdM(c.drop.fdv)}`, pct: `−${c.drop.pct}%` },
+      marks: { shown: ["s3b-b", "still live"], drop: ["s3b-c", "down"] },
+    });
+  }
+  out.push({ at: 2, frac: 0.45, type: "web", shot: "case2.since", focus: ["since", "market"] });
+  return out;
 }
 function v4(f) {
   const ids = s4(f).map((s) => s.id);
@@ -205,47 +254,50 @@ function v4(f) {
   return out;
 }
 function v5(f) {
-  const st = f.study, segs = s5(f), ids = segs.map((s) => s.id);
-  const at = (id) => ids.indexOf(id); // -1 = that sentence was dropped; its visual is dropped too
-  const h = studyH(f);
+  const { st, h, h3, reg, fSaid } = s5Parts(f);
+  const ids = s5(f).map((x) => x.id), a0 = s5(f)[0].text;
+  const at = (id) => ids.indexOf(id); // -1 = that sentence was not said; its visual is dropped too
   const tag = st.final ? "7-day results" : h ? `${horizonLabel(h)}, preliminary` : "awaiting outcomes";
   const syn = f.report?.syntheticV12;
-  const a = segs[0].text, qEnd = a.indexOf("? ") + 2;
+  const qEnd = a0.indexOf("? ") + 2;
   const out = [{ at: 0, type: "question", text: "Is this rare?" }];
+  // Registered engine first: "42 / 250", then the product engine's count.
   out.push({
-    at: 0, frac: qEnd > 1 ? qEnd / a.length : 0.2, type: "study", cohort: st.cohort, t0: shortDate(st.t0), hypotheses: st.hypotheses,
-    synthetic: syn ? { n: syn.n, of: syn.of } : null, engineLine: syn ? `engine v1.2 · registered engine v1: ${st.syntheticV1}` : `registered engine v1: ${st.syntheticV1}`,
-    tag, marks: { cohort: ["s5-a", "froze"], hyp: ["s5-a", "hypotheses"], syn: ["s5-b"] },
+    at: 0, frac: qEnd > 1 ? qEnd / a0.length : 0.2, type: "study", cohort: st.cohort, t0: shortDate(st.t0), hypotheses: TEST_IDS.slice(0, nTests(st)),
+    hypLabel: "registered tests, before any outcome", synthetic: { n: st.syntheticV1, of: st.cohort }, synLabel: "flagged by the registered engine:<br>one entity holds 20+ of the 40 largest wallets",
+    engineLine: syn ? `product engine v1.2: ${syn.n}` : "registered engine v1",
+    tag, marks: { cohort: ["s5-a", "froze"], hyp: ["s5-a", "tests"], syn: ["s5-b"] },
   });
-  // The five registered tests, each with its Holm-adjusted p (or "no result yet").
-  const reg = st.registered;
-  const rows = reg?.length
-    ? reg.map((t) => ({ id: t.id, claim: t.label ?? "", value: st.final && t.pHolm !== null ? `p (Holm) ${pvalShort(t.pHolm)}` : "no result yet", sig: st.final ? t.significant : null }))
-    : st.hypotheses.map((id) => ({ id, claim: { H1: "more hidden concentration → more deaths, lower returns", H2: "entities selling in 48 h → lower returns after", H3: "synthetic holder base → more deaths, lower returns" }[id], value: "no result yet", sig: null }));
-  out.push({ at: at("s5-c"), type: "tests", tag: st.final ? tag : `results on ${shortDate(st.due7)}`, title: reg?.length ? `${reg.length} registered tests · registered engine v1` : "Pre-registered hypotheses · registered engine v1", rows, summary: st.final ? st.registeredSummary : null });
-  if (h) {
-    const h3 = h3Split(f);
-    if (h3) {
-      const groups = [{ title: "registered engine v1", accent: "ray", bars: [{ label: "synthetic", ...h3.syn }, { label: "rest", ...h3.rest }] }];
-      const e4 = e4Split(f, h);
-      if (e4 && at("s5-e") >= 0) groups.push({ title: "engine v1.2", chip: "exploratory", accent: "hidden", mark: "e4", bars: [{ label: "synthetic", ...e4.syn }, { label: "rest", ...e4.rest }] });
-      out.push({ at: at("s5-d"), type: "bars", title: "H3 · deaths with a synthetic holder base vs the rest", sub: "", tag, groups, marks: { e4: ["s5-e"] } });
-    }
-    const g = (st.groups ?? []).filter((x) => x.k !== null && x.kn);
-    if (g.length >= 2) out.push({ at: at("s5-f"), type: "bars", title: "H1 · deaths by hidden concentration", sub: "group · range of hidden concentration · ties never split · registered engine v1", tag, groups: [{ accent: "ray", bars: g.map((x) => ({ label: [x.label, x.lo !== null && x.hi !== null && (x.lo === x.hi ? `${x.lo}` : `${x.lo}–${x.hi}`)].filter(Boolean).join(" · "), k: x.k, n: x.kn })) }] });
-    const e1 = (st.e1 ?? []).filter((x) => x.d[h]);
-    if (e1.length >= 2) out.push({ at: at("s5-g"), type: "bars", title: "Exploratory · deaths by tenth of naive top-10", sub: "least concentrated → most · not pre-registered", tag, groups: [{ accent: "hidden", bars: e1.map((x) => ({ label: x.label ?? "", ...x.d[h] })) }] });
+  if (h3) {
+    const groups = [{ title: "registered engine v1", accent: "ray", bars: [{ label: "flagged", ...h3.syn }, { label: "rest", ...h3.rest }] }];
+    const e4 = e4Split(f, h);
+    if (e4) groups.push({ title: "product engine v1.2", chip: "exploratory", accent: "hidden", bars: [{ label: "flagged", ...e4.syn }, { label: "rest", ...e4.rest }] });
+    out.push({ at: at("s5-c"), type: "bars", pct: true, title: "H3 · share of tokens dead", sub: "synthetic holder base vs the rest", tag, groups, foot: f.deathDefinition });
   }
+  const g = (st.groups ?? []).filter((x) => x.k !== null && x.kn);
+  const h1At = st.final ? at("s5-e") : at("s5-r");
+  if (g.length >= 2 && h1At >= 0) out.push({ at: h1At, type: "bars", pct: true, title: "H1 · share dead by hidden concentration", sub: "group · range in pts · ties never split · registered engine v1", tag, groups: [{ accent: "ray", bars: g.map((x) => ({ label: [x.label, x.lo !== null && x.hi !== null && (x.lo === x.hi ? `${x.lo}` : `${x.lo}–${x.hi}`)].filter(Boolean).join(" · "), k: x.k, n: x.kn })) }] });
+  if (fSaid) {
+    const e1 = (st.e1 ?? []).filter((x) => x.d[h]);
+    out.push({ at: at("s5-f"), type: "bars", pct: true, title: "Exploratory · share dead by tenth of naive top-10", sub: "least concentrated → most · not pre-registered", tag, groups: [{ accent: "hidden", bars: e1.map((x) => ({ label: x.label ?? "", ...x.d[h] })) }] });
+  }
+  // The five registered tests with their Holm-adjusted p (or "no result yet").
+  const rows = reg.length
+    ? reg.map((t) => ({ id: t.id, claim: t.label ?? "", value: t.pHolm !== null ? `p (Holm) ${pvalShort(t.pHolm)}` : "n/a", sig: t.significant }))
+    : TEST_IDS.slice(0, nTests(st)).map((id) => ({ id, claim: { H1a: "more hidden concentration → lower 7-day return", H1b: "more hidden concentration → more deaths", H2: "entities selling in 48 h → lower return after", H3a: "synthetic holder base → more deaths", H3b: "synthetic holder base → lower 7-day return" }[id], value: "no result yet", sig: null }));
+  const testsAt = st.final ? { at: at("s5-g") } : { at: at("s5-r"), frac: 0.55 };
+  out.push({ ...testsAt, type: "tests", tag: st.final ? tag : `results on ${shortDate(st.due7)}`, title: `${rows.length} registered tests · registered engine v1`, rows, summary: null });
   return out.filter((v) => v.at >= 0).sort((x, y) => x.at - y.at || (x.frac ?? 0) - (y.frac ?? 0));
 }
 const v6 = () => [{ at: 0, type: "sources", marks: { rpc: ["s6-b"] } }];
 function v7(f) { return [{ at: 0, type: "rigor", m: f.method, marks: { weak: ["s7-b"] } }]; }
-function v8(f) { return [{ at: 0, type: "close", url: f.base.replace(/^https?:\/\//, ""), repo: f.repo.replace(/^https?:\/\//, ""), handle: f.handle, marks: { b: ["s8-b"], c: ["s8-c"] } }]; }
+function v8(f) { return [{ at: 0, type: "close", url: PROD_HOST, repo: f.repo.replace(/^https?:\/\//, ""), handle: f.handle, marks: { b: ["s8-b"], c: ["s8-c"] } }]; }
 
 export const scenes = [
   { id: "s1", name: "Opening", narration: s1, visuals: v1, lead: 0.6 },
   { id: "s2", name: "UBF entity", narration: s2, visuals: v2, note: true, url: (f) => `${f.base.replace(/^https?:\/\//, "")}/t/${f.hero.mint}` },
   { id: "s3", name: "What happened", narration: s3, visuals: v3 },
+  { id: "s3b", name: "Second case", narration: s3b, visuals: v3b },
   { id: "s4", name: "Live demo", narration: s4, visuals: v4, note: true },
   { id: "s5", name: "Study", narration: s5, visuals: v5 },
   { id: "s6", name: "Data sources", narration: s6, visuals: v6 },
@@ -265,8 +317,14 @@ export function teaser(f) {
         [5, 10, join(h.e1 && `${h.e1.wallets} top wallets:`, fu?.roots === 1 && "one funder", fu?.withTs === h.e1?.wallets && fu?.spreadSec !== null && `· first SOL within ${int(fu.spreadSec)} s`)],
       ],
     },
-    { dur: 8.5, visual: { ...v3(f)[0], marks: { fdv: 1.0, people: 4.2 } }, captions: [[5.6, 8.5, f.base.replace(/^https?:\/\//, "")]] },
+    { dur: 8.5, visual: { ...v3(f)[0], marks: { fdv: 1.0, people: 4.2 } }, captions: [[5.6, 8.5, PROD_HOST]] },
   ];
+}
+
+/** Thumbnail (Addendum 11-dic §1.4): the contrast, checker figures in grey vs the entity in orange, with the graph. */
+export function thumbVisual(f) {
+  const h = f.hero;
+  return { type: "contrast", shot: "hero.map", left: `${int(h.holders)} holders · top 10: ${pctShort1(h.cgTop10)}`, right: `${h.e1?.wallets ?? h.largestEntityWallets} of ${h.personWallets} top wallets: one entity`, symbol: h.symbol };
 }
 
 export const NOTE = "Linked = probable common control, not identity";

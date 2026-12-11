@@ -1,3 +1,4 @@
+import { OFFLINE } from "./dryRun";
 import { cacheGet, cacheSet, callTotals, countCall } from "./db";
 
 // Server-only CoinGecko Pro client. The key never leaves this module: it is read from the
@@ -68,6 +69,7 @@ export function budgetLeft(): number {
 
 async function rawGet(path: string): Promise<unknown> {
   const endpoint = endpointTemplate(path);
+  if (OFFLINE) throw new CoinGeckoError("dry run: offline, cached copies only", 503, endpoint);
   let attempt = 0;
   for (;;) {
     await slot();

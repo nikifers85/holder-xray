@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { cachedExploratory, cachedStudy, dryRunSource, HORIZONS } from "@/lib/analysis";
 import { ALPHA, decileDeaths, pFmt, pIs, registeredResults, summarySentence } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
+import { DRY_RUN_MARK, STUDY_DRY_RUN } from "@/lib/dryRun";
 import { median } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,13 @@ export default function ReportPage() {
           itself from the stored daily data. Results are published whatever they show.
         </p>
       </header>
+
+      {STUDY_DRY_RUN && (
+        <p role="alert" className="sticky top-0 z-50 rounded-xl border-2 border-warn bg-warn/15 p-4 text-lg font-semibold text-warn">
+          {DRY_RUN_MARK} · local dress rehearsal on a copy of the production data
+          {dryRunSource() !== null ? `: the ${dryRunSource()}-day outcomes stand in for the 7-day ones` : ""}. Never published.
+        </p>
+      )}
 
       {s && s.n.scanned === 0 && (
         <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
@@ -178,7 +186,7 @@ export default function ReportPage() {
 
           <section>
             <h2 className="text-2xl font-semibold">What happened next, by group of hidden concentration <EngineTag v="v1" /></h2>
-            <p className="mt-1 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Groups are cut at the 20/40/60/80th percentiles of hidden concentration and a tie is never
+            <p id="death" className="mt-1 scroll-mt-4 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Groups are cut at the 20/40/60/80th percentiles of hidden concentration and a tie is never
               split, so every token with the same value is in the same group and groups differ in size (G1 = no hidden
               concentration; G5 = above the 80th percentile).</p>
             <div className="mt-3 space-y-4">
@@ -216,6 +224,7 @@ export default function ReportPage() {
               ))}
             </div>
             <QuintileNote s={s} />
+            <SyntheticDeaths s={s} s12={s12} />
           </section>
 
           <ControlReview rows12={s12.rows} rows1={s.rows} />
@@ -257,6 +266,7 @@ export default function ReportPage() {
                 <p className="text-xs text-mute">α = 0.05 after Holm correction: H1–H2 (three tests) and H3 (two tests) are separate families. Confirmatory tests use engine v1 (commit {s.engine.commit}). A correlation is not a cause.</p>
               </div>
             )}
+            <RehearsalNote />
           </section>
 
           <Exploratory ex={ex} due={due(7)} />
@@ -556,6 +566,40 @@ function FinalResults({ s, ex, due }: { s: StudyT; ex: Ex; due: string }) {
       </div>
       <Attribution className="mt-4" />
     </section>
+  );
+}
+
+/** Descriptive H3 split by horizon (Addendum 11-dic (b) §C.2): the figures the home page quotes, shown here too. */
+function SyntheticDeaths({ s, s12 }: { s: StudyT; s12: StudyT }) {
+  const cell = (st: StudyT, h: number, flag: boolean) => {
+    const hz = st.horizons.find((x) => x.h === h);
+    const g = hz?.ready ? hz.synthetic.find((x) => x.synthetic === flag) : null;
+    return g && g.deathN ? `${g.deaths}/${g.deathN} (${Math.round((100 * g.deaths) / g.deathN)}%)` : "—";
+  };
+  return (
+    <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-panel p-4" data-synthetic-deaths>
+      <p className="font-semibold">Deaths with and without a synthetic holder base · engine v1 (registered)</p>
+      <table className="mt-2 w-full text-sm">
+        <thead className="text-left text-xs text-mute"><tr><th className="py-1">Group</th>{HORIZONS.map((h) => <th key={h} className="text-right">{h} d</th>)}</tr></thead>
+        <tbody className="num">
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">Synthetic holder base (one entity ≥ 20 of the top-40 wallets)</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s, h, true)}</td>)}</tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">The rest</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s, h, false)}</td>)}</tr>
+          <tr className="border-t border-line text-mute"><td className="py-1.5 font-sans">Product engine v1.2 (exploratory): synthetic / rest</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s12, h, true)} · {cell(s12, h, false)}</td>)}</tr>
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-mute">Descriptive. The registered tests of H3 (Fisher on deaths, Mann–Whitney on returns) run only at 7 days; nothing at 1, 3 or 5 days is a test result.</p>
+    </div>
+  );
+}
+
+/** Dated note (11 Dec) on the local rehearsal of the publication (Addendum 11-dic (b) §C.3). */
+function RehearsalNote() {
+  return (
+    <p className="mt-2 rounded-xl border border-line bg-panel p-4 text-sm text-mute">
+      <b className="text-text">Note (11 Dec 2026).</b> The publication of these results was rehearsed locally, on a copy of the production data, with the
+      3-day outcomes placed in the 7-day slot, to check that this page, the home page, the share cards and the API fill themselves correctly. Nothing from
+      that rehearsal is published or stored as a result. The registered engine (v1), the five tests and every threshold were frozen before it.
+    </p>
   );
 }
 
