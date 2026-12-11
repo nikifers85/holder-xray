@@ -3,6 +3,7 @@
 // how many tail wallets share a root funder with this token's linked entities. Never part of the study:
 // stored under its own cache key, read by no study code.
 import { cacheGet, cacheSet, getDb } from "./db";
+import { STUDY_DRY_RUN } from "./dryRun";
 import { canSpend } from "./budget";
 import { sinceScan } from "./since";
 import { isOnCurve } from "./base58";
@@ -197,6 +198,16 @@ export async function precomputeDeep(canSpend: () => boolean, log: (s: string) =
  * ranked by current liquidity from the latest CoinGecko snapshot. Recomputed at most every 30 minutes.
  */
 export function bestLiveExample(): string | null {
+  // After a restart, the stored pick (up to 6 h old) instead of re-reading every report from a cold disk (~10 s in
+  // production, 11-dic (d) §2); it is recomputed 5 minutes later, with the disk warm.
+  if (!DS.live) {
+    try {
+      const saved = cacheGet<{ at: number; mint: string | null }>("deep:live-pick", true)?.value;
+      if (saved && !STUDY_DRY_RUN && saved.at <= Date.now() && Date.now() - saved.at < 6 * 3600_000) DS.live = { at: Date.now() - 25 * 60_000, mint: saved.mint };
+    } catch {
+      /* recompute below */
+    }
+  }
   if (DS.live && Date.now() - DS.live.at < 30 * 60_000) return DS.live.mint;
   let best: { mint: string; liq: number } | null = null;
   for (const mint of deepTargets(500)) {
@@ -212,6 +223,11 @@ export function bestLiveExample(): string | null {
     if (!best || liq > best.liq) best = { mint, liq };
   }
   DS.live = { at: Date.now(), mint: best?.mint ?? null };
+  try {
+    cacheSet("deep:live-pick", DS.live, 864e5);
+  } catch {
+    /* only a slower first visit after the next restart */
+  }
   return DS.live.mint;
 }
 
