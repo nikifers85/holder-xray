@@ -494,7 +494,7 @@
       Object.assign(e.style, { position: "absolute", left: `${x}px`, top: "0px", height: `${CH}px`, width: "0px" });
       e.innerHTML = `<div style="position:absolute;left:-2px;top:${P.t - 20}px;bottom:${P.b}px;border-left:4px dashed var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
         <div style="position:absolute;left:-14px;top:${y - 14}px;width:28px;height:28px;border-radius:50%;background:var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
-        <div class="${cls}" style="position:absolute;${place === "left" || place === "aboveleft" ? "right:18px;text-align:right" : "left:18px"};top:${place === "below" ? y + 26 : place === "aboveleft" ? y - 96 : P.t - 64}px;white-space:nowrap;font-size:34px;line-height:1.25">${m.html}</div>`;
+        <div class="${cls}" style="position:absolute;${place === "left" || place === "aboveleft" ? "right:18px;text-align:right" : "left:18px"};top:${place === "below" ? y + 26 : place === "aboveleft" ? y - 96 : P.t - 64}px;white-space:nowrap;font-size:34px;line-height:1.25${place === "aboveleft" ? ";background:var(--panel2);padding:4px 12px;border-radius:10px;z-index:2" : ""}">${m.html}</div>`;
       return { e, x };
     };
     const ms = {

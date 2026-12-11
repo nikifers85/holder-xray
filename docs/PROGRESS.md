@@ -13,6 +13,20 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 
 ## Hecho
 
+- **Addendum 11-dic (c)** (acd1cbb producto desplegado ~09:02 UTC, e2e 16/16; 73b07dc vídeo):
+  - OG de portada: dos cifras grandes (muertos marcados vs resto, motor v1) + línea pequeña (preliminar; el
+    14-dic test de Fisher H3a con Holm y K de 5). `homeCardFigures` en verdicts.ts.
+  - "Still live": regla diaria pura `liveSpans` (deep.ts) + tests/still-live.test.ts (un Deep X-ray de hoy no
+    cambia días anteriores). Sin token que cumpla la regla: portada solo con historial; escena 4 usa el último
+    token de la fila en pasado (ensayado con copia `../hx-prodcopy/nolive`, snapshots 12-dic simulados).
+  - Tokens sintéticos v1.2 vivos (snapshot 11-dic): ABR $361k, GOTF $190k, UOX $102k, PRIZE $77k, WOFI $31k,
+    G0TF $6k; todos con Deep X-ray (G0TF solo 3/60 trazadas, < 20). Ninguno que lanzar.
+  - Vídeo: homógrafos con IPA fija (falla el build si falta), 3b anclada al 11-dic solo gráfico, 5 preliminar sin
+    H1, escena 6 con rutas reales y 15 endpoints de CoinGecko en el código, x-cut.mp4 (≤ 2:18).
+    Ensayos: final 164,6 s / corte 136,0 s; sin token vivo 151,7 s / corte 123,2 s.
+  - RPC: estudio ≈ 2,5k créditos/día (saldos de entidades); tope 12k/día, reserva visitantes 6k.
+  - Conservar ../hx-prodcopy/ (copias data, transition, nolive) hasta la entrega; no subirla a ningún sitio.
+
 - **Addendum 11-dic (b)** (d31a09e desplegado 07:54 UTC; ajustes de vídeo d9d0457; e2e producción 16/16):
   - Ensayo separado: `STUDY_DRY_RUN=1` (+ `HX_FAKE_NOW`, `HX_CLOCK_SPEED`, `HX_REFRESH_MS`, `HX_DRY_SLOT=0`)
     solo en local; en Railway o con RUN_JOBS=1 se ignora y escribe `[dry-run] … ERROR` (src/lib/dryRun.ts,
