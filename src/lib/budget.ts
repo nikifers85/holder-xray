@@ -31,9 +31,9 @@ export const deepAffordable = () => creditsLeftToday() - DEEP_COST_CREDITS >= DE
 
 /**
  * After the final outcome (Addendum 11-dic (e) §4): once the 7-day outcome is stored, the jobs' ceiling drops from
- * cap - reserve (6,000 in production) to 1,500 credits a day. A rule in the code; no Railway variable changes.
+ * cap - reserve (6,000 in production) to 2,000 credits a day (the 47 tracked tokens need ~1,653 balance reads). A rule in the code; no Railway variable changes.
  */
-export const JOBS_CAP_AFTER_FINAL = 1_500;
+export const JOBS_CAP_AFTER_FINAL = 2_000;
 export const FINAL_HORIZON = "h7";
 const G = globalThis as unknown as { __hxFinal?: { at: number; value: number | null } };
 /** When the first 7-day outcome row was stored (ms), or null before that. Read at most once a minute. */

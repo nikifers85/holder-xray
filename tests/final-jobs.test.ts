@@ -25,7 +25,7 @@ const spendCalls = (db: typeof import("@/lib/db"), endpoint: string, calls: numb
 afterEach(() => vi.useRealTimers());
 
 describe("after the final outcome", () => {
-  it("the jobs' ceiling stays at cap - reserve until the 7-day outcome is stored, then drops to 1,500", async () => {
+  it("the jobs' ceiling stays at cap - reserve until the 7-day outcome is stored, then drops to 2,000", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(T7);
     const { db, budget } = await fresh();
@@ -39,7 +39,7 @@ describe("after the final outcome", () => {
     db.getDb().prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES ('A:outcome', 'h7', ?, '{}')").run(T7 + 60_000);
     vi.setSystemTime(T7 + 2 * 60_000);
     expect(budget.finalOutcomeAt()).toBe(T7 + 60_000);
-    expect(budget.backgroundLimit()).toBe(1_500);
+    expect(budget.backgroundLimit()).toBe(2_000);
     expect(budget.canSpend("background")).toBe(false);
     expect(budget.canSpend("visitor")).toBe(true);
   });
