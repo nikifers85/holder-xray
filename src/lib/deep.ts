@@ -3,7 +3,7 @@
 // how many tail wallets share a root funder with this token's linked entities. Never part of the study:
 // stored under its own cache key, read by no study code.
 import { cacheGet, cacheSet, getDb } from "./db";
-import { STUDY_DRY_RUN } from "./dryRun";
+import { dailyFingerprint, readStored, writeStored } from "./storedCache";
 import { canSpend } from "./budget";
 import { sinceScan } from "./since";
 import { isOnCurve } from "./base58";
@@ -20,7 +20,8 @@ export const DEEP_MAX_HOLDERS = 20_000;
 export const DEEP_SAMPLE = Number(process.env.DEEP_SAMPLE || 60);
 export const DEEP_PRECOMPUTE = Number(process.env.DEEP_PRECOMPUTE || 30);
 const KEY = (mint: string) => `deep:v1:${mint}`;
-const TTL = 7 * 864e5;
+// A finished Deep X-ray never expires: it is served with the date it ran (Addendum 11-dic (e) §3).
+const TTL = 10 * 365 * 864e5;
 
 export interface DeepResult {
   mint: string;
@@ -161,7 +162,7 @@ const DEEP_FIRST = ["sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump", "6Yn92EP2RUys
 /** The v1.2 synthetic bases to precompute: largest entity first, tokens with <= 20k holders only. */
 // Module state on globalThis: Next.js bundles this file into several copies (instrumentation, routes, pages);
 // one shared store lets the startup warm-up serve the first page (Addendum 11-dic (d) §2).
-const G = globalThis as unknown as { __hxDeep?: { targets: { at: number; list: string[] } | null; live: { at: number; mint: string | null } | null; liveHistory: { at: number; spans: StillLiveSpan[] } | null } };
+const G = globalThis as unknown as { __hxDeep?: { targets: { at: number; list: string[] } | null; live: { key: string; mint: string | null } | null; liveHistory: { key: string; spans: StillLiveSpan[] } | null } };
 const DS = (G.__hxDeep ??= { targets: null, live: null, liveHistory: null });
 export function deepTargets(limit = DEEP_PRECOMPUTE): string[] {
   if (DS.targets && Date.now() - DS.targets.at < 30 * 60_000) return DS.targets.list.slice(0, limit);
@@ -195,20 +196,19 @@ export async function precomputeDeep(canSpend: () => boolean, log: (s: string) =
 
 /**
  * The best "still live" example: a synthetic token (engine v1.2) with a usable Deep X-ray that has not collapsed,
- * ranked by current liquidity from the latest CoinGecko snapshot. Recomputed at most every 30 minutes.
+ * ranked by current liquidity from the latest CoinGecko snapshot. Recomputed when the day's snapshot enters or a
+ * Deep X-ray finishes (dailyFingerprint).
  */
+// The pick and the row's history change only when the day's snapshot enters or a Deep X-ray finishes (11-dic (e) §1):
+// both are keyed by that fingerprint, in memory and in SQLite, never by age.
 export function bestLiveExample(): string | null {
-  // After a restart, the stored pick (up to 6 h old) instead of re-reading every report from a cold disk (~10 s in
-  // production, 11-dic (d) §2); it is recomputed 5 minutes later, with the disk warm.
-  if (!DS.live) {
-    try {
-      const saved = cacheGet<{ at: number; mint: string | null }>("deep:live-pick", true)?.value;
-      if (saved && !STUDY_DRY_RUN && saved.at <= Date.now() && Date.now() - saved.at < 6 * 3600_000) DS.live = { at: Date.now() - 25 * 60_000, mint: saved.mint };
-    } catch {
-      /* recompute below */
-    }
+  const key = dailyFingerprint();
+  if (DS.live && DS.live.key === key) return DS.live.mint;
+  const saved = readStored<{ mint: string | null }>("live-pick", key);
+  if (saved) {
+    DS.live = { key, mint: saved.mint };
+    return saved.mint;
   }
-  if (DS.live && Date.now() - DS.live.at < 30 * 60_000) return DS.live.mint;
   let best: { mint: string; liq: number } | null = null;
   for (const mint of deepTargets(500)) {
     const res = deepResult(mint);
@@ -222,12 +222,8 @@ export function bestLiveExample(): string | null {
     if (liq === null) continue;
     if (!best || liq > best.liq) best = { mint, liq };
   }
-  DS.live = { at: Date.now(), mint: best?.mint ?? null };
-  try {
-    cacheSet("deep:live-pick", DS.live, 864e5);
-  } catch {
-    /* only a slower first visit after the next restart */
-  }
+  DS.live = { key, mint: best?.mint ?? null };
+  writeStored("live-pick", key, { mint: DS.live.mint });
   return DS.live.mint;
 }
 
@@ -270,7 +266,14 @@ export function liveSpans(days: string[], cands: LiveCand[], snapOf: (mint: stri
  * in that snapshot. Consecutive days with the same token form one span. No API calls.
  */
 export function stillLiveHistory(): StillLiveSpan[] {
-  if (DS.liveHistory && Date.now() - DS.liveHistory.at < 30 * 60_000) return DS.liveHistory.spans;
+  // The row runs to today: the current UTC day is part of the key.
+  const key = `${dailyFingerprint()}:${new Date().toISOString().slice(0, 10)}`;
+  if (DS.liveHistory && DS.liveHistory.key === key) return DS.liveHistory.spans;
+  const saved = readStored<StillLiveSpan[]>("live-history", key);
+  if (saved) {
+    DS.liveHistory = { key, spans: saved };
+    return saved;
+  }
   const d = getDb();
   const days = (d.prepare("SELECT DISTINCT day FROM snapshots WHERE day >= ? AND day GLOB '[0-9][0-9][0-9][0-9]-*' ORDER BY day").all(STILL_LIVE_SINCE) as { day: string }[]).map((x) => x.day);
   type Snap = { takenAt: number; priceUsd: number | null; fdvUsd: number | null; liquidityUsd: number | null; volume24hUsd?: number | null };
@@ -292,6 +295,7 @@ export function stillLiveHistory(): StillLiveSpan[] {
     s.fdvNow = now?.fdvUsd ?? null;
     s.nowAt = now?.takenAt ?? null;
   }
-  DS.liveHistory = { at: Date.now(), spans };
+  DS.liveHistory = { key, spans };
+  writeStored("live-history", key, spans);
   return spans;
 }

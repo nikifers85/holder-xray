@@ -1,4 +1,5 @@
-import { cacheGet, cacheSet, getDb } from "./db";
+import { getDb } from "./db";
+import { readStored, writeStored } from "./storedCache";
 import { evaluate, type Report } from "./scan";
 import { holderAxis } from "./payload";
 import { loadCohortFile } from "./study";
@@ -34,14 +35,10 @@ export function listReports(): ListedReport[] {
   const key = `${f.n}:${f.m ?? 0}:${f.s ?? 0}:${loadCohortFile()?.cohort?.length ?? 0}`;
   if (store.__hxListing && store.__hxListing.key === key) return store.__hxListing.rows;
   // After a restart: the copy stored in SQLite, if it was made from the same reports (11-dic (d) §2).
-  try {
-    const saved = cacheGet<ListCache>("listing:v1", true)?.value;
-    if (saved && saved.key === key) {
-      store.__hxListing = saved;
-      return saved.rows;
-    }
-  } catch {
-    /* recompute below */
+  const saved = readStored<ListedReport[]>("listing", key);
+  if (saved) {
+    store.__hxListing = { key, rows: saved };
+    return saved;
   }
   const rows = getDb().prepare("SELECT json FROM reports").all() as { json: string }[];
   const cohort = new Set((loadCohortFile()?.cohort || []).map((e) => e.mint));
@@ -64,10 +61,6 @@ export function listReports(): ListedReport[] {
     }
   }
   store.__hxListing = { key, rows: out };
-  try {
-    cacheSet("listing:v1", store.__hxListing, 30 * 864e5);
-  } catch {
-    /* only a slower first visit after the next restart */
-  }
+  writeStored("listing", key, out);
   return out;
 }

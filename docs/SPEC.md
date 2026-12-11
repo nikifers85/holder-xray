@@ -556,3 +556,29 @@ La ejecución real regenera docs/screens (home, report, token y bags a 1440 y 39
 - Qué ve un visitante que pega un token nuevo cuando el tope diario de RPC ya está agotado.
 
 Informe final en español: resultado de las pruebas de 1 y 2 y los números de 5.
+
+## Addendum 11-dic (e)
+
+Respuesta a tu pregunta y trabajo siguiente. Sustituye a cualquier "(e)" anterior. No se contrata ningún plan de pago de Helius: el tope de 12.000 créditos de RPC al día no cambia. El motor y los tests registrados siguen congelados. Despliega solo fuera de 10:53–12:53 UTC.
+
+### 0. Tu pregunta
+- Watch paths: sí. Ponlos como configuración en el repo (fichero de configuración de Railway, build.watchPatterns; confirma la clave en su documentación): "/**", "!/README.md", "!/SUBMISSION.md", "!/docs/**", "!/video/**". Antes comprueba que la app no lee nada de docs/ ni de video/ al compilar ni en ejecución; lo que lea no se excluye.
+- Súbelo junto con 2a5c3ca después de las 12:53 UTC. Después, un commit solo de docs/ tiene que quedar sin despliegue, y el healthcheck, el volumen y las variables del servicio tienen que seguir igual.
+- Espera del health: el log del arranque dice "warm-up 10767 ms (study 818, live 1, listing 4, history 9934)". Guarda también el historial en SQLite. Si con eso el arranque completo baja de 6 s, deja la espera; si no, quítala y pinta en segundo plano.
+
+### 1. Cachés guardadas (prioridad: mañana a las 11:53 UTC vence el horizonte de 5 días)
+- Repite el ensayo de transición con las cachés en SQLite: caché guardada sin el horizonte, entra el outcome, y la portada, /report, la tarjeta OG y la API lo pintan sin reiniciar y también después de un reinicio.
+- Ninguna caché guardada puede servirse si es anterior al último outcome o al último snapshot. Test.
+- La elección guardada de "Still live" se invalida cuando entra el snapshot diario, no por tiempo.
+
+### 2. Escaneo a demanda más barato
+- Un token nuevo se escanea con las 40 carteras mayores, como el estudio. Las carteras 41–100 se trazan solo si el visitante lo pide con un botón, y el botón solo aparece si después quedan al menos 3.000 créditos del día.
+- La ficha dice cuántas carteras se han analizado y que las cifras son un mínimo.
+- Las llamadas pequeñas de RPC que hoy no miran el tope (ampliar al top 100, contrastar saldos) lo miran y cuentan.
+- Mide y dime los créditos y los segundos de un escaneo nuevo de 40 carteras.
+
+### 3. Deep X-ray
+- Un Deep X-ray guardado no caduca: se sirve con su fecha. Hoy caduca a los 7 días y el de ABR, del 9-dic, caducaría el 16.
+- A demanda solo se lanza o se
+
+(Texto recibido cortado en este punto el 11-dic; el resto de §3 y lo que siga queda pendiente.)

@@ -53,6 +53,8 @@ function migrate(d: DatabaseSync) {
       mint TEXT NOT NULL, day TEXT NOT NULL, taken_at INTEGER NOT NULL, json TEXT NOT NULL,
       PRIMARY KEY (mint, day)
     );
+    -- Fingerprint of the study data (MAX(taken_at)) without reading the JSON of every row (11-dic (e) §1).
+    CREATE INDEX IF NOT EXISTS snapshots_taken_at ON snapshots (taken_at);
     CREATE TABLE IF NOT EXISTS scan_quota (
       day TEXT NOT NULL, who TEXT NOT NULL, scans INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, who)
     );

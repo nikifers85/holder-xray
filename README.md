@@ -165,7 +165,7 @@ including a correction on 9 Dec: an inferred registry entry never changes the re
 
 ## Limitations
 
-- Only the largest holders are analysed (top 40 from CoinGecko in the study, up to 100 on demand), so every
+- Only the largest holders are analysed (top 40 from CoinGecko, as in the study; ranks 41–100 only when the visitor asks and the day's RPC budget allows), so every
   concentration figure is a lower bound. Deep X-ray estimates the rest from a random sample, with an interval.
 - Links are evidence of probable common control, not identity. A shared exchange withdrawal, a payroll or an
   airdrop can look like one owner; exchanges and high-volume services are cut, but unlabelled ones can

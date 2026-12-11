@@ -8,7 +8,7 @@ export default function Method() {
       <h1 className="text-4xl font-semibold">Method</h1>
       <p className="text-mute">How Holder X-Ray turns a list of wallets into a list of entities, and what it cannot see.</p>
       <h2 className="text-2xl font-semibold">1. Who holds the token</h2>
-      <p>The top 40 holders come from CoinGecko&apos;s on-chain top holders endpoint, with each wallet&apos;s average entry price and buy/sell counts. With a Solana RPC key we extend the list to the top 100 by reading every token account of the mint. Three balances are cross-checked against the chain on every scan.</p>
+      <p>The top 40 holders come from CoinGecko&apos;s on-chain top holders endpoint, with each wallet&apos;s average entry price and buy/sell counts. A scan reads the top 40, as the study does; on request, and only while enough of the day&apos;s RPC budget is left, ranks 41–100 are read from every token account of the mint and traced too. Three balances are cross-checked against the chain on every scan.</p>
       <p>Pools, exchanges, programs (lockers, vesting, multisigs, bonding curves) and burn addresses are not people: they are classified from CoinGecko&apos;s pool list, a verified list of exchange wallets, and the program that owns each account. They are kept out of the float unless you switch them back on.</p>
       <h2 className="text-2xl font-semibold">2. Evidence that links wallets</h2>
       <p className="text-mute">These are the exact rules of engine v1 (the version used for the study, commit 4b3983a).</p>

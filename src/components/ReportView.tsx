@@ -12,6 +12,8 @@ import type { Metrics } from "@/lib/engine/metrics";
 import type { SinceScan } from "@/lib/since";
 
 interface ApiReport {
+  /** Ranks 41-100 on request (11-dic (e) §2). */
+  extend?: { available: boolean; reason?: string; analysed: number; holders: number | null };
   report: {
     mint: string;
     generatedAt: number;
@@ -79,10 +81,10 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
     return true;
   }, [mint, high, np, view]);
 
-  const scan = useCallback(async (force = false) => {
+  const scan = useCallback(async (force = false, extend = false) => {
     setState("scanning");
     setSteps([]);
-    const r = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mint, force }) });
+    const r = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mint, force, extend }) });
     const j = await r.json();
     setView("latest");
     if (j.status === "cached") return void load(high, np, "latest");
@@ -159,7 +161,7 @@ export function ReportView({ mint, initial = null, deep = null }: { mint: string
       </div>
     );
 
-  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} deep={deep} setView={setViewAndLoad} />;
+  return <Loaded data={data} high={high} np={np} setHigh={setHighAndLoad} setNp={setNpAndLoad} rescan={() => scan(true)} extendScan={() => scan(true, true)} deep={deep} setView={setViewAndLoad} />;
 }
 
 function Skeleton() {
@@ -199,7 +201,7 @@ function Progress({ steps, mint }: { steps: { step: string; detail: string }[]; 
   );
 }
 
-function Loaded({ data, high, np, setHigh, setNp, rescan, deep, setView }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void; deep: DeepState | null; setView: (v: "baseline" | "latest") => void }) {
+function Loaded({ data, high, np, setHigh, setNp, rescan, extendScan, deep, setView }: { data: ApiReport; high: boolean; np: boolean; setHigh: (b: boolean) => void; setNp: (b: boolean) => void; rescan: () => void; extendScan: () => void; deep: DeepState | null; setView: (v: "baseline" | "latest") => void }) {
   const { report: r, metrics: m, entities } = data;
   const byAddr = useMemo(() => new Map(r.holders.map((h) => [h.address, h])), [r.holders]);
   const entityOf = useMemo(() => {
@@ -234,7 +236,16 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, deep, setView }: { dat
           )}
           {data.view?.view === "baseline" && <p>Study baseline scan (cohort frozen 7 Dec 2026 10:53 UTC). A rescan is stored apart and never replaces it.</p>}
           <p>Scanned {utc(r.generatedAt)} in {Math.round(r.durationMs / 1000)} s</p>
+          <p data-analysed={r.holders.length}>
+            {r.holders.length} largest of {r.market.holderCount !== null ? r.market.holderCount.toLocaleString("en-US") : "?"} holders analysed: the linked shares below are a minimum.
+          </p>
           <button onClick={rescan} className="mt-1 underline hover:text-text">Rescan</button>
+          {data.extend?.available && data.view?.view !== "baseline" && (
+            <>
+              {" · "}
+              <button onClick={extendScan} data-extend className="underline hover:text-text">Trace holders 41–100</button>
+            </>
+          )}
           {" · "}
           <a href={`/api/report/${r.mint}/csv`} className="underline hover:text-text">Export CSV</a>
         </div>

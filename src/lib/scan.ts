@@ -17,7 +17,7 @@ export const REPORT_VERSION = 1;
 /** Entity engine version. v1 = the engine at the T0 commit; confirmatory study tests always use v1. */
 export const ENGINE_VERSION = "v1";
 export const T0_ENGINE_COMMIT = "4b3983a";
-const RPC_TOP100_MAX_HOLDERS = 50_000;
+export const RPC_TOP100_MAX_HOLDERS = 50_000;
 const TRACE_TOP_PERSONS = 40; // CoinGecko wallet transfers/trades per holder
 const MAX_BRIDGE_HOPS = 2;
 
@@ -112,7 +112,12 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
 
   const holderCount = ia.holders?.count ?? null;
   let topSource = "CoinGecko top_holders (top 40)";
-  if (maxHolders > 40 && rpcMode() === "helius" && totalSupply && holderCount !== null && holderCount <= RPC_TOP100_MAX_HOLDERS) {
+  const priority = opts.priority || "background";
+  // Every RPC call of a scan checks the daily budget (11-dic (e) §2), not only the funding trace.
+  const rpcOk = () => rpcMode() !== "helius" || canSpend(priority);
+  if (maxHolders > 40 && rpcMode() === "helius" && totalSupply && holderCount !== null && holderCount <= RPC_TOP100_MAX_HOLDERS && !rpcOk()) {
+    notes.push(`${PAUSED_NOTE}: ranks 41-100 were not read.`);
+  } else if (maxHolders > 40 && rpcMode() === "helius" && totalSupply && holderCount !== null && holderCount <= RPC_TOP100_MAX_HOLDERS) {
     progress("holders", "Extending to top 100 from chain (getProgramAccounts)");
     try {
       const chainTop = await topHoldersFromChain(mint, ta.decimals, 100);
@@ -134,7 +139,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
       notes.push(`Could not extend beyond the top 40 from chain: ${(e as Error).message}`);
     }
   } else if (maxHolders === 40) {
-    notes.push("Study scan: CoinGecko's top 40 holders (the on-demand scan extends to 100).");
+    notes.push("Top 40 holders (CoinGecko). Ranks 41-100 are traced only on request.");
   } else if (holderCount !== null && holderCount > RPC_TOP100_MAX_HOLDERS) {
     notes.push(`Token has ${holderCount.toLocaleString("en-US")} holders: analysis covers CoinGecko's top 40.`);
   } else if (rpcMode() !== "helius") {
@@ -142,12 +147,13 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   }
 
   progress("classify", "Separating pools, exchanges, programs and burn addresses from people");
-  const owners = await accountOwners(holders.map((h) => h.address)).catch(() => new Map());
+  const owners = rpcOk() ? await accountOwners(holders.map((h) => h.address)).catch(() => new Map()) : new Map();
   holders = holders.map((h) => classify(h, poolAddrs, owners.get(h.address)));
 
   progress("index-check", "Cross-checking 3 balances against Solana RPC");
   const indexCheck: Report["coverage"]["indexCheck"] = [];
   for (const h of holders.filter((x) => x.kind === "person" && x.source === "coingecko").slice(0, 3)) {
+    if (!rpcOk()) break;
     try {
       const rpcAmt = await ownerBalance(h.address, mint);
       indexCheck.push({ address: h.address, coingecko: h.amount, rpc: rpcAmt, diffPct: h.amount ? ((rpcAmt - h.amount) / h.amount) * 100 : 0 });
@@ -160,7 +166,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   // ---- launch window ----
   let launchTs: number | null = null;
   try {
-    launchTs = await mintCreatedAt(mint);
+    launchTs = rpcOk() ? await mintCreatedAt(mint) : null;
   } catch {
     launchTs = null;
   }
@@ -175,7 +181,6 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   let fundingPaused = 0;
   if (fundingAvailable) {
     let i = 0;
-    const priority = opts.priority || "background";
     for (const h of persons) {
       progress("funding", `Tracing first SOL funder ${++i}/${persons.length}`);
       // Out of daily RPC budget: the wallet is marked untraced (never "no links").
@@ -240,7 +245,7 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   for (const t of transfers) if (t.direction === "in") senderCount.set(t.counterparty, (senderCount.get(t.counterparty) || 0) + 1);
   for (const [addr, c] of senderCount) {
     if (c < 2 || holders.some((h) => h.address === addr)) continue;
-    counterpartyKinds[addr] = await kindForLink(addr);
+    counterpartyKinds[addr] = rpcOk() ? await kindForLink(addr) : "unknown";
   }
 
   // ---- S3: launch-window trades ----
