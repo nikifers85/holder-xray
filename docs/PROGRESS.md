@@ -12,6 +12,24 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   jobs no arrancan: un clon local no gasta la key en el estudio), HELIUS_VISITOR_RESERVE=6000 (9-dic).
 
 ## Hecho
+
+- **Addendum 11-dic (b)** (d31a09e desplegado 07:54 UTC; ajustes de vídeo d9d0457; e2e producción 16/16):
+  - Ensayo separado: `STUDY_DRY_RUN=1` (+ `HX_FAKE_NOW`, `HX_CLOCK_SPEED`, `HX_REFRESH_MS`, `HX_DRY_SLOT=0`)
+    solo en local; en Railway o con RUN_JOBS=1 se ignora y escribe `[dry-run] … ERROR` (src/lib/dryRun.ts,
+    tests/dryrun.test.ts). En ensayo: sin red (CoinGecko y RPC fallan antes de contar/llamar), jobs apagados
+    salvo refresco de cachés + vigilante; API `dryRun: true`; marca "DRY RUN · NOT REAL RESULTS" en /report,
+    home, OG y cada fotograma.
+  - Vídeo: `VIDEO_DRY_RUN=1 npm run video` → video/out-dryrun/ (gitignored, base 127.0.0.1:3100). Sin el
+    interruptor exige base = producción, `dryRun` falso y rechaza 7 d listos antes de 14-dic 11:53 UTC.
+  - Transición (un solo `next start`, reloj x10 desde 10-dic 11:40, copia sin filas h3): /report sin h3 →
+    vigilante `ERROR /report does not paint overdue horizons: h3 …` → filas h3 insertadas → recálculo →
+    /report pinta h3 sin reiniciar, vigilante callado.
+  - Ensayo completo (3 d en el hueco de 7 d): web, API, OG, vídeo 164,3 s OK tras corregir marca sobre títulos,
+    etiquetas solapadas (USOV, barras), definición de muerte pisada por subtítulos, "42 / 250" partido,
+    miniatura. Peticiones externas de los servidores de ensayo: 2 CoinGecko (USOV, antes de la guarda), 0 RPC.
+  - Vídeo real (video/out, sin commit): base producción, final false, latestH 3, 152,1 s.
+  - Producto: frase preliminar v1 + v1.2 con "dead" → /report#death; tabla de muertes por horizonte (v1); nota
+    fechada 11-dic; frase final del 14-dic (home + OG) lista.
 - **Addendum 10-dic §1** (desplegado 10-dic ~07:00 UTC, antes de los resultados a 3 días):
   - Empates: PREREG §4 (antes de T0) ya fijaba "ties broken by naive_top10" para los quintiles de H1; 115/250
     tokens con concentración oculta 0. Decisión del usuario: H1b (Fisher) se queda como se registró; se añade la
@@ -121,6 +139,8 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   muestra 60), un token por tick fuera de 10:53–12:53 y bajo el tope.
 
 ## Pendiente
+- 14-dic (desde 12:00 UTC, tras el tick de 7 d): comprobar /report, frase final home/OG, e2e producción; luego
+  `npm run video` sin interruptores → subir vídeo; README/SUBMISSION con cifras finales; envío < 20:00 UTC.
 - Vigilar: precálculo Deep X-ray (≈2–3k créditos/token, se reparte en 1–2 días por el tope de 80k), snapshot
   diario, H2 a T0+48 h (9-dic 10:53 UTC; reintento hasta 12:53). No desplegar 10:53–12:53 UTC.
 - v1.2 congelado: no cambiar reglas de vínculo hasta después del envío.
