@@ -395,10 +395,10 @@
       Object.assign(e.style, { fontSize: "34px", padding: "10px 0", lineHeight: "1.25" });
       return e;
     };
-    const counts = v.nCg ? ` <span class="mute" style="font-size:32px">· ${v.nCg} endpoints in the code${v.nOnchain ? ` · ${v.nOnchain} on-chain` : ""}</span>` : "";
+    const counts = v.nCg ? `<div class="mute" style="font-size:30px;white-space:nowrap;margin-top:6px">${v.nCg} endpoints in the code${v.nOnchain ? ` · ${v.nOnchain} on-chain` : ""}</div>` : "";
     const cgHead = head(`CoinGecko API${counts}`, left);
     const cg = v.cg.map(([p, u]) => row(p, u, left));
-    const rpcHead = head("Solana RPC", right);
+    const rpcHead = head(`Solana RPC${v.nCg ? '<div class="mute" style="font-size:30px;white-space:nowrap;margin-top:6px">first funders and the full holder list</div>' : ""}`, right);
     const rpc = v.rpc.map(([p, u]) => row(p, u, right));
     const tCg = v.cg.map((_, i) => mark(v, `cg${i}`, 0.6 + i * 1.6));
     const tRpcHead = mark(v, "rpc", dur * 0.7);

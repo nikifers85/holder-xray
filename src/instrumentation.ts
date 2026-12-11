@@ -17,5 +17,21 @@ export async function register() {
     }
     const { startJobs } = await import("./lib/jobs");
     startJobs();
+    // First render of the pages, from inside, before the health check passes: Railway keeps the previous
+    // deployment serving until /api/health answers 200, so no visitor gets the cold render.
+    const g = globalThis as unknown as { __hxPagesWarm?: boolean };
+    setTimeout(async () => {
+      const t = Date.now();
+      const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
+      for (const p of ["/", "/report"]) {
+        try {
+          await fetch(base + p, { signal: AbortSignal.timeout(60_000) });
+        } catch {
+          /* a failed warm-up only means a slower first visit */
+        }
+      }
+      g.__hxPagesWarm = true;
+      console.log(`[startup] pages warm in ${Date.now() - t} ms`);
+    }, 0);
   }
 }
