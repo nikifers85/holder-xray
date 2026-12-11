@@ -224,3 +224,6 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §3 Deep X-ray guardado no caduca (se sirve con su fecha). Resto del addendum (e) recibido cortado.
 - Despliegue 12:54 UTC: caída 12:54:54–12:55:57 (~63 s). Primer arranque sin copias guardadas (claves
   nuevas): warm-up 28,4 s (estudio 22,6 s) + páginas 1,5 s. Watch paths siguen sin configurar.
+- Segundo despliegue (12:56 UTC, con copias guardadas): warm-up 111 ms, pero pintado de / y /report 13,4 s
+  (lectura en frío del volumen); arranque completo ~20 s > 6 s → se quita la espera del healthcheck
+  (/api/health da 200 en cuanto escucha y dice pagesWarm); las páginas se pintan en segundo plano.

@@ -19,8 +19,8 @@ export async function register() {
     }
     const { startJobs } = await import("./lib/jobs");
     startJobs();
-    // First render of the pages, from inside, before the health check passes: Railway keeps the previous
-    // deployment serving until /api/health answers 200, so no visitor gets the cold render.
+    // First render of the pages, in the background after startup (no health-check wait since 11-dic (e)): the
+    // first visit after a deploy only pays the cold render if it arrives in the first seconds.
     const g = globalThis as unknown as { __hxPagesWarm?: boolean };
     setTimeout(async () => {
       const t = Date.now();
