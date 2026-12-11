@@ -105,3 +105,28 @@ export function preliminarySentence(s: Study | null, s12: Study | null = null): 
     " Registered tests at 7 days.";
   return { h: hz.h, before, after, text: `${before}dead${after}` };
 }
+
+/**
+ * The home share card's figures (Addendum 11-dic (c) §2): share dead among the registered engine's flagged tokens
+ * and among the rest at the latest ready horizon (7 days once it exists), plus one small line: preliminary until
+ * the 7-day outcome, then the registered H3 Fisher test after Holm and how many of the five tests are significant.
+ */
+export function homeCardFigures(s: Study | null): { h: number; A: number; B: number; N: number; total: number; small: string; final: boolean } | null {
+  if (!s) return null;
+  const hz = [...s.horizons].reverse().find((h) => h.ready);
+  if (!hz) return null;
+  const a = splitOf(s, hz.h);
+  if (!a) return null;
+  const final = hz.h === 7;
+  const pct = (k: number, n: number) => Math.round((100 * k) / n);
+  let small = `${a.f.n} of ${s.n.scanned} tokens flagged on 7 Dec · registered engine v1 · preliminary: registered tests at 7 days`;
+  if (final) {
+    const r = registeredResults(s);
+    const h3a = r.find((x) => x.id === "H3a")!;
+    const K = r.filter((x) => x.significant).length;
+    small = h3a.significant
+      ? `Registered test (Fisher exact): Holm p${pIs(h3a.pHolm)} · ${K} of ${r.length} registered tests significant`
+      : `Registered test (Fisher exact): not significant after Holm (p${pIs(h3a.pHolm)}) · ${K} of ${r.length} registered tests significant`;
+  }
+  return { h: hz.h, A: pct(a.f.deaths, a.f.deathN), B: pct(a.r.deaths, a.r.deathN), N: a.f.n, total: s.n.scanned, small, final };
+}

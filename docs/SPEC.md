@@ -475,3 +475,56 @@ Haz esto:
 5. e2e en producción después de desplegar.
 
 Informe final en español: resultado del ensayo (incluida la transición), respuestas de A.3 y A.9, comprobaciones de B.2 y qué queda para el 14-dic.
+
+## Addendum 11-dic (c)
+
+El motor y los tests registrados siguen congelados. Despliega solo fuera de 10:53–12:53 UTC. Revisados desde fuera producción (commit 98accd2) y el vídeo de las 08:13 UTC: lo del (b) está bien. Queda esto.
+
+### 1. Vídeo
+1.1 Pronunciación (voice/phonemes.txt):
+- s3b-b: "still live" sale como el verbo ("stˈɪl lˈɪv"). Debe sonar "lˈaɪv", como en s8-b.
+- s4-e: "estimates" sale como el nombre ("ˈɛstᵻməts"). Es verbo: "ˈɛstᵻmˌeɪts".
+- Añade al build una lista de homógrafos (live, estimate(s), read, lead, close, record, present, separate, use) y falla si alguno llega al TTS sin pronunciación fijada en script.mjs.
+
+1.2 Escena 3b (USOV):
+- Al final de la línea del gráfico, la etiqueta "11 Dec · FDV $2.51M · −98%", que aparece con la frase "Two days later…".
+- Quita el plano de 2 s de la ficha ("Since this scan"): enseña "−97%" (desde el escaneo) mientras la voz dice 98% (desde el 9-dic). El gráfico se queda hasta el final de la escena.
+- Fija la escena al snapshot del 2026-12-11, igual que el ancla de UBF.
+
+1.3 Escena 5, variante preliminar: el gráfico de H1 dura 1,9 s y la tabla de tests 1,9 s. Quita el gráfico de H1 de esa variante y deja la tabla durante toda la frase "The registered tests run at seven days…". La variante final no cambia.
+
+1.4 Escena 6 ("Under the hood"): media pantalla vacía durante 12 s y nombres genéricos. Enseña las rutas reales (abreviadas, las del README) en el orden de la voz, cada una con su uso, y el número real de endpoints de CoinGecko que usa el código:
+- tokens/{mint}/top_holders (PnL) · who bought, at what cost
+- wallets/{wallet}/transfers · how tokens arrived and left
+- wallets/{wallet}/trades, /balances · DEX buys and sells
+- pools/megafilter · defined the cohort
+- tokens/{mint}/ohlcv, /holders_chart · the outcomes
+- Solana RPC: getTransactionsForAddress · first SOL funder, through relays; getProgramAccounts · every holder on chain
+La voz no cambia.
+
+1.5 Escena 4 sin token vivo. Hoy liveCandidates solo tiene ABR.
+- Dime qué tokens con base sintética (v1.2) siguen operando, con su liquidez, y cuáles tienen Deep X-ray.
+- Lanza Deep X-ray en los dos con más liquidez que no lo tengan, si cabe en el presupuesto de RPC de hoy sin acercarse al tope.
+- Un Deep X-ray lanzado hoy solo cuenta para la fila "Still live" desde hoy: "Earlier in this row" no puede cambiar hacia atrás. Test.
+- Si ningún token cumple la regla: la portada enseña solo el historial, sin fila "Still live", y la escena 4 usa el último token que mostró la fila con la voz en pasado: "On December seventh, a checker saw {x} percent in the top ten. X-Ray saw {k} of {n} top wallets in one entity, and estimated that {lo} to {hi} percent of the smaller holders shared a funder too." Pruébalo en el ensayo.
+
+1.6 Corte para X: en la misma ejecución, video/out/x-cut.mp4 con las escenas 1–5 y el cierre, sin las escenas 6 y 7, ≤ 2:18 en las dos variantes (X sin Premium admite 2:20).
+
+1.7 Regenera vídeo, teaser, miniatura y corte. Vídeo completo ≤ 2:55 en las dos variantes (la final, con VIDEO_DRY_RUN=1).
+
+### 2. Tarjeta OG de la portada
+La frase preliminar ocupa tres líneas de letra pequeña y no se lee al tamaño de una tarjeta de X. La frase larga se queda en la portada; en la tarjeta:
+- "Wallets aren't people."
+- "Launchpad tokens where one entity holds 20+ of the 40 largest wallets:"
+- Dos cifras grandes: "{A}%" en naranja con "dead after {h} days" y "{B}%" en gris con "of the rest".
+- Línea pequeña: "{N} of 250 tokens flagged on 7 Dec · registered engine v1 · preliminary: registered tests at 7 days".
+- El 14-dic, la línea pequeña pasa a "Registered test (Fisher exact): Holm p {p} · {K} of 5 registered tests significant", o "not significant after Holm (p = {p})" si no lo es.
+Cifras de la base de datos. Inclúyela en el ensayo.
+
+### 3. Capacidad para la semana del jurado (solo números, no cambies nada)
+Créditos de RPC que gastan al día los jobs del estudio, tope diario, y cuántos escaneos nuevos de un token cualquiera caben al día con lo que sobra.
+
+### 4. Copia de la base
+Conserva ../hx-prodcopy/ hasta la entrega para repetir el ensayo. No la subas a ningún sitio.
+
+Informe final en español: fonemas de s3b-b y s4-e, duración de las dos variantes y del corte para X, tokens vivos y Deep X-ray lanzados, y los números del punto 3.
