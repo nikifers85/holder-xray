@@ -58,6 +58,10 @@ function migrate(d: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS scan_quota (
       day TEXT NOT NULL, who TEXT NOT NULL, scans INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, who)
     );
+    -- Helius credits by who asked for them: "jobs" (job tick) or "visitors" (11-dic (e) §6).
+    CREATE TABLE IF NOT EXISTS credit_split (
+      day TEXT NOT NULL, who TEXT NOT NULL, credits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, who)
+    );
     CREATE TABLE IF NOT EXISTS job_runs (
       job TEXT NOT NULL, day TEXT NOT NULL, started_at INTEGER NOT NULL, finished_at INTEGER,
       status TEXT NOT NULL, detail TEXT, PRIMARY KEY (job, day)

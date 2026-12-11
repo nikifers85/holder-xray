@@ -10,11 +10,11 @@ interface Deep {
 }
 
 interface DeepContext { scanAt: number; scanHolders: number | null; scanFdvUsd: number | null; nowAt: number | null; nowHolders: number | null; nowFdvUsd: number | null; collapsed: boolean }
-export interface DeepState { eligibility: { ok: boolean; reason?: string }; result: Deep | null; precomputed: boolean; context?: DeepContext | null }
+export interface DeepState { eligibility: { ok: boolean; reason?: string; paused?: boolean }; result: Deep | null; precomputed: boolean; context?: DeepContext | null }
 
 export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState | null }) {
   const [res, setRes] = useState<Deep | null>(initial?.result ?? null);
-  const [elig, setElig] = useState<{ ok: boolean; reason?: string } | null>(initial?.eligibility ?? null);
+  const [elig, setElig] = useState<{ ok: boolean; reason?: string; paused?: boolean } | null>(initial?.eligibility ?? null);
   const [pre, setPre] = useState<boolean>(initial?.precomputed ?? false);
   const [ctx, setCtx] = useState<DeepContext | null>(initial?.context ?? null);
   const [err, setErr] = useState<string | null>(null);
@@ -66,7 +66,7 @@ export function DeepXray({ mint, initial }: { mint: string; initial?: DeepState 
           {elig === null ? null : elig.ok ? (
             <button onClick={start} className="rounded-lg border border-ray-dim px-4 py-2 text-sm hover:border-ray">Run Deep X-ray (about 2–5 minutes)</button>
           ) : (
-            <p className="text-sm text-mute">Not available: {elig.reason}</p>
+            <p className="text-sm text-mute" data-deep-paused={elig.paused ? "" : undefined}>{elig.paused ? elig.reason : `Not available: ${elig.reason}`}</p>
           )}
           {res?.status === "error" && <p className="mt-2 text-sm text-warn">Last run failed: {res.error}</p>}
           {err && <p className="mt-2 text-sm text-warn">{err}</p>}

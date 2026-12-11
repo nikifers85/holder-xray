@@ -13,11 +13,13 @@ import { DRY_RUN_MARK, STUDY_DRY_RUN } from "@/lib/dryRun";
 import { dayRange, fdvUsd, short, usd } from "@/lib/format";
 import { bestLiveExample, deepContext, deepResult, stillLiveHistory } from "@/lib/deep";
 import { deepRange } from "@/lib/deepLine";
+import { HOME_EXAMPLE, homeRanking, type HomeTab } from "@/lib/tracked";
+import { finalOutcomeAt } from "@/lib/budget";
 
 export const dynamic = "force-dynamic";
 
 // The live example on the first screen: a real cohort token, read from stored data (no API calls).
-const EXAMPLE = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
+const EXAMPLE = HOME_EXAMPLE;
 
 const TABS = [
   { id: "independent", label: "Fewest independent holders" },
@@ -29,17 +31,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const tab = TABS.some((t) => t.id === tabIn) ? tabIn! : "independent";
   const rows = listReports();
   // Rankings: study cohort only (never the control group), engine v1.2 entities.
-  const ranked = rows.filter((r) => r.inCohort && r.strongEntities > 0);
-  const list =
-    tab === "hidden"
-      ? ranked.filter((r) => r.hidden > 0).sort((a, b) => b.hidden - a.hidden).slice(0, 12)
-      : [...ranked].sort((a, b) => b.strongLinkedShare - a.strongLinkedShare || b.hidden - a.hidden).slice(0, 12);
+  const list = homeRanking(rows, tab as HomeTab);
   const ops = operators().slice(0, 6);
   const updated = rows.length ? Math.max(...rows.map((r) => r.generatedAt)) : null;
   const symCount = new Map<string, number>();
   for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
   const cohortRows = rows.filter((r) => r.inCohort);
+  const finalAt = finalOutcomeAt();
   const moving = cohort ? entitiesOnTheMove(cohort.cohort.map((c) => c.mint), baselineReport).slice(0, 6) : [];
   return (
     <div className="space-y-14 text-[17px]">
@@ -107,6 +106,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           <p className="mt-1 text-[15px] text-mute">
             Linked entities whose balance fell by half or more after the study scan, and where the tokens went (CoinGecko wallet trades and transfers;
             a transfer is never counted as a sale).
+            {finalAt !== null && (
+              <> Since {trackedSinceDay(finalAt)}, balances are read daily only for tokens with a synthetic holder base and the tokens on this page.</>
+            )}
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {moving.map((m) => (
@@ -341,6 +343,11 @@ function exitLine(e: EntitySince): string {
   if (x.toOtherWallets) parts.push(`${p(x.toOtherWallets)} transferred to other wallets`);
   if (x.unexplained) parts.push(`${p(x.unexplained)} not explained by recorded trades or transfers`);
   return `Its wallets: ${parts.join(", ")}.`;
+}
+
+/** "14 Dec 2026" (UTC): the day the final outcome was stored, from when the daily balance read is narrowed. */
+function trackedSinceDay(ms: number) {
+  return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function utc(ms: number | null) {

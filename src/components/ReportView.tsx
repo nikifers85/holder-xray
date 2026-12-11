@@ -14,6 +14,8 @@ import type { SinceScan } from "@/lib/since";
 interface ApiReport {
   /** Ranks 41-100 on request (11-dic (e) §2). */
   extend?: { available: boolean; reason?: string; analysed: number; holders: number | null };
+  /** Tokens already scanned, linked from the "Funding trace paused" notice (11-dic (e) §5). */
+  examples?: { mint: string; symbol: string }[];
   report: {
     mint: string;
     generatedAt: number;
@@ -261,7 +263,19 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, extendScan, deep, setV
       {r.coverage.fundingMode === "paused" && (
         <p role="status" className="rounded-xl border border-hidden/60 bg-hidden/10 p-4 text-[15px]">
           <b>Funding trace paused: daily RPC budget reached.</b> {r.coverage.fundingPaused ?? "Some"} wallets were not traced, so links through
-          shared funders cannot be shown for them. This is not &quot;no links&quot;: rescan after 00:00 UTC.
+          shared funders cannot be shown for them. This is not &quot;no links&quot;. It resets at 00:00 UTC; rescan after that.
+          {!!data.examples?.length && (
+            <span data-paused-examples>
+              {" "}Tokens already scanned:{" "}
+              {data.examples.map((x, i) => (
+                <span key={x.mint}>
+                  {i > 0 && (i === data.examples!.length - 1 ? " and " : ", ")}
+                  <a href={`/t/${x.mint}`} className="underline hover:text-text">{x.symbol}</a>
+                </span>
+              ))}
+              .
+            </span>
+          )}
         </p>
       )}
 

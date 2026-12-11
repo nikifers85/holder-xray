@@ -227,3 +227,17 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - Segundo despliegue (12:56 UTC, con copias guardadas): warm-up 111 ms, pero pintado de / y /report 13,4 s
   (lectura en frío del volumen); arranque completo ~20 s > 6 s → se quita la espera del healthcheck
   (/api/health da 200 en cuanto escucha y dice pagesWarm); las páginas se pintan en segundo plano.
+
+## 11-dic (e), resto (§3–§7, recibido ~15:00 UTC; despliegue después de las 18:00 UTC)
+- §3 Deep X-ray a demanda: se lanza o se repite solo si tras él quedan ≥3.000 créditos (coste estimado 3.000,
+  extremo alto de los 2–3k medidos en el precálculo); si no, la ficha enseña el guardado o "Deep X-ray is paused
+  for today to keep scans available. It resets at 00:00 UTC."
+- §4 tras guardarse el outcome h7: lectura diaria de saldos solo para bases sintéticas (v1 o v1.2) y tokens de la
+  portada (primero los de la portada); techo de los jobs 6.000 → 1.500. Antes, nada cambia. Nota en "Entities on
+  the move": "Since 14 Dec 2026, balances are read daily only for…". Ensayo en copia (reloj 14-dic 12:30Z): la
+  nota aparece al minuto de meter h7. En la copia: 47 tokens seguidos de 280 (20 de la portada); miembros a leer
+  1.653 al día frente a 2.495 → con el techo de 1.500, unos 150 saldos de tokens sintéticos se quedan sin leer cada día.
+- §5 aviso de traza pausada: "It resets at 00:00 UTC" + enlaces a UBF, el token Still live y otro de la cohorte
+  (ensayo en copia: UBF, ABR, G0TF).
+- §6 una línea [budget] al pasar 50 % y 90 % del tope del día, con créditos de jobs, de visitantes y los anteriores
+  al reparto (tabla credit_split; los jobs = llamadas dentro del tick). Tests: tests/final-jobs.test.ts (94 en total).

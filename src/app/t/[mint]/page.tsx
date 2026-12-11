@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isSolanaAddress } from "@/lib/base58";
 import { loadReport, loadView } from "@/lib/scan";
 import { extendOffer } from "@/lib/scanManager";
+import { scannedExamples } from "@/lib/tracked";
 import { reportPayload } from "@/lib/payload";
 import { ReportView } from "@/components/ReportView";
 import { deepState } from "@/lib/deep";
@@ -24,7 +25,7 @@ export default async function TokenPage({ params, searchParams }: { params: Prom
   const { view } = await searchParams;
   if (!isSolanaAddress(mint)) notFound();
   const v = loadView(mint, view);
-  const initial = v ? { view: v.info, extend: extendOffer(loadReport(mint)), ...reportPayload(v.report, { highConfidenceOnly: false, includeNonPersons: false }) } : null;
+  const initial = v ? { view: v.info, extend: extendOffer(loadReport(mint)), examples: v.report.coverage.fundingMode === "paused" ? scannedExamples(mint) : [], ...reportPayload(v.report, { highConfidenceOnly: false, includeNonPersons: false }) } : null;
   const deep = v ? deepState(mint) : null;
   return <ReportView mint={mint} initial={JSON.parse(JSON.stringify(initial))} deep={deep ? JSON.parse(JSON.stringify(deep)) : null} />;
 }

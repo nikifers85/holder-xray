@@ -128,7 +128,7 @@ export default function Method() {
         <b>Deep X-ray</b> goes past the top 40. It reads every holder of the token on chain (tokens with up to 20,000 holders), draws a fixed random sample
         of the smaller holders (60 wallets, same sample every time for a given token), traces each one&apos;s first SOL funder and estimates, with a 95&nbsp;%
         Wilson interval, the share of smaller holders that share a funder with the token&apos;s linked entities or with each other. It is an estimate, not a
-        measurement, and it is not part of the study. It is computed in the background for the 30 largest synthetic holder bases and on request for others.
+        measurement, and it is not part of the study. It is computed in the background for the 30 largest synthetic holder bases and on request for others; a result is kept and shown with its date. On request it runs only while at least 3,000 of the day&apos;s RPC credits would be left for scans after it.
       </p>
       <h2 className="text-2xl font-semibold">6. Validation</h2>
       <p>

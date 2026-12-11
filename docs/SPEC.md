@@ -579,6 +579,22 @@ Respuesta a tu pregunta y trabajo siguiente. Sustituye a cualquier "(e)" anterio
 
 ### 3. Deep X-ray
 - Un Deep X-ray guardado no caduca: se sirve con su fecha. Hoy caduca a los 7 días y el de ABR, del 9-dic, caducaría el 16.
-- A demanda solo se lanza o se
+- A demanda solo se lanza o se recalcula si después quedan al menos 3.000 créditos del día para escaneos. Si no, la ficha enseña el guardado, si existe, o el texto "Deep X-ray is paused for today to keep scans available. It resets at 00:00 UTC."
 
-(Texto recibido cortado en este punto el 11-dic; el resto de §3 y lo que siga queda pendiente.)
+(Resto del addendum (e) recibido el 11-dic ~15:00 UTC. Despliegue: no antes de las 18:00 UTC del 11-dic (post en X enlazando a la web) ni entre 10:53 y 12:53 UTC. Watch paths: no hacer nada; se configuran desde fuera, sin update-service ni panel.)
+
+### 4. Jobs del estudio después del resultado final
+- Regla en el código, sin tocar variables de Railway. Desde que se guarde el outcome de 7 días (14-dic), la lectura diaria de saldos se limita a los tokens con base sintética (v1 o v1.2) y a los que enseña la portada, y el techo de los jobs baja de 6.000 a 1.500 créditos. Hasta entonces no cambia nada.
+- La nota de "Entities on the move" en la portada dice desde qué día se siguen solo esos tokens.
+- Test con el reloj del ensayo.
+
+### 5. Tope agotado
+Al aviso actual de "Funding trace paused" añádele la hora de reinicio ("It resets at 00:00 UTC") y enlaces a tres tokens ya escaneados: UBF, el de la fila "Still live" y otro de la cohorte. Nunca "no links".
+
+### 6. Aviso
+Una línea en el log cuando el gasto del día pase del 50 % y otra al 90 %, con los créditos gastados por los jobs y por los visitantes.
+
+### 7. Vídeo real
+Después del último despliegue, ejecuta `npm run video` real para dejar al día video/out y docs/screens (escena 6 en dos columnas, og-home.png).
+
+Informe final en español: resultado del ensayo de transición con cachés guardadas (punto 1), tiempo de arranque y de caída por despliegue, créditos y segundos del escaneo de 40 carteras, cuántos escaneos nuevos caben al día y qué queda sin hacer.

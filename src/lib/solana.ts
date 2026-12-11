@@ -1,6 +1,7 @@
 import { OFFLINE } from "./dryRun";
 import { b58encode, isOnCurve } from "./base58";
 import { countCall, kvGet, kvSet } from "./db";
+import { recordSpend } from "./spend";
 
 // Server-only Solana RPC client. Helius (if HELIUS_API_KEY is set) unlocks getTransactionsForAddress,
 // which finds a wallet's first funding in one call. Any other RPC works for balances and account
@@ -67,6 +68,7 @@ export async function rpc<T>(method: string, params: unknown[] | Record<string, 
   for (;;) {
     await slot();
     countCall(rpcMode() === "helius" ? "helius" : "rpc", method);
+    if (rpcMode() === "helius") recordSpend(HELIUS_CREDITS[method] ?? 1, HELIUS_CREDITS);
     let status = 0;
     let body: { result?: T; error?: { code: number; message: string } } | null = null;
     try {

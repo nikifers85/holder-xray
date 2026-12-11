@@ -1,5 +1,6 @@
 import { getDb, utcDay } from "./db";
-import { canSpend, HELIUS_DAILY_CAP, heliusSpentToday, VISITOR_RESERVE } from "./budget";
+import { backgroundLimit, canSpend, finalOutcomeAt, HELIUS_DAILY_CAP, heliusSpentToday } from "./budget";
+import { runAsJob } from "./spend";
 import { freezeCohort, loadCohortFile, loadCohortIntoDb, cohortMints, takeSnapshot } from "./study";
 import { loadReport, scanToken } from "./scan";
 import { ownerBalance } from "./solana";
@@ -54,6 +55,15 @@ function log(s: string) {
 export async function tick() {
   if (running) return;
   running = true;
+  // Every RPC call made inside the tick is counted as spent by the jobs (11-dic (e) §6).
+  try {
+    await runAsJob(tickBody);
+  } finally {
+    running = false;
+  }
+}
+
+async function tickBody() {
   try {
     if (!loadCohortFile()) {
       if (process.env.FREEZE_COHORT === "1") {
@@ -85,7 +95,7 @@ export async function tick() {
       if (pinBaseline(m.mint)) continue;
       if (Date.now() - tickStart > BASELINE_BUDGET_MS) break;
       if (!canSpend("background")) {
-        log(`baseline scans paused: ~${heliusSpentToday()} Helius credits today (background stops ${VISITOR_RESERVE} below cap ${HELIUS_DAILY_CAP})`);
+        log(`baseline scans paused: ~${heliusSpentToday()} Helius credits today (background stops at ${backgroundLimit()} of cap ${HELIUS_DAILY_CAP})`);
         break;
       }
       try {
@@ -114,8 +124,6 @@ export async function tick() {
     if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => canSpend("background"), log);
   } catch (e) {
     log(`tick error: ${(e as Error).message}`);
-  } finally {
-    running = false;
   }
 }
 
@@ -158,7 +166,21 @@ async function entityBalances(mints: string[]): Promise<string> {
   const { evaluate } = await import("./scan");
   const d = getDb();
   let tokens = 0;
+  // After the final (7-day) outcome (11-dic (e) §4): synthetic holder bases (v1 or v1.2) and home-page tokens only,
+  // under the jobs' lower ceiling. Before it, nothing changes.
+  const final = finalOutcomeAt() !== null;
+  if (final) {
+    const { homeMints, trackedAfterFinal } = await import("./tracked");
+    const keep = trackedAfterFinal();
+    // Home-page tokens first: if the ceiling cuts the read short, the tokens on the page are the ones kept fresh.
+    const home = new Set(homeMints());
+    mints = mints.filter((m) => keep.has(m)).sort((a, b) => Number(home.has(b)) - Number(home.has(a)));
+  }
   for (const mint of mints) {
+    if (final && !canSpend("background")) {
+      log(`entity balances paused: ~${heliusSpentToday()} Helius credits today (jobs stop at ${backgroundLimit()})`);
+      break;
+    }
     const r = baselineReport(mint);
     if (!r) continue;
     const ev = evaluate(r, { highConfidenceOnly: false, includeNonPersons: false });

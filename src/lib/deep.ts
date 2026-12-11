@@ -4,7 +4,7 @@
 // stored under its own cache key, read by no study code.
 import { cacheGet, cacheSet, getDb } from "./db";
 import { dailyFingerprint, readStored, writeStored } from "./storedCache";
-import { canSpend } from "./budget";
+import { DEEP_PAUSED_TEXT, deepAffordable } from "./budget";
 import { sinceScan } from "./since";
 import { isOnCurve } from "./base58";
 import { allHoldersFromChain, rpcMode } from "./solana";
@@ -89,11 +89,12 @@ export function deepState(mint: string) {
   return { eligibility: deepEligibility(mint), result, precomputed: deepTargets().includes(mint), context: deepContext(mint, result) };
 }
 
-export function deepEligibility(mint: string): { ok: boolean; reason?: string } {
+export function deepEligibility(mint: string): { ok: boolean; reason?: string; paused?: boolean } {
   const r = loadReport(mint);
   if (!r) return { ok: false, reason: "scan the token first" };
   if (rpcMode() !== "helius") return { ok: false, reason: "needs the RPC key on the server" };
-  if (!canSpend("visitor")) return { ok: false, reason: "daily RPC budget used up; try again tomorrow (UTC)" };
+  // On request it is launched or run again only if >= 3,000 credits stay for scans after it (11-dic (e) §3).
+  if (!deepAffordable()) return { ok: false, paused: true, reason: DEEP_PAUSED_TEXT };
   if (r.market.holderCount === null || r.market.holderCount > DEEP_MAX_HOLDERS) return { ok: false, reason: `only for tokens with up to ${DEEP_MAX_HOLDERS.toLocaleString("en-US")} holders` };
   return { ok: true };
 }
