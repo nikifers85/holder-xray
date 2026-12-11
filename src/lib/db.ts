@@ -40,6 +40,8 @@ function migrate(d: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS reports (
       mint TEXT PRIMARY KEY, json TEXT NOT NULL, created_at INTEGER NOT NULL
     );
+    -- Covering index for the home listing's fingerprint (COUNT, MAX, SUM of created_at): read without the JSON.
+    CREATE INDEX IF NOT EXISTS reports_created_at ON reports (created_at);
     CREATE TABLE IF NOT EXISTS report_history (
       mint TEXT NOT NULL, day TEXT NOT NULL, json TEXT NOT NULL, created_at INTEGER NOT NULL,
       PRIMARY KEY (mint, day)
