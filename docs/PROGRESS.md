@@ -199,3 +199,4 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 ## 11-dic (d) (en curso)
 - Commit de prueba solo en docs/ para comprobar los watch paths de Railway.
 - Segundo commit solo en docs/: reinicio con todas las copias guardadas.
+- Tercer commit solo en docs/: reinicio con índice y copias guardadas.
