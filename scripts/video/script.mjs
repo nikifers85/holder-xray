@@ -133,11 +133,20 @@ function s4(f) {
     { id: "s4-c", text: "Wallets that share a funder become one entity, and every link shows its evidence." },
   ];
   if (!t) return out;
+  if (t.past) {
+    // No token meets the "Still live" rule now: the last one the row showed, in the past tense (11-dic (c) §1.5).
+    if (t.cgTop10 !== null) out.push({ id: "s4-d", text: `On ${monthDay(t.scannedAt)}, a checker saw ${pct1(t.cgTop10)} in the top ten.` });
+    if (t.e1) {
+      const est = d && d.lo !== null && d.lo !== undefined ? `, and estimated that ${pc0(d.lo) === pc0(d.hi) ? `${pc0(d.lo)}%` : `${pc0(d.lo)}–${pc0(d.hi)}%`} of the smaller holders shared a funder too` : "";
+      out.push({ id: "s4-e", text: `X-Ray saw ${t.largestEntityWallets} of ${t.personWallets} top wallets in one entity${est}.` });
+    }
+    return out;
+  }
   const alive = f.study.latestH !== null; // picked among tokens not dead at the latest horizon
   if (t.cgTop10 !== null) out.push({ id: "s4-d", text: `${alive ? "This token is still trading: a" : "A"} checker sees ${pct1(t.cgTop10)} in the top ten.` });
   if (t.e1) {
     const est = d && !d.collapsed ? `, and estimates that ${pc0(d.lo) === pc0(d.hi) ? `${pc0(d.lo)}%` : `${pc0(d.lo)}–${pc0(d.hi)}%`} of the smaller holders share a funder too` : "";
-    out.push({ id: "s4-e", text: `X-Ray sees ${t.largestEntityWallets} of ${t.personWallets} top wallets in one entity${est}.` });
+    out.push({ id: "s4-e", text: `X-Ray sees ${t.largestEntityWallets} of ${t.personWallets} top wallets in one entity${est}.`, pron: { estimates: "ˈɛstᵻmˌeɪts" } });
   }
   return out;
 }
@@ -147,7 +156,7 @@ function s3b(f) {
   if (!c?.drop || !c.fdvShown) return [];
   return [
     { id: "s3b-a", text: "It happened again." },
-    { id: "s3b-b", text: `On ${monthDay(c.shownAt)}, this site's home page showed a second token as still live, at ${usdMillions(c.fdvShown)}.` },
+    { id: "s3b-b", text: `On ${monthDay(c.shownAt)}, this site's home page showed a second token as still live, at ${usdMillions(c.fdvShown)}.`, pron: { live: "lˈaɪv" } },
     { id: "s3b-c", text: `${cap(word(c.drop.days))} days later it was down ${c.drop.pct}%.` },
   ];
 }
@@ -194,7 +203,7 @@ function s7(f) {
 }
 const s8 = () => [
   { id: "s8-a", text: "Holder X-Ray." },
-  { id: "s8-b", text: "Open source, live now." },
+  { id: "s8-b", text: "Open source, live now.", pron: { live: "lˈaɪv" } },
   { id: "s8-c", text: "Wallets aren't people." },
 ];
 
@@ -230,11 +239,10 @@ function v3b(f) {
       at: 0, type: "price", symbol: c.symbol, series: c.price,
       scan: c.scannedAt && c.fdvScan ? { at: c.scannedAt, label: `scanned ${shortDate(c.scannedAt)} · FDV ${usdM(c.fdvScan)}` } : null,
       shown: { at: c.shownAt, label: "shown on the home page as still live", value: `FDV ${usdM(c.fdvShown)}` },
-      drop: { at: c.drop.at, value: `FDV ${usdM(c.drop.fdv)}`, pct: `−${c.drop.pct}%` },
+      drop: { at: c.drop.at, value: `${new Date(c.drop.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} · FDV ${usdM(c.drop.fdv)} · −${c.drop.pct}%` },
       marks: { shown: ["s3b-b", "still live"], drop: ["s3b-c", "down"] },
     });
   }
-  out.push({ at: 2, frac: 0.45, type: "web", shot: "case2.since", focus: ["since", "market"] });
   return out;
 }
 function v4(f) {
@@ -249,7 +257,7 @@ function v4(f) {
   if (ids.includes("s4-d")) out.push({ at: at("s4-d"), type: "web", shot: "live.top", focus: ["checker>checkerTop10", "checker>checkerLine"] });
   if (ids.includes("s4-e")) {
     out.push({ at: at("s4-e"), type: "web", shot: "live.top", focus: ["xray>xrayHead", "xray>beyond", "xray>xrayNote"] });
-    if (f.liveDeep && !f.liveDeep.collapsed) out.push({ at: at("s4-e"), frac: 0.5, type: "web", shot: "live.deep", focus: ["estimate", "detail"] });
+    if (f.liveDeep && (!f.liveDeep.collapsed || f.live.past)) out.push({ at: at("s4-e"), frac: 0.5, type: "web", shot: "live.deep", focus: ["estimate", "detail"] });
   }
   return out;
 }
@@ -275,7 +283,7 @@ function v5(f) {
     out.push({ at: at("s5-c"), type: "bars", pct: true, title: "H3 · share of tokens dead", sub: "synthetic holder base vs the rest", tag, groups, foot: f.deathDefinition });
   }
   const g = (st.groups ?? []).filter((x) => x.k !== null && x.kn);
-  const h1At = st.final ? at("s5-e") : at("s5-r");
+  const h1At = st.final ? at("s5-e") : -1; // preliminary: no H1 chart; the tests table holds the whole "seven days" sentence (11-dic (c) §1.3)
   if (g.length >= 2 && h1At >= 0) out.push({ at: h1At, type: "bars", pct: true, title: "H1 · share dead by hidden concentration", sub: "group · range in pts · ties never split · registered engine v1", tag, groups: [{ accent: "ray", bars: g.map((x) => ({ label: [x.label, x.lo !== null && x.hi !== null && (x.lo === x.hi ? `${x.lo}` : `${x.lo}–${x.hi}`)].filter(Boolean).join(" · "), k: x.k, n: x.kn })) }] });
   if (fSaid) {
     const e1 = (st.e1 ?? []).filter((x) => x.d[h]);
@@ -285,11 +293,27 @@ function v5(f) {
   const rows = reg.length
     ? reg.map((t) => ({ id: t.id, claim: t.label ?? "", value: t.pHolm !== null ? `p (Holm) ${pvalShort(t.pHolm)}` : "n/a", sig: t.significant }))
     : TEST_IDS.slice(0, nTests(st)).map((id) => ({ id, claim: { H1a: "more hidden concentration → lower 7-day return", H1b: "more hidden concentration → more deaths", H2: "entities selling in 48 h → lower return after", H3a: "synthetic holder base → more deaths", H3b: "synthetic holder base → lower 7-day return" }[id], value: "no result yet", sig: null }));
-  const testsAt = st.final ? { at: at("s5-g") } : { at: at("s5-r"), frac: 0.55 };
+  const testsAt = st.final ? { at: at("s5-g") } : { at: at("s5-r") };
   out.push({ ...testsAt, type: "tests", tag: st.final ? tag : `results on ${shortDate(st.due7)}`, title: `${rows.length} registered tests · registered engine v1`, rows, summary: null });
   return out.filter((v) => v.at >= 0).sort((x, y) => x.at - y.at || (x.frac ?? 0) - (y.frac ?? 0));
 }
-const v6 = () => [{ at: 0, type: "sources", marks: { rpc: ["s6-b"] } }];
+// Scene 6 (Addendum 11-dic (c) §1.4): the real routes (abbreviated as in the README), in the order the voice names
+// them, each with its use; the count is the CoinGecko endpoint templates the code calls.
+const v6 = (f) => [{
+  at: 0, type: "sources", nCg: f.cgEndpoints?.length ?? null,
+  cg: [
+    ["tokens/{mint}/top_holders (PnL)", "who bought, at what cost", "top holders"],
+    ["wallets/{wallet}/transfers", "how tokens arrived and left", "wallet transfers"],
+    ["wallets/{wallet}/trades, /balances", "DEX buys and sells", "trades and balances"],
+    ["pools/megafilter", "defined the cohort", "megafilter"],
+    ["tokens/{mint}/ohlcv, /holders_chart", "the outcomes", "price and holder history"],
+  ],
+  rpc: [
+    ["getTransactionsForAddress", "first SOL funder, through relays", "first-funder"],
+    ["getProgramAccounts", "every holder on chain", "full holder list"],
+  ],
+  marks: { cg0: ["s6-a", "top holders"], cg1: ["s6-a", "wallet transfers"], cg2: ["s6-a", "trades and balances"], cg3: ["s6-a", "megafilter"], cg4: ["s6-a", "price and holder history"], rpc: ["s6-b"], rpc0: ["s6-b", "first-funder"], rpc1: ["s6-b", "full holder list"] },
+}];
 function v7(f) { return [{ at: 0, type: "rigor", m: f.method, marks: { weak: ["s7-b"] } }]; }
 function v8(f) { return [{ at: 0, type: "close", url: PROD_HOST, repo: f.repo.replace(/^https?:\/\//, ""), handle: f.handle, marks: { b: ["s8-b"], c: ["s8-c"] } }]; }
 

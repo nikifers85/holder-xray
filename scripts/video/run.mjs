@@ -11,7 +11,7 @@ import { pipeline } from "node:stream/promises";
 import { loadFacts, DRY } from "./facts.mjs";
 import { capture } from "./capture.mjs";
 import { scenes, teaser, thumbVisual } from "./script.mjs";
-import { spoken } from "./speak.mjs";
+import { spoken, fixPronunciations } from "./speak.mjs";
 import { renderFrames, previewFrames, mixAudio, mux, ffprobeDuration } from "./render.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -121,7 +121,7 @@ if ((process.env.VIDEO_SKIP_CAPTURE || reuse) && existsSync(join(OUT, "shots", "
   shotsInfo.requests = [];
   log("reusing video/out/shots");
 } else {
-  shotsInfo = await capture({ base: facts.base, out: OUT, hero: facts.hero.mint, live: facts.live?.mint ?? null, case2: facts.case2?.drop ? facts.case2.mint : null, recent: facts.requests.map((r) => Date.parse(r.at)) });
+  shotsInfo = await capture({ base: facts.base, out: OUT, hero: facts.hero.mint, live: facts.live?.mint ?? null, case2: null /* scene 3b is the chart only (11-dic (c) §1.2) */, recent: facts.requests.map((r) => Date.parse(r.at)) });
 }
 const shots = shotsInfo.shots;
 
@@ -135,7 +135,7 @@ for (const { sc, segs } of plan) {
     const own = join(VOICE_OVERRIDES, `${s.id}.wav`);
     s.file = existsSync(own) ? own : join(OUT, "voice", `${s.id}.wav`);
     s.human = existsSync(own);
-    if (!s.human) ttsJobs.push({ id: s.id, text: s.text, say: spoken(s.text, s.id), out: s.file });
+    if (!s.human) ttsJobs.push({ id: s.id, text: s.text, say: fixPronunciations(spoken(s.text, s.id), s.pron, s.id), out: s.file });
   }
 }
 writeFileSync(join(OUT, "voice", "segments.json"), JSON.stringify({ ...VOICE, segments: ttsJobs }, null, 2));
@@ -229,6 +229,20 @@ mixAudio({ clips, duration, file: join(OUT, "narration.wav") });
 mux({ video: join(OUT, "video-only.mp4"), audio: join(OUT, "narration.wav"), file: join(OUT, "holder-xray-demo.mp4") });
 const finalDur = ffprobeDuration(join(OUT, "holder-xray-demo.mp4"));
 log(`holder-xray-demo.mp4: ${finalDur.toFixed(2)} s ${finalDur <= MAX_SECONDS + 0.5 ? "(OK)" : "(TOO LONG)"}`);
+
+// Cut for X (Addendum 11-dic (c) §1.6): scenes 1–5 and the close, without scenes 6 and 7; X without Premium takes 2:20.
+{
+  const X_MAX = 138; // 2:18
+  const s6 = sceneTimes.find((x) => x.id === "s6"), s8 = sceneTimes.find((x) => x.id === "s8");
+  if (s6 && s8) {
+    const parts = [[0, s6.start], [s8.start, finalDur]];
+    const f = parts.map(([a, b], i) => `[0:v]trim=${a.toFixed(3)}:${b.toFixed(3)},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`).join(";") + `;[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]`;
+    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
+    const xd = ffprobeDuration(join(OUT, "x-cut.mp4"));
+    log(`x-cut.mp4: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : "(TOO LONG for X without Premium: 2:18 max)"}`);
+    if (xd > X_MAX) process.exitCode = 1;
+  }
+}
 
 // ---------- key frames ----------
 rmSync(join(OUT, "frames"), { recursive: true, force: true });

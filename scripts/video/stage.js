@@ -383,19 +383,26 @@
     const dur = v.end - v.start;
     const { inner } = cardShell(box);
     const ti = el("div", "kicker", "Under the hood", inner);
-    const cols = el("div", "cols", undefined, inner);
-    const cg = el("div", "box", "<h2>CoinGecko on-chain API</h2>", cols);
-    const rpc = el("div", "box", "<h2>Solana RPC</h2>", cols);
-    const cgItems = [["top holders", "with profit and loss"], ["wallet transfers", "how tokens arrived and left"], ["trades & balances", "DEX buys and sells"], ["megafilter", "defined the cohort"], ["price & holder history", "the outcomes"]]
-      .map(([a, b]) => el("div", "item", `<span class="mono">${a}</span> <span class="mute">· ${b}</span>`, cg));
-    const rpcItems = [["first-funder tracing", "through relay wallets"], ["full holder list", "every holder on chain"]]
-      .map(([a, b]) => el("div", "item", `<span class="mono">${a}</span> <span class="mute">· ${b}</span>`, rpc));
-    const t2 = mark(v, "rpc", dur * 0.7);
+    const row = (path, use, parent) => {
+      const e = el("div", "item", `<span class="mono teal">${esc(path)}</span> <span class="mute">· ${esc(use)}</span>`, parent);
+      Object.assign(e.style, { fontSize: "36px", marginTop: "4px", padding: "8px 0", whiteSpace: "nowrap" });
+      return e;
+    };
+    const cgHead = el("div", "h1", `CoinGecko on-chain API${v.nCg ? ` <span class="mute" style="font-size:36px">· ${v.nCg} endpoints in the code</span>` : ""}`, inner);
+    Object.assign(cgHead.style, { fontSize: "46px", marginTop: "14px" });
+    const cg = v.cg.map(([p, u]) => row(p, u, inner));
+    const rpcHead = el("div", "h1", "Solana RPC", inner);
+    Object.assign(rpcHead.style, { fontSize: "46px", marginTop: "24px" });
+    const rpc = v.rpc.map(([p, u]) => row(p, u, inner));
+    const tCg = v.cg.map((_, i) => mark(v, `cg${i}`, 0.6 + i * 1.6));
+    const tRpcHead = mark(v, "rpc", dur * 0.7);
+    const tRpc = v.rpc.map((_, i) => mark(v, `rpc${i}`, tRpcHead + 0.3 + i * 1.2));
     return (lt) => {
       zoomCard(inner, lt, dur);
-      appear(ti, lt, 0.05); appear(cg, lt, 0.2); appear(rpc, lt, t2 - 0.6);
-      cgItems.forEach((e, i) => appear(e, lt, 0.6 + (i * (t2 - 1.4)) / cgItems.length, 0.4, 16));
-      rpcItems.forEach((e, i) => appear(e, lt, t2 - 0.3 + i * 0.9, 0.4, 16));
+      appear(ti, lt, 0.05); appear(cgHead, lt, 0.2);
+      cg.forEach((e, i) => appear(e, lt, tCg[i] - 0.15, 0.4, 16));
+      appear(rpcHead, lt, tRpcHead - 0.3);
+      rpc.forEach((e, i) => appear(e, lt, tRpc[i] - 0.15, 0.4, 16));
       setCursor(0, 0, false);
     };
   }
@@ -480,19 +487,20 @@
     line.style.strokeDasharray = `${len} ${len}`;
     const near = (t) => pts.reduce((b, d) => (Math.abs(d[0] - t) < Math.abs(b[0] - t) ? d : b));
     const marker = (m, cls, place) => {
-      if (!m || m.at < t0 || m.at > t1) return null;
-      const x = X(m.at), y = Y(near(m.at)[1]);
+      if (!m || m.at < t0 || (m.at > t1 && place !== "aboveleft")) return null;
+      const at = Math.min(m.at, t1); // the end-of-line label sits on the line's last point
+      const x = X(at), y = Y(near(at)[1]);
       const e = el("div", undefined, undefined, wrap);
       Object.assign(e.style, { position: "absolute", left: `${x}px`, top: "0px", height: `${CH}px`, width: "0px" });
       e.innerHTML = `<div style="position:absolute;left:-2px;top:${P.t - 20}px;bottom:${P.b}px;border-left:4px dashed var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
         <div style="position:absolute;left:-14px;top:${y - 14}px;width:28px;height:28px;border-radius:50%;background:var(${cls === "amber" ? "--hidden" : "--mute"})"></div>
-        <div class="${cls}" style="position:absolute;${place === "left" ? "right:18px;text-align:right" : "left:18px"};top:${place === "below" ? y + 26 : P.t - 64}px;white-space:nowrap;font-size:34px;line-height:1.25">${m.html}</div>`;
+        <div class="${cls}" style="position:absolute;${place === "left" || place === "aboveleft" ? "right:18px;text-align:right" : "left:18px"};top:${place === "below" ? y + 26 : place === "aboveleft" ? y - 96 : P.t - 64}px;white-space:nowrap;font-size:34px;line-height:1.25">${m.html}</div>`;
       return { e, x };
     };
     const ms = {
       scan: marker(v.scan && { at: v.scan.at, html: esc(v.scan.label) }, "mute", "below"), // under its dot: clear of the "shown" label
       shown: marker({ at: v.shown.at, html: `${esc(v.shown.label)}<br><b class="num">${esc(v.shown.value)}</b>` }, "amber", "left"),
-      drop: marker(v.drop && { at: v.drop.at, html: `<b class="num">${esc(v.drop.value)}</b> <span class="num">${esc(v.drop.pct)}</span>` }, "amber", "left"),
+      drop: marker(v.drop && { at: v.drop.at, html: `<b class="num">${esc(v.drop.value)}</b>` }, "amber", "aboveleft"), // at the end of the line
     };
     const foot = el("div", "sub", "Daily CoinGecko snapshots for the FDV figures; the line is the token page's own price chart data.", inner); foot.style.marginTop = "26px"; foot.style.fontSize = "30px";
     const tShown = mark(v, "shown", dur * 0.35), tDrop = mark(v, "drop", dur * 0.75);

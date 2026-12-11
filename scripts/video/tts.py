@@ -14,6 +14,30 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 
+FIXED = re.compile(r"\[([^\]]+)\]\(/([^/]+)/\)")
+
+
+def phonemize(kokoro, say, lang):
+    """`say` may carry fixed pronunciations as [word](/ipa/) (homographs, set in script.mjs): those IPA strings
+    are used as given; the text between them goes through the phonemizer."""
+    out, pos = [], 0
+    for m in FIXED.finditer(say):
+        chunk = say[pos:m.start()]
+        if chunk.strip():
+            out.append(kokoro.tokenizer.phonemize(chunk, lang).strip())
+        out.append(m.group(2))
+        pos = m.end()
+    tail = say[pos:]
+    if tail.strip():
+        ph = kokoro.tokenizer.phonemize(tail, lang).strip()
+        # a tail that starts with punctuation attaches to the fixed word ("live, at" -> "lˈaɪv, æt")
+        if out and tail[:1] in ",.;:!?":
+            out[-1] += ph if ph[:1] in ",.;:!?" else tail[:1] + " " + ph
+        else:
+            out.append(ph)
+    return " ".join(out)
+
+
 def main():
     models, spec_path, phon_path = sys.argv[1], sys.argv[2], sys.argv[3]
     with open(spec_path, encoding="utf-8") as fh:
@@ -25,7 +49,7 @@ def main():
         say = seg.get("say") or seg["text"]
         if re.search(r"[0-9]", say):  # run.mjs checks too; never let espeak read digits
             sys.exit(f"FAIL: digits reach the TTS in {seg['id']}: {say}")
-        phonemes = kokoro.tokenizer.phonemize(say, lang)
+        phonemes = phonemize(kokoro, say, lang)
         dump.append(f"[{seg['id']}]\ntext: {seg['text']}\nsay:  {say}\nipa:  {phonemes}\n")
         key = f"{voice}|{speed}|{lang}|{phonemes}"
         keyfile = seg["out"] + ".key"

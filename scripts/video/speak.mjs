@@ -69,3 +69,16 @@ export function spoken(text, id = "") {
   if (/\d/.test(t)) throw new Error(`FAIL: a digit would reach the TTS in ${id || "a segment"}: "${t}"`);
   return t;
 }
+
+// Homographs (Addendum 11-dic (c) §1.1): the phonemizer guesses between two pronunciations, so each one that reaches
+// the TTS needs its pronunciation set in script.mjs (`pron: { word: "ipa" }` on the segment), or the build fails.
+export const HOMOGRAPHS = ["live", "lives", "estimate", "estimates", "read", "lead", "leads", "close", "closes", "record", "records", "present", "presents", "separate", "separates", "use", "uses"];
+const HOMO_RE = new RegExp(String.raw`\b(${HOMOGRAPHS.join("|")})\b`, "gi");
+/** Marks every homograph in the spoken text as [word](/ipa/) from `pron`; throws if one has no pronunciation. */
+export function fixPronunciations(say, pron = {}, id = "") {
+  return say.replace(HOMO_RE, (w) => {
+    const ipa = pron[w.toLowerCase()];
+    if (!ipa) throw new Error(`FAIL: homograph "${w}" reaches the TTS in ${id || "a segment"} without a pronunciation (set pron in script.mjs)`);
+    return `[${w}](/${ipa}/)`;
+  });
+}

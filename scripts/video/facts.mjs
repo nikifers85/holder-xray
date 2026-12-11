@@ -1,3 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // Every figure the video says or shows is read here, at run time, from production: the public JSON
 // API (/api/study/results, /api/report/{mint}, /api/deep/{mint}) and the rendered /report and /method
 // pages. Nothing numeric is typed into the script by hand. GET only, paced well under 30 requests/min.
@@ -177,6 +181,8 @@ function deepFacts(d) {
  *  ≥ 90% of the valuation it had on the day it was first shown. Figures from /api/still-live (the row's own rule
  *  replayed on the daily snapshots), /api/snapshots (daily CoinGecko snapshots), the baseline report and the
  *  token page's own price chart data (/api/chart). */
+/** Scene 3b is pinned to this daily snapshot, like UBF's anchor (Addendum 11-dic (c) §1.2). */
+export const CASE2_ANCHOR_DAY = "2026-12-11";
 async function secondCase(still) {
   const span = (still?.spans ?? []).find((s) => s.mint !== still.current && s.fdvShown && s.fdvNow !== null && s.fdvNow <= 0.1 * s.fdvShown);
   if (!span) return null;
@@ -184,7 +190,8 @@ async function secondCase(still) {
   const rep = await get(`/api/report/${span.mint}?view=baseline`);
   const chart = await get(`/api/chart/${span.mint}`);
   const shownSnap = snaps.find((s) => s.day === span.from) ?? null;
-  const drop = snaps.find((s) => s.day > span.from && s.fdvUsd !== null && s.fdvUsd <= 0.1 * span.fdvShown) ?? null;
+  const drop = snaps.find((s) => s.day === CASE2_ANCHOR_DAY && s.day > span.from && s.fdvUsd !== null && s.fdvUsd <= 0.1 * span.fdvShown) ?? null;
+  if (!drop) throw new Error(`second case: no ${CASE2_ANCHOR_DAY} snapshot at <= 10% of the FDV shown: scene 3b is pinned to it`);
   const dayMs = (d) => Date.parse(`${d}T00:00:00Z`);
   return {
     mint: span.mint, symbol: span.symbol,
@@ -195,7 +202,8 @@ async function secondCase(still) {
     fdvShown: span.fdvShown,
     drop: drop && { day: drop.day, at: drop.at, fdv: drop.fdvUsd, days: Math.round((dayMs(drop.day) - dayMs(span.from)) / 86400_000), pct: Math.round((1 - drop.fdvUsd / span.fdvShown) * 100) },
     snapshots: snaps.map((s) => ({ day: s.day, at: s.at, fdv: s.fdvUsd })),
-    price: Array.isArray(chart?.price) ? chart.price : null,
+    // the line ends at the anchor snapshot, where its label sits
+    price: Array.isArray(chart?.price) ? chart.price.filter((p) => p[0] <= drop.at) : null,
     since: rep?.since?.now ? { scanAt: rep.since.scan.at, nowAt: rep.since.now.at } : null,
   };
 }
@@ -215,6 +223,17 @@ async function pickLive(results, latestH) {
   }
   const ok = seen.filter((s) => s.rep && typeof s.liquidityUsd === "number").sort((a, b) => b.liquidityUsd - a.liquidityUsd);
   return { best: ok[0] ?? null, candidates: seen.map(({ rep, ...s }) => s) };
+}
+
+/** CoinGecko endpoint templates the code calls (Addendum 11-dic (c) §1.4): path literals in src/lib, ids → {x}. */
+export function cgEndpointsInCode() {
+  const dir = join(ROOT_DIR, "src", "lib");
+  const set = new Set();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".ts"))) {
+    const src = readFileSync(join(dir, f), "utf8").replace(/\$\{NET\}/g, "/onchain/networks/solana");
+    for (const m of src.matchAll(/[`"](\/(?:onchain|coins)\/[^`"?]*)/g)) if (m[1] !== "/onchain/networks/solana") set.add(m[1].replace(/\$\{[^}]*\}/g, "{x}"));
+  }
+  return [...set].sort();
 }
 
 export async function loadFacts() {
@@ -237,9 +256,15 @@ export async function loadFacts() {
   const methodLines = htmlText(await get("/method", "text"));
   // Scene 4 shows the token the home page's "Still live" row shows now (same rule); the older pick is the fallback.
   const liveRep = still?.current ? await get(`/api/report/${still.current}?view=baseline`) : null;
+  // No token meets the row's rule today (11-dic (c) §1.5): the home page shows only the history, and scene 4 shows
+  // the last token the row showed, told in the past tense.
+  const lastSpan = !still?.current ? (still?.spans ?? []).at(-1) ?? null : null;
+  const lastRep = lastSpan ? await get(`/api/report/${lastSpan.mint}?view=baseline`) : null;
   const live = liveRep?.axis?.synthetic
     ? { best: { mint: still.current, rep: liveRep }, candidates: [{ mint: still.current, symbol: liveRep.report.token.symbol, rule: "home page Still live row" }] }
-    : latestH ? await pickLive(results, latestH) : { best: null, candidates: [] };
+    : lastRep
+      ? { best: { mint: lastSpan.mint, rep: lastRep, past: true }, candidates: [{ mint: lastSpan.mint, symbol: lastSpan.symbol, rule: `last token the Still live row showed (${lastSpan.from}–${lastSpan.to}); none meets the rule now` }] }
+      : latestH ? await pickLive(results, latestH) : { best: null, candidates: [] };
   const liveDeep = live.best ? await get(`/api/deep/${live.best.mint}`) : null; // GET only; never POST
 
   const hz = (h) => results.horizons.find((x) => x.h === h);
@@ -270,13 +295,14 @@ export async function loadFacts() {
   };
   const facts = {
     base: BASE,
+    cgEndpoints: cgEndpointsInCode(),
     dryRun: !!results.dryRun,
     dryRunSourceHorizon: results.dryRunSourceHorizon ?? null,
     deathDefinition: (reportLines.join(" ").match(/Death = [^.]*\./) ?? [null])[0],
     generatedAt: new Date().toISOString(),
     hero: { ...tokenFacts(hero), anchor: { day: anchor.day, at: anchor.at, fdv: anchor.fdvUsd, holders: anchor.holderCount } },
     case2,
-    live: live.best ? tokenFacts(live.best.rep) : null,
+    live: live.best ? { ...tokenFacts(live.best.rep), past: !!live.best.past } : null,
     liveDeep: deepFacts(liveDeep),
     liveCandidates: live.candidates,
     study,
