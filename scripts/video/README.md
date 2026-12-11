@@ -63,6 +63,12 @@ Voice overrides: see `video/voice/README.md`.
 requests), `VIDEO_PREVIEW=auto` or `VIDEO_PREVIEW=12.5,40` (write single frames to `video/out/preview/`
 instead of rendering), `VIDEO_PYTHON` (python used to create the venv).
 
+Optional outputs never stop a run: the cut for X (`x-cut.mp4`, at most 139 s, made again without scene 3b when
+longer), the key frames, the thumbnail, the teaser, `docs/screens/reveal.gif` and the README screenshots
+(`docs/screens/*.png` with `og-home.png`, real run only, `scripts/screens.mjs`). A failure is listed at the end
+and in `run.json` under `warnings`. Rehearsal only (`VIDEO_DRY_RUN=1`): `VIDEO_FAIL_TEST=gif,teaser,screens`
+forces those steps to fail, `VIDEO_TEST_EXTRA="…"` appends a sentence to scene 5.
+
 ## Licences of the narration
 
 - Model weights: Kokoro-82M by hexgrad, Apache-2.0 (model card on Hugging Face, `license: apache-2.0`;

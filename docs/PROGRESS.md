@@ -196,7 +196,17 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   límite propio 200k antes del envío. Estimación restante del estudio: escaneos base ~85 × 250 ≈ 21k,
   snapshots 3 × 280/día ≈ 840/día, resultados + H2 ≈ 1,4k.
 
-## 11-dic (d) (en curso)
-- Commit de prueba solo en docs/ para comprobar los watch paths de Railway.
-- Segundo commit solo en docs/: reinicio con todas las copias guardadas.
-- Tercer commit solo en docs/: reinicio con índice y copias guardadas.
+## 11-dic (d)
+- §1 vídeo: x-cut, fotogramas, miniatura, teaser, GIF y capturas son opcionales (avisos al final y en run.json).
+  Límite del corte 139 s; si se pasa, se rehace sin la escena 3b. Prueba VIDEO_DRY_RUN=1 con texto extra y
+  fallos forzados de GIF/teaser/capturas: salida 0, vídeo 174,96 s, x-cut 146,43 s → sin 3b 133,43 s, 4 avisos.
+- §2 watch paths: NO configurados (la herramienta de Railway pidió permiso y se denegó); los commits solo de
+  docs/ redesplegaron (5629efb, y dos más de prueba). Pendiente: Watch Paths en el panel del servicio web.
+- §2 primera visita tras reinicio: antes portada 17,9 s y /report 4,8 s (local, frío); producción 3,8 s.
+  Ahora: cachés del estudio, lista de la portada y token vivo guardados en SQLite; índice en reports.created_at;
+  el arranque precalienta y pinta / y /report antes de que /api/health dé 200. Primera visita en producción
+  0,3 s. Coste: caída ~35–40 s por despliegue (volumen: Railway para el viejo antes de arrancar el nuevo;
+  ~10 s de lectura en frío del volumen + ~3,5 s de pintado + espera del healthcheck).
+- §3: scripts/screens.mjs exporta takeScreens(); la ejecución real regenera docs/screens y og-home.png
+  (probado contra producción en una carpeta temporal 11-dic 10:51 UTC: 10 ficheros).
+- §4 escena 6: dos columnas (CoinGecko | Solana RPC), "CoinGecko API" + "15 endpoints in the code · 13 on-chain".
