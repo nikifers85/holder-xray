@@ -168,7 +168,7 @@ function s5(f) {
   const { st, h, h3, sig, h1Sig, h1Inverted, fSaid, K } = s5Parts(f);
   const out = [
     { id: "s5-a", text: `Is this rare? On ${monthDay(st.t0)} I froze ${int(st.cohort)} new launchpad tokens and pre-registered ${word(nTests(st))} tests before any outcome existed.` },
-    { id: "s5-b", text: `The registered engine flagged ${int(st.syntheticV1)} of them: one entity holding twenty or more of the forty largest wallets.` },
+    { id: "s5-b", text: `The registered engine flagged ${int(st.syntheticV1)} of them: one entity holding 20 or more of the 40 largest wallets.` },
   ];
   if (h3) out.push({ id: "s5-c", text: `${cap(word(h))} days later, ${pctOf(h3.syn.k, h3.syn.n)}% of the flagged tokens were dead, against ${pctOf(h3.rest.k, h3.rest.n)}% of the rest.` });
   if (st.final) {

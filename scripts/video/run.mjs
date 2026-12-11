@@ -287,4 +287,4 @@ if (process.env.VIDEO_ONLY !== "main" && !DRY) { // the GIF goes to docs/screens
 
 const capReq = shotsInfo.requests?.length ?? 0;
 writeFileSync(join(OUT, "run.json"), JSON.stringify({ at: new Date().toISOString(), duration: finalDur, voice: VOICE, requests: { facts: facts.requests.length, capture: capReq }, live: facts.live?.mint ?? null }, null, 2));
-log(`done. requests to production this run: ${facts.requests.length} (facts) + ${capReq} (capture, incl. static assets)`);
+log(`done. requests to ${facts.base} this run: ${facts.requests.length} (facts) + ${capReq} (capture, incl. static assets)`);

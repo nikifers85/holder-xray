@@ -517,7 +517,7 @@
     const row = el("div", "row", undefined, inner); row.style.alignItems = "center"; row.style.gap = "40px";
     const txt = el("div", undefined, undefined, row); txt.style.flex = "0 0 880px";
     el("div", "kicker", `${esc(v.symbol)} · a Solana token`, txt);
-    const l = el("div", "num mute", esc(v.left), txt); Object.assign(l.style, { fontSize: "64px", marginTop: "36px", lineHeight: "1.15" });
+    const l = el("div", "num mute", esc(v.left).split(" · ").map((x) => `<span style="white-space:nowrap">${x}</span>`).join("<br>"), txt); Object.assign(l.style, { fontSize: "64px", marginTop: "36px", lineHeight: "1.15" });
     el("div", "sub", "what a holder checker sees", txt).style.fontSize = "34px";
     const r = el("div", "num amber glowa", esc(v.right), txt); Object.assign(r.style, { fontSize: "92px", marginTop: "56px", lineHeight: "1.08", fontWeight: "700" });
     el("div", "sub", "what Holder X-Ray sees · probable common control", txt).style.fontSize = "34px";
