@@ -317,3 +317,10 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §5 Ensayo 7 días (copia t7 = tV + h5 + h7 copiados, HX_FAKE_NOW 14-dic 11:55): sin reiniciar y tras reiniciar,
   API registered (5) + resumen, /report tabla 7 d + Holm + columna 7 d por launchpad, portada y OG finales, gráfico
   con punto de 7 d y sin "Preliminary". Arranque tras reinicio 56 ms.
+- Ensayo vídeo final (VIDEO_DRY_RUN=1 sobre t7): demo 167,1 s, x-cut 138,5 s (OK, < 139 s, muy justo), teaser 27 s;
+  s5 "Seven days later… That is a registered test, and it holds… Two of the five registered tests…".
+- §6 Subido 12-dic 15:29 UTC (3dc3206), en producción 15:30 UTC; e2e producción 22/22. `npm run video` real
+  (15:31–15:39 UTC): demo 154,7 s, x-cut 126,2 s, teaser 27 s ("Five days later, 81%… against 55%").
+  Capturas de producción en video/out/review/prod-*.png.
+- Pendiente 14-dic: resultado 7 d en producción (~11:53 UTC), vídeo final y su enlace en README/SUBMISSION; vigilar
+  que el x-cut final siga < 139 s (138,5 s en el ensayo).
