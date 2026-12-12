@@ -285,7 +285,8 @@ export async function loadFacts() {
     groups: latestH ? h1Groups(hz(latestH)) : null,
     groupsAt: Object.fromEntries(ready.map((h) => [h, h1Groups(hz(h))])),
     // H3 (registered engine v1): synthetic holder base vs the rest
-    syntheticSplit: latestH ? (hz(latestH).synthetic ?? []).map((s) => ({ synthetic: s.synthetic, deaths: s.deaths, n: s.deathN })) : [],
+    // medianReturn: the H3 groups' median return since T0 at the same horizon (12-dic (d) §2), as /api/study/results gives it
+    syntheticSplit: latestH ? (hz(latestH).synthetic ?? []).map((s) => ({ synthetic: s.synthetic, deaths: s.deaths, n: s.deathN, medianReturn: s.medianReturn?.median ?? null })) : [],
     e1: exploratoryGroups(results.exploratory?.e1),
     e4: exploratoryGroups(results.exploratory?.e4),
     registered: registeredTests(results.registered),

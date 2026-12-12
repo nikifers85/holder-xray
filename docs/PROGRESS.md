@@ -324,3 +324,17 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
   Capturas de producción en video/out/review/prod-*.png.
 - Pendiente 14-dic: resultado 7 d en producción (~11:53 UTC), vídeo final y su enlace en README/SUBMISSION; vigilar
   que el x-cut final siga < 139 s (138,5 s en el ensayo).
+
+## 12-dic (Addendum 12-dic (d)) — preparación del 14-dic, sin desplegar
+- §1 Corte para X sin las frases s5-f (hallazgo exploratorio + su gráfico) y s5-m (mediana): NOT_IN_X_CUT en
+  script.mjs, recortadas en run.mjs desde su inicio hasta el de la frase siguiente.
+- §2 Escena 5, vídeo completo: s5-m "The median flagged token was down 99.9%; the median of the rest, 25%." (de
+  /api/study/results, grupos de H3 en el último horizonte); en pantalla "median −99.9%" / "median −25%" sobre las
+  barras solo mientras se dice (así el corte para X no las enseña). Fonemas OK.
+- Margen: final acortada en dos frases (variante no significativa de s5-d igual de corta que la significativa;
+  s5-g sin "as registered").
+- Ensayos VIDEO_DRY_RUN=1: preliminar (copia tV, 3 d) completo 161,7 s · X 119,2 s; final (copia t7) completo
+  172,8 s · X 130,5 s; teaser 27 s.
+- §3 Muertos en T0: 18 de 250 (18 resto, 0 sintéticos) + 4/30 control con la regla publicada; el "20" del informe
+  (b) contaba también Dog y PILLY, que no tienen liquidez ni volumen en T0 (null), y la regla no los da por muertos.
+  La nota es correcta; no se ha subido nada.

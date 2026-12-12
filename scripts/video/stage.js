@@ -337,7 +337,14 @@
         const val = el("div", "val", v.pct ? `${Math.round((100 * b.k) / b.n)}%` : `${b.k}/${b.n}`, bar);
         const bb = el("div", "b", undefined, bar); bb.style.background = color;
         el("div", "lab", v.pct ? `${esc(b.label)} <span style="color:var(--text)">${b.k}/${b.n}</span>` : esc(b.label), bar);
-        return { val, bb, h: (b.k / b.n / max) * (v.foot ? 190 : 300) }; // shorter bars leave room for the definition line
+        // 12-dic (d) §2: the median return beside the bar, only while the median sentence is said
+        // above the share dead, in the bar's column (the label under the bar is absolutely placed)
+        const note = b.note ? el("div", undefined, esc(b.note), bar) : null;
+        if (note) {
+          bar.insertBefore(note, val);
+          Object.assign(note.style, { opacity: 0, fontSize: "32px", marginBottom: "6px", whiteSpace: "nowrap", fontFamily: '"JetBrains Mono", monospace', color: "var(--text)", fontWeight: "700" });
+        }
+        return { val, bb, note, h: (b.k / b.n / max) * (v.foot ? 190 : 300) }; // shorter bars leave room for the definition line
       });
       return { ge, head, items, at: g.mark ? mark(v, g.mark, 0) : 0 };
     });
@@ -352,6 +359,10 @@
           const k = ease(clamp((lt - g.at - 0.4 - i * 0.12) / 0.8));
           it.bb.style.height = `${it.h * k}px`;
           it.val.style.opacity = clamp((lt - g.at - 0.9 - i * 0.12) / 0.4);
+          if (it.note) {
+            const nIn = mark(v, "noteIn", Infinity), nOut = mark(v, "noteOut", Infinity);
+            it.note.style.opacity = String(Math.min(clamp((lt - nIn) / 0.35), clamp((nOut - lt) / 0.35)));
+          }
         });
       });
       appear(foot, lt, 1.5);

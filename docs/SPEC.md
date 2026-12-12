@@ -698,3 +698,25 @@ Informe final en español:
 - Respuesta a 3.2: qué pasaba y qué pasa ahora con un Rescan de un token de la cohorte.
 - Hora del despliegue, resultado del e2e en producción y duraciones del vídeo.
 - Qué queda sin hacer.
+
+## Addendum 12-dic (d)
+
+He comprobado producción tras el despliegue de las 15:30 UTC y está todo correcto. Esto es preparación del 14-dic; el motor y los tests registrados siguen congelados. No uses temporizadores largos.
+
+### 1. Vídeo final: margen en el corte para X
+En el ensayo, el corte para X de la variante final mide 138,5 s con un límite de 139 s. El 14-dic no puede depender de medio segundo.
+1.1 En el corte para X (no en el vídeo completo) quita la frase del hallazgo exploratorio y su gráfico. Objetivo: 132 s o menos en la variante final y en la preliminar.
+1.2 El vídeo completo de la variante final no debe pasar de 175 s.
+
+### 2. Vídeo completo, escena 5: retorno mediano
+2.1 Después de la frase de las muertes añade una frase con el retorno mediano de los dos grupos de H3 en el último horizonte, sacada de los datos, con esta forma: "The median flagged token was down 99.9%; the median of the rest, 35%." En pantalla, las dos cifras junto a las barras.
+2.2 Solo en el vídeo completo, en las dos variantes (preliminar y final). El corte para X no la lleva.
+2.3 Comprueba los fonemas y los límites del punto 1 con VIDEO_DRY_RUN=1 en las dos variantes.
+
+### 3. Tokens muertos en T0
+En el informe del (b) dijiste que en T0 ya había 20 de 250 tokens de la cohorte "muertos"; la nota del gráfico en producción dice 0 de la base sintética y 18 del resto. Dime cuál es la cifra correcta y por qué difieren. Si la nota está mal, corrígela y sube solo ese cambio, fuera de 10:53–12:53 UTC y con el e2e en producción.
+
+### 4. Guion de la escena 5 final
+Pega en el informe el texto completo de la narración de la escena 5 en la variante final del ensayo, tal como queda después de estos cambios.
+
+Informe en español: duraciones de las dos variantes (vídeo completo y corte para X), respuesta al punto 3 y el guion del punto 4.

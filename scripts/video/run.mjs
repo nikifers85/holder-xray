@@ -10,7 +10,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { loadFacts, DRY } from "./facts.mjs";
 import { capture } from "./capture.mjs";
-import { scenes, teaser, thumbVisual } from "./script.mjs";
+import { NOT_IN_X_CUT, scenes, teaser, thumbVisual } from "./script.mjs";
 import { spoken, fixPronunciations } from "./speak.mjs";
 import { renderFrames, previewFrames, mixAudio, mux, ffprobeDuration } from "./render.mjs";
 
@@ -246,7 +246,8 @@ async function optional(name, fn) {
   }
 }
 
-// Cut for X (11-dic (c) §1.6, (d) §1): scenes 1–5 and the close, without scenes 6 and 7. X without Premium takes 2:20;
+// Cut for X (11-dic (c) §1.6, (d) §1; 12-dic (d) §1): scenes 1–5 and the close, without scenes 6 and 7 and without
+// the sentences in NOT_IN_X_CUT. X without Premium takes 2:20;
 // limit 139 s. Over it, the cut is made again without scene 3b; still over it, a warning.
 const X_MAX = Number(process.env.VIDEO_X_MAX || 139);
 await optional("x-cut", async () => {
@@ -259,10 +260,19 @@ await optional("x-cut", async () => {
     run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
     return ffprobeDuration(join(OUT, "x-cut.mp4"));
   };
-  let xd = cut([[0, s6.start], [s8.start, finalDur]]);
+  // 12-dic (d) §1: the full video's exploratory finding and median-return sentences (and what is on screen meanwhile)
+  // are left out of the cut: each from its start to the start of the next sentence (or the end of its scene).
+  const drop = sceneTimes.flatMap((sc) => sc.segs.map((sg, i) => (NOT_IN_X_CUT.includes(sg.id) ? [sg.start, sc.segs[i + 1]?.start ?? sc.end] : null))).filter(Boolean);
+  const minus = (parts) => parts.flatMap(([a, b]) => {
+    let out = [[a, b]];
+    for (const [x, y] of drop) out = out.flatMap(([p, q]) => (y <= p || x >= q ? [[p, q]] : [[p, x], [y, q]].filter(([u, w]) => w - u > 0.01)));
+    return out;
+  });
+  log(`x-cut: leaving out ${NOT_IN_X_CUT.filter((id) => sceneTimes.some((sc) => sc.segs.some((sg) => sg.id === id))).join(", ") || "nothing"} (${drop.reduce((t, [a, b]) => t + b - a, 0).toFixed(1)} s)`);
+  let xd = cut(minus([[0, s6.start], [s8.start, finalDur]]));
   log(`x-cut.mp4: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : `(over ${X_MAX} s: cutting again without scene 3b)`}`);
   if (xd > X_MAX && s3b) {
-    xd = cut([[0, s3b.start], [s3b.end, s6.start], [s8.start, finalDur]]);
+    xd = cut(minus([[0, s3b.start], [s3b.end, s6.start], [s8.start, finalDur]]));
     warnings.push(`x-cut: over ${X_MAX} s with all of scenes 1–5; made again without scene 3b: ${xd.toFixed(2)} s`);
     log(`x-cut.mp4 without scene 3b: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : "(STILL TOO LONG)"}`);
   }

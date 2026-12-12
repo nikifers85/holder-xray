@@ -58,8 +58,22 @@ const rate = (x) => x.k / x.n;
 function h3Split(f) {
   const sp = f.study.syntheticSplit ?? [];
   const a = sp.find((x) => x.synthetic === true), b = sp.find((x) => x.synthetic === false);
-  return a?.n && b?.n ? { syn: { k: a.deaths, n: a.n }, rest: { k: b.deaths, n: b.n } } : null;
+  return a?.n && b?.n ? { syn: { k: a.deaths, n: a.n, ret: a.medianReturn ?? null }, rest: { k: b.deaths, n: b.n, ret: b.medianReturn ?? null } } : null;
 }
+/** A median return in words for the subtitles: "99.9%", "35%" (one decimal only where rounding would say 100%). */
+export function retWords(x) {
+  const v = Math.abs(100 * x), r = Math.round(v);
+  return `${r >= 100 && v < 100 ? v.toFixed(1) : r}%`;
+}
+/** Scene 5 (12-dic (d) §2): the median return of the two H3 groups, full video only. */
+function medianSentence(h3) {
+  if (!h3 || h3.syn.ret === null || h3.rest.ret === null) return null;
+  const dir = (x) => (x < 0 ? "down" : "up");
+  const rest = dir(h3.rest.ret) === dir(h3.syn.ret) ? retWords(h3.rest.ret) : `${dir(h3.rest.ret)} ${retWords(h3.rest.ret)}`;
+  return `The median flagged token was ${dir(h3.syn.ret)} ${retWords(h3.syn.ret)}; the median of the rest, ${rest}.`;
+}
+/** Sentences the full video says and the cut for X leaves out (12-dic (d) §1–2). */
+export const NOT_IN_X_CUT = ["s5-m", "s5-f"];
 /** E4 (exploratory, engine v1.2): the same split, only if the API labels say which group is which. */
 function e4Split(f, h) {
   const g = f.study.e4;
@@ -181,14 +195,16 @@ function s5(f) {
     { id: "s5-b", text: `The registered engine flagged ${int(st.syntheticV1)} of them: one entity holding 20 or more of the 40 largest wallets.` },
   ];
   if (h3) out.push({ id: "s5-c", text: `${cap(word(h))} days later, ${pctOf(h3.syn.k, h3.syn.n)}% of the flagged tokens were dead, against ${pctOf(h3.rest.k, h3.rest.n)}% of the rest.` });
+  const med = medianSentence(h3);
+  if (med) out.push({ id: "s5-m", text: med });
   if (st.final) {
-    out.push({ id: "s5-d", text: sig("H3a") ? "That is a registered test, and it holds." : "In the registered test, that difference is not significant." });
+    out.push({ id: "s5-d", text: sig("H3a") ? "That is a registered test, and it holds." : "That is a registered test, and it does not hold." });
     out.push({ id: "s5-e", text: h1Sig ? "My first hypothesis held: more hidden concentration, more deaths." : h1Inverted ? "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less." : "My first hypothesis was not confirmed." });
   } else {
     out.push({ id: "s5-r", text: `The registered tests run at seven days, on ${monthDay(st.due7)}.` });
   }
   if (fSaid) out.push({ id: "s5-f", text: "One exploratory finding: by plain top-ten share, the tokens that looked best distributed died most." });
-  if (st.final) out.push({ id: "s5-g", text: `${cap(word(K))} of the ${word(nTests(st))} registered tests reached significance. Every result is on the site, as registered.` });
+  if (st.final) out.push({ id: "s5-g", text: `${cap(word(K))} of the ${word(nTests(st))} registered tests reached significance. Every result is on the site.` });
   return out;
 }
 const s6 = () => [
@@ -281,7 +297,10 @@ function v5(f) {
     const groups = [{ title: "registered engine v1", accent: "ray", bars: [{ label: "flagged", ...h3.syn }, { label: "rest", ...h3.rest }] }];
     const e4 = e4Split(f, h);
     if (e4) groups.push({ title: "product engine v1.2", chip: "exploratory", accent: "hidden", bars: [{ label: "flagged", ...e4.syn }, { label: "rest", ...e4.rest }] });
-    out.push({ at: at("s5-c"), type: "bars", pct: true, title: "H3 · share of tokens dead", sub: "synthetic holder base vs the rest", tag, groups, foot: f.deathDefinition });
+    // The median returns sit next to the registered bars while the median sentence is said (only then: the cut for X
+    // drops that sentence and must not show its figures).
+    if (at("s5-m") >= 0) groups[0].bars.forEach((b) => { b.note = b.ret === null ? null : `median ${b.ret < 0 ? "\u2212" : "+"}${retWords(b.ret)}`; });
+    out.push({ at: at("s5-c"), type: "bars", pct: true, title: "H3 · share of tokens dead", sub: "synthetic holder base vs the rest", tag, groups, foot: f.deathDefinition, ...(at("s5-m") >= 0 ? { marks: { noteIn: ["s5-m"], noteOut: [ids[at("s5-m") + 1] ?? "s5-m"] } } : {}) });
   }
   const g = (st.groups ?? []).filter((x) => x.k !== null && x.kn);
   const h1At = st.final ? at("s5-e") : -1; // preliminary: no H1 chart; the tests table holds the whole "seven days" sentence (11-dic (c) §1.3)
