@@ -33,7 +33,7 @@ export function startJobs() {
     g.__hxDryTick = true;
     const every = Number(process.env.HX_REFRESH_MS || 60_000);
     log(`dry run: study jobs off; cache refresh + /report check every ${every} ms`);
-    setInterval(() => { try { refreshStudyCaches(log); } catch (e) { log(`refresh failed: ${(e as Error).message}`); } void checkReportPaints(); }, every);
+    setInterval(() => { void refreshStudyCaches(log).catch((e) => log(`refresh failed: ${(e as Error).message}`)).then(() => checkReportPaints()); }, every);
     return;
   }
   // The study jobs run only where RUN_JOBS=1 (production). A local clone serves on-demand scans only, so a
@@ -43,7 +43,7 @@ export function startJobs() {
   if (g.__hxJobs) return;
   g.__hxJobs = true;
   // Warm the /report caches right after boot so no visitor waits for the study computation.
-  setTimeout(() => { try { refreshStudyCaches(log); } catch (e) { log(`study warm-up failed: ${(e as Error).message}`); } }, 3_000);
+  setTimeout(() => { void refreshStudyCaches(log).catch((e) => log(`study warm-up failed: ${(e as Error).message}`)); }, 3_000);
   setTimeout(tick, 15_000);
   setInterval(tick, TICK_MS);
 }
@@ -119,7 +119,7 @@ async function tickBody() {
       const first = deepTargets(100);
       await classifyExits([...first, ...mints.map((m) => m.mint).filter((m) => !first.includes(m))], log, Date.now() + 4 * 60_000);
     }
-    refreshStudyCaches(log);
+    await refreshStudyCaches(log);
     await checkReportPaints();
     if (mins < 10 * 60 + 53 || mins > 12 * 60 + 53) await precomputeDeep(() => canSpend("background"), log);
   } catch (e) {

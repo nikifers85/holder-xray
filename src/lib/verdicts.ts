@@ -106,6 +106,24 @@ export function preliminarySentence(s: Study | null, s12: Study | null = null): 
   return { h: hz.h, before, after, text: `${before}dead${after}` };
 }
 
+/** A median return as a percentage, U+2212 minus; one decimal when rounding would show a full ±100%. */
+export function retPct(x: number): string {
+  const v = 100 * x;
+  const r = Math.round(v);
+  const t = Math.abs(r) >= 100 && Math.abs(v) < 100 ? v.toFixed(1) : String(r);
+  return `${t.replace("-", "\u2212")}%`;
+}
+/**
+ * Median return since T0 of the two H3 groups (registered engine v1: synthetic holder base vs the rest) at horizon h,
+ * from study.horizons (the same numbers /api/study/results gives). Descriptive (Addendum 12-dic (c) §2).
+ */
+export function medianReturns(s: Study | null, h: number) {
+  const hz = s?.horizons.find((x) => x.h === h);
+  if (!hz?.ready) return null;
+  const f = hz.synthetic.find((g) => g.synthetic)?.medianReturn, r = hz.synthetic.find((g) => !g.synthetic)?.medianReturn;
+  return f && r && f.median !== null && r.median !== null ? { h, f, r, text: `Median return since T0: ${retPct(f.median)} against ${retPct(r.median)}.` } : null;
+}
+
 /**
  * The home share card's figures (Addendum 11-dic (c) §2): share dead among the registered engine's flagged tokens
  * and among the rest at the latest ready horizon (7 days once it exists), plus one small line: preliminary until
@@ -129,4 +147,96 @@ export function homeCardFigures(s: Study | null): { h: number; A: number; B: num
       : `Registered test (Fisher exact): not significant after Holm (p${pIs(h3a.pHolm)}) · ${K} of ${r.length} registered tests significant`;
   }
   return { h: hz.h, A: pct(a.f.deaths, a.f.deathN), B: pct(a.r.deaths, a.r.deathN), N: a.f.n, total: s.n.scanned, small, final };
+}
+
+// ---- Survival by launchpad (Addendum 12-dic §2): descriptive, the published death definition, no test ----
+type SurvivalRow = { group: string; launchpad: string; dead: Record<string, boolean | null> };
+export interface SurvivalLine {
+  launchpad: string;
+  n: number;
+  enough: boolean;
+  /** Per horizon: deaths among tokens with a recorded outcome, or null before that horizon. */
+  byH: Record<number, { deaths: number; known: number } | null>;
+}
+const SURVIVAL_HORIZONS = [1, 3, 5, 7];
+function survivalLine(label: string, rs: SurvivalRow[], minN: number): SurvivalLine {
+  const byH: SurvivalLine["byH"] = {};
+  for (const h of SURVIVAL_HORIZONS) {
+    const known = rs.filter((r) => r.dead[`d${h}`] !== null && r.dead[`d${h}`] !== undefined);
+    byH[h] = known.length ? { deaths: known.filter((r) => r.dead[`d${h}`]).length, known: known.length } : null;
+  }
+  return { launchpad: label, n: rs.length, enough: rs.length >= minN, byH };
+}
+/** Deaths at 1, 3, 5 and 7 days by launchpad (N >= minN, else "insufficient sample") and for the whole cohort. */
+export function survivalByLaunchpad(rows: SurvivalRow[], minN = 20): { pads: SurvivalLine[]; all: SurvivalLine } {
+  const cohort = rows.filter((r) => r.group === "cohort");
+  const pads = [...new Set(cohort.map((r) => r.launchpad))]
+    .map((p) => survivalLine(p, cohort.filter((r) => r.launchpad === p), minN))
+    .sort((a, b) => Number(b.enough) - Number(a.enough) || b.n - a.n || a.launchpad.localeCompare(b.launchpad));
+  return { pads, all: survivalLine("All cohort", cohort, 0) };
+}
+
+/** Home page's first study line: "{X} of 250 new launchpad tokens were dead after {h} days ({P}%)", latest horizon. */
+export function deadLine(rows: SurvivalRow[]): { h: number; deaths: number; n: number; pct: number } | null {
+  const all = survivalByLaunchpad(rows).all;
+  for (const h of [...SURVIVAL_HORIZONS].reverse()) {
+    const x = all.byH[h];
+    if (x) return { h, deaths: x.deaths, n: x.known, pct: Math.round((100 * x.deaths) / x.known) };
+  }
+  return null;
+}
+
+// ---- Deaths by days since T0 (Addendum 12-dic (b) §1): registered outcomes only, the /report tables' own numbers ----
+export interface CurvePoint { h: number; deaths: number; n: number; pct: number }
+export interface CurveSeries { key: "synthetic" | "rest" | "control"; label: string; n: number; points: CurvePoint[] }
+export interface DeathCurve {
+  horizons: number[];
+  due: { h: number; at: string }[];
+  preliminary: boolean;
+  series: CurveSeries[];
+  /** Tokens of each series that already met the death definition at T0 (liquidity, volume or missing price in the
+   *  frozen T0 market data; the price rule cannot apply at T0). Null without the cohort file. */
+  atT0: Record<CurveSeries["key"], number> | null;
+  /** A series whose share went down between two ready horizons (each horizon is an independent snapshot). */
+  drop: { key: CurveSeries["key"]; label: string; from: CurvePoint; to: CurvePoint } | null;
+}
+type T0Market = { mint: string; group: "cohort" | "control"; t0: { priceUsd: number | null; liquidityUsd: number | null; volume24hUsd: number | null } };
+/**
+ * Share dead at each registered horizon (1, 3, 5, 7 d) for the synthetic holder bases of the registered engine v1, the
+ * rest of the cohort and the control group, read from study.horizons (the source of the /report tables and of
+ * /api/study/results). A horizon not yet due has no point; `due` gives its date. No point at day 0: under the published
+ * definition some tokens already met a death criterion at T0, so the cohort was not alive by construction.
+ */
+export function deathCurve(s: Study | null, t0: string | null, entries: T0Market[] | null = null): DeathCurve | null {
+  if (!s || !t0) return null;
+  const T0 = Date.parse(t0);
+  const ready = s.horizons.filter((h) => h.ready);
+  const pt = (h: number, deaths: number, n: number): CurvePoint => ({ h, deaths, n, pct: n ? (100 * deaths) / n : 0 });
+  const series = (key: CurveSeries["key"], label: string, pick: (hz: Study["horizons"][number]) => { deaths: number; n: number } | null): CurveSeries => {
+    const points = ready.map((hz) => { const x = pick(hz); return x && x.n ? pt(hz.h, x.deaths, x.n) : null; }).filter((x): x is CurvePoint => !!x);
+    return { key, label, n: points.at(-1)?.n ?? 0, points };
+  };
+  const syn = (flag: boolean) => (hz: Study["horizons"][number]) => { const g = hz.synthetic.find((x: Split) => x.synthetic === flag); return g ? { deaths: g.deaths, n: g.deathN } : null; };
+  const all = [
+    series("synthetic", "Synthetic holder base (engine v1, registered)", syn(true)),
+    series("rest", "Rest of the cohort", syn(false)),
+    series("control", "Control group (established tokens)", (hz) => ({ deaths: hz.control.deaths, n: hz.control.n })),
+  ];
+  let atT0: DeathCurve["atT0"] = null;
+  if (entries?.length) {
+    const synth = new Set(((s as { rows?: { mint: string; synthetic: boolean | null }[] }).rows ?? []).filter((r) => r.synthetic === true).map((r) => r.mint));
+    const deadT0 = (e: T0Market) => e.t0.priceUsd === null || (e.t0.liquidityUsd !== null && e.t0.liquidityUsd < 5000) || (e.t0.volume24hUsd !== null && e.t0.volume24hUsd < 1000);
+    atT0 = { synthetic: 0, rest: 0, control: 0 };
+    for (const e of entries) if (deadT0(e)) atT0[e.group === "control" ? "control" : synth.has(e.mint) ? "synthetic" : "rest"]++;
+  }
+  let drop: DeathCurve["drop"] = null;
+  for (const x of [...all].reverse()) for (let i = 1; i < x.points.length; i++) if (x.points[i].deaths < x.points[i - 1].deaths) drop = { key: x.key, label: x.label, from: x.points[i - 1], to: x.points[i] };
+  return {
+    horizons: s.horizons.map((h) => h.h),
+    due: s.horizons.filter((h) => !h.ready).map((h) => ({ h: h.h, at: new Date(T0 + h.h * 86400_000 + 3600_000).toISOString() })),
+    preliminary: !s.horizons.find((h) => h.h === 7)?.ready,
+    series: all,
+    atT0,
+    drop,
+  };
 }

@@ -6,12 +6,12 @@ export async function register() {
       const t = Date.now();
       const { cachedExploratory, cachedStudy } = await import("./lib/analysis");
       const { bestLiveExample, stillLiveHistory } = await import("./lib/deep");
-      const { listReports } = await import("./lib/listing");
+      const { listReports, studyListing } = await import("./lib/listing");
       const parts: string[] = [];
       const step = (name: string, fn: () => unknown) => { const s = Date.now(); fn(); parts.push(`${name} ${Date.now() - s}`); };
       step("study", () => { for (const e of ["v1", "v1.1", "v1.2"] as const) cachedStudy(e); cachedExploratory(); });
       step("live", bestLiveExample);
-      step("listing", listReports);
+      step("listing", () => { listReports(); studyListing(); });
       step("history", stillLiveHistory);
       console.log(`[startup] warm-up ${Date.now() - t} ms (${parts.join(", ")})`);
     } catch (e) {

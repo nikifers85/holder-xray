@@ -34,7 +34,7 @@ describe("study cache is shared by every bundled copy of analysis.ts", () => {
     process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "hx-cache-"));
     vi.resetModules();
     const jobsCopy = await import("@/lib/analysis");
-    jobsCopy.refreshStudyCaches();
+    await jobsCopy.refreshStudyCaches();
     const fromJobs = jobsCopy.cachedStudy("v1");
     vi.resetModules();
     const pageCopy = await import("@/lib/analysis");

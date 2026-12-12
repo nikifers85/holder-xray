@@ -9,6 +9,9 @@ import { pct, short, solscanAcc, solscanTx } from "@/lib/format";
 
 const W = 960;
 const H = 560;
+const COMPACT_H = 190; // height when there is no entity: hubs on one line, wallets on the row below
+const COMPACT_HUB = 45;
+const COMPACT_ROW = 140;
 // Coordinates are rounded so server and browser trigonometry render identical SVG (hydration).
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const SIGNAL_COLOR: Record<string, string> = { S1: "#5ef2d6", S2: "#8b9cff", S3: "#ffb547", S4: "#56657d" };
@@ -27,7 +30,7 @@ export function EntityMap({ holders, entities, groups }: { holders: Holder[]; en
   const [sel, setSel] = useState<LinkGroup | null>(null);
   const [hover, setHover] = useState<string | null>(null);
 
-  const { nodes, edges } = useMemo(() => layout(holders, entities, groups), [holders, entities, groups]);
+  const { nodes, edges, height } = useMemo(() => layout(holders, entities, groups), [holders, entities, groups]);
   if (!entities.length && !groups.length) return null;
 
   return (
@@ -41,7 +44,7 @@ export function EntityMap({ holders, entities, groups }: { holders: Holder[]; en
         ))}
         <span className="ml-auto">Click a hub or link for its evidence.</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label="Map of linked holder wallets">
+      <svg viewBox={`0 0 ${W} ${height}`} className="mt-2 w-full" role="img" aria-label="Map of linked holder wallets">
         {edges.map((e, i) => (
           <line
             key={i}
@@ -130,7 +133,7 @@ function layout(holders: Holder[], entities: Entity[], groups: LinkGroup[]) {
   const touched = new Set(groups.flatMap((g) => g.members));
   const bottom = loose.filter((h) => touched.has(h.address)).concat(loose.filter((h) => !touched.has(h.address)).slice(0, 10)).slice(0, 24);
   bottom.forEach((h, i) => {
-    nodes.set(h.address, { id: h.address, x: 30 + (i + 0.5) * ((W - 60) / Math.max(1, bottom.length)), y: shown.length ? H - 36 : H / 2, r: radius(h.pct), holder: h });
+    nodes.set(h.address, { id: h.address, x: 30 + (i + 0.5) * ((W - 60) / Math.max(1, bottom.length)), y: shown.length ? H - 36 : COMPACT_ROW, r: radius(h.pct), holder: h });
   });
   // Evidence hubs at the centroid of their members; edges hub -> member.
   const edges: { a: Node; b: Node; g: LinkGroup }[] = [];
@@ -141,9 +144,12 @@ function layout(holders: Holder[], entities: Entity[], groups: LinkGroup[]) {
       edges.push({ a: ms[0], b: ms[1], g });
       continue;
     }
-    const hub: Node = { id: g.id, x: ms.reduce((s, n) => s + n.x, 0) / ms.length, y: ms.reduce((s, n) => s + n.y, 0) / ms.length, r: 7, group: g };
+    // Without entities every wallet sits on one row: the hub goes above it, not on top of the circles.
+    const hub: Node = { id: g.id, x: ms.reduce((s, n) => s + n.x, 0) / ms.length, y: shown.length ? ms.reduce((s, n) => s + n.y, 0) / ms.length : COMPACT_HUB, r: 7, group: g };
     nodes.set(g.id, hub);
     for (const m of ms) edges.push({ a: hub, b: m, g });
   }
-  return { nodes: [...nodes.values()], edges };
+  // No linked entity (e.g. POPCAT): the map is one row of wallets and its weak links, so it is only as tall as that
+  // (12-dic (c) §4) instead of the full 560 units.
+  return { nodes: [...nodes.values()], edges, height: shown.length ? H : COMPACT_H };
 }

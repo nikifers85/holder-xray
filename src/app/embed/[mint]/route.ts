@@ -1,5 +1,5 @@
 import { isSolanaAddress } from "@/lib/base58";
-import { evaluate, loadReport } from "@/lib/scan";
+import { evaluate, loadView } from "@/lib/scan";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export async function GET(req: Request, ctx: { params: Promise<{ mint: string }> }) {
   const { mint } = await ctx.params;
   const base = process.env.PUBLIC_URL || new URL(req.url).origin;
-  const r = isSolanaAddress(mint) ? loadReport(mint) : null;
+  // Study tokens show their pinned T0 baseline, like their token page; a rescan never changes the card (12-dic (c) §3.2).
+  const r = isSolanaAddress(mint) ? (loadView(mint)?.report ?? null) : null;
   const m = r ? evaluate(r, { highConfidenceOnly: false, includeNonPersons: false, engine: "v1.2" }).metrics : null;
   const cell = (label: string, v: string, c: string) => `<div><div class="l">${label}</div><div class="v" style="color:${c}">${v}</div></div>`;
   const body = m

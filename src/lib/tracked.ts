@@ -1,5 +1,5 @@
 import { utcDay } from "./db";
-import { listReports, type ListedReport } from "./listing";
+import { listReports, studyListing, type ListedReport } from "./listing";
 import { loadCohortFile } from "./study";
 import { entitiesOnTheMove } from "./since";
 import { baselineReport, tokenRows } from "./analysis";
@@ -9,7 +9,7 @@ import { bestLiveExample, stillLiveHistory } from "./deep";
 export const HOME_EXAMPLE = "sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump";
 
 export type HomeTab = "independent" | "hidden";
-/** The home page's cohort ranking for one tab (study cohort only, engine v1.2 entities), as rendered. */
+/** The home page's cohort ranking for one tab (study cohort only, baseline scans, engine v1.2 entities), as rendered. */
 export function homeRanking(rows: ListedReport[], tab: HomeTab): ListedReport[] {
   const ranked = rows.filter((r) => r.inCohort && r.strongEntities > 0);
   return tab === "hidden"
@@ -19,7 +19,7 @@ export function homeRanking(rows: ListedReport[], tab: HomeTab): ListedReport[] 
 
 /** Every token the home page links to: the example, the Still-live row and its history, both rankings, entities on the move. */
 export function homeMints(): string[] {
-  const rows = listReports();
+  const rows = studyListing().rows;
   const out = new Set<string>([HOME_EXAMPLE]);
   const live = bestLiveExample();
   if (live) out.add(live);
@@ -50,8 +50,8 @@ export function trackedAfterFinal(): Set<string> {
  * data has them.
  */
 export function scannedExamples(current: string): { mint: string; symbol: string }[] {
-  const rows = listReports();
-  const sym = new Map(rows.map((r) => [r.mint, r.symbol] as const));
+  const rows = studyListing().rows;
+  const sym = new Map(listReports().map((r) => [r.mint, r.symbol] as const));
   const picks: string[] = [];
   const add = (m: string | null | undefined) => { if (m && m !== current && sym.has(m) && !picks.includes(m)) picks.push(m); };
   add(HOME_EXAMPLE);

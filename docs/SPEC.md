@@ -1,5 +1,3 @@
-Carpeta de trabajo: C:\Users\rodri_ho8p87p\Desktop\PROYECTOS CLAUDE\long-tail-hackathon
-
 PRIMER PASO: guarda este prompt íntegro en docs/SPEC.md y crea docs/PROGRESS.md (hecho, pendiente, decisiones). En cada sesión futura lee los dos antes de tocar nada y actualiza PROGRESS.md al terminar. Si en la carpeta ya hay trabajo de un prompt anterior, audítalo y conserva solo lo que cumpla esta especificación.
 
 # 1. OBJETIVO
@@ -151,8 +149,6 @@ Informe final en español como siempre, y además: precisión estimada de la aud
 ---
 
 ## Addendum 8-dic
-
-Carpeta de trabajo: C:\Users\rodri_ho8p87p\Desktop\PROYECTOS CLAUDE\long-tail-hackathon
 
 Lee docs/SPEC.md y docs/PROGRESS.md y añade este prompt a SPEC.md como "Addendum 8-dic". No dependas de esperas programadas dentro de la sesión: si hay que esperar a una hora, trabaja en local mientras tanto y despliega al final.
 
@@ -598,3 +594,107 @@ Una línea en el log cuando el gasto del día pase del 50 % y otra al 90 %, con 
 Después del último despliegue, ejecuta `npm run video` real para dejar al día video/out y docs/screens (escena 6 en dos columnas, og-home.png).
 
 Informe final en español: resultado del ensayo de transición con cachés guardadas (punto 1), tiempo de arranque y de caída por despliegue, créditos y segundos del escaneo de 40 carteras, cuántos escaneos nuevos caben al día y qué queda sin hacer.
+
+## Addendum 12-dic
+
+El motor y los tests registrados siguen congelados. Trabajo en local; no se sube nada hasta que el usuario escriba "sube": hoy a las 11:53 UTC vence el horizonte de 5 días y quiere verlo pasar con el código actual. Sin temporizadores largos.
+
+### 1. Correcciones (comprobadas hoy desde fuera)
+1.1 Portada, pie del bloque del estudio: decía "281 tokens scanned · last scan 2026-12-11 17:23 UTC" y hoy contará uno más, porque se escaneó POPCAT. Los escaneos a demanda no pueden entrar en ninguna cifra ni lista del estudio. El pie vuelve a "280 study tokens scanned (250 cohort + 30 control) · baseline scans finished 2026-12-08 00:56 UTC". Test: un escaneo a demanda no cambia la portada, /report, /api/study/results ni los rankings.
+1.2 Pantalla de escaneo: el texto dice "A cold scan reads up to 100 holders…". Ahora son las 40 mayores: corregirlo.
+1.3 Ficha de un token: hay dos coberturas distintas en la misma página. En POPCAT salen "First funder found for 32 of 36 person wallets (89% coverage)", "Coverage 28 / 32 traced" y "36 largest person wallets", de las que 4 son "non-person (service registry)". Una sola definición y las mismas cifras en los tres sitios, sin cambiar ninguna métrica del motor ni del estudio.
+1.4 En POPCAT la cartera #4 (4xLp…9Qdg) es el primer fondeador de la #1 (51yZ…QU5j) y la ficha dice "0 linked". Decir qué regla lo deja fuera. Si hoy no se enseña, que aparezca como enlace débil dibujado, con su evidencia y sin fusionar. Sin tocar el motor v1.2 ni ninguna cifra del estudio; test que lo garantice.
+
+### 2. Supervivencia por launchpad (la primera idea que proponen los organizadores)
+2.1 /report: tabla descriptiva "Survival by launchpad": por launchpad y para toda la cohorte, tokens muertos a 1, 3, 5 y 7 días (n/N y %), con la definición de muerte ya publicada. Los launchpads con N < 20 siguen como "insufficient sample".
+2.2 Portada, bloque del estudio: primera línea "{X} of 250 new launchpad tokens were dead after {h} days ({P}%)", con el último horizonte disponible, y debajo la frase preliminar que ya está.
+2.3 Si los snapshots diarios guardan lo necesario para aplicar esa misma definición: gráfico "Share of tokens dead, by day since T0" con dos líneas (base sintética v1 y el resto), rotulado como descriptivo y con los puntos registrados de 1, 3, 5 y 7 días marcados. Si no cuadra con los outcomes registrados en esos días, decirlo y no publicarlo.
+
+### 3. Espera del escaneo (hoy 60 s en POPCAT)
+3.1 Mientras se escanea, enseñar el panel "What a checker sees" (holders, top 10 de CoinGecko, FDV, liquidez) en cuanto llegue el dato de mercado, junto a la lista de pasos.
+3.2 Buscador: cada resultado enseña liquidez o FDV, ordenados de mayor a menor liquidez, para distinguir el token real de las copias.
+3.3 Solo si es un cambio pequeño: lanzar a la vez el trazado de fondeadores (RPC) y las transferencias y trades (CoinGecko). Si toca demasiado, no hacerlo y dar el desglose de tiempos.
+
+### 4. Entrega
+4.1 SUBMISSION.md con un apartado por campo del formulario de Superteam Earn, en inglés: Link to Your Submission; Tweet Link; Public GitHub repository; Demo video; Project name and one-line pitch; What role does Coingecko API play in your project?; How does your project use Solana?; Team members' X handles; Any feedback on building with Coingecko API?; Anything Else? Partir de estos borradores y corregir lo que no sea exacto según el código:
+- Pitch: "Holder X-Ray: wallets aren't people. Paste a Solana token and see how many of its top holders are really one entity, with on-chain evidence for every link, backed by a pre-registered study of 250 launchpad tokens."
+- Coingecko: "Coingecko API is the data layer: 15 endpoints, 13 of them on-chain. top_holders with per-wallet PnL gives the 40 largest holders and shows which of them ever bought on a DEX. Wallet transfers and trades show how each wallet got its tokens and how an entity exits. megafilter defined the 250-token study cohort. OHLCV, holders_chart and token info give the price, liquidity and holder history behind the 1, 3, 5 and 7-day outcomes. Every call is server-side, cached and budgeted, and every screen is attributed."
+- Solana: "On-chain reads through Solana RPC. For every top-holder wallet we find the first transaction that funded it with SOL and who paid, following relay wallets up to two hops: that is the main evidence that links wallets into one entity. Address profiling keeps programs, pools and high-volume services from counting as people. Full holder lists from chain power Deep X-ray, a sampled estimate of how many smaller holders share a funder. /bags connects any Wallet Standard wallet read-only."
+4.2 README: las bases piden "two to four screenshots or GIFs". Dejar cuatro: la imagen de cabecera, reveal.gif, la ficha del token y el estudio.
+
+Cuando el usuario escriba "sube": desplegar fuera de 10:53–12:53 UTC, pasar el e2e en producción y lanzar el `npm run video` real.
+
+Informe final en español: respuesta de 1.4, si el gráfico de 2.3 cuadra, desglose de tiempos del escaneo y qué queda sin hacer.
+
+## Addendum 12-dic (b)
+
+Si ya se recibió una versión anterior de este addendum, esta la sustituye: no repetir lo que ya esté hecho. El motor y los tests registrados siguen congelados. Sigue en local: ni commit, ni push, ni despliegue hasta que el usuario escriba "sube". Sin temporizadores largos.
+
+### 1. Gráfico con los outcomes registrados (sustituye al 2.3, que no cuadraba)
+1.1 Gráfico "Share of tokens dead, by days since T0": eje X con los horizontes registrados (1, 3, 5 y 7 días), eje Y de 0 a 100 %. Tres líneas: base sintética según el motor registrado v1 (n = 42), resto de la cohorte (n = 208) y grupo de control (n = 30). Solo los outcomes registrados, es decir, los mismos números que las tablas de /report; nada de snapshots diarios. Cada punto lleva su porcentaje rotulado y n/N al pasar el ratón. Empieza en el día 0 con 0 % solo si la cohorte, por construcción, estaba viva en T0; si no, empieza en el día 1.
+1.2 Los horizontes que no han vencido no se dibujan: el eje llega hasta 7 y el hueco lleva la fecha en que vence. Mientras falte el de 7 días, el gráfico va rotulado "preliminary".
+1.3 Dónde: en /report, encima de la tabla "Deaths with and without a synthetic holder base"; y en la portada, dentro del bloque del estudio, debajo de las frases. Mismo componente en los dos sitios, legible en móvil, sin librerías nuevas.
+1.4 El gráfico no cambia ninguna cifra del estudio ni /api/study/results. Test: sus puntos salen de la misma fuente que las tablas y coinciden con /api/study/results.
+
+### 2. Recálculo horario (visto hoy en los logs de producción)
+2.1 Cada hora sale "study caches recomputed in ~15000 ms". Medir en local si durante ese recálculo se quedan esperando las peticiones web: lanzar peticiones a la portada y a una ficha mientras dura y dar la latencia.
+2.2 Si se quedan esperando: que no se recalcule cuando no ha cambiado ningún dato del que dependen esas cachés y que la web no esté nunca más de 1 s sin responder. El cambio más pequeño que lo consiga, sin tocar ninguna cifra. Después volver a pasar el ensayo de transición de horizonte (con y sin reinicio). Si toca demasiado, no hacerlo y decir qué haría falta.
+
+### 3. Vídeo, escena 3b (USOV)
+3.1 USOV ha seguido cayendo: el snapshot del 12-dic (00:07 UTC) da FDV $1,377, liquidez $787 y 115 holders. Fijar la escena en ese snapshot en lugar del del 11-dic.
+3.2 En lugar de "Two days later it was down 98%.": "55 hours later, the valuation was $1,377.", con la misma forma que la escena 3. Las horas van desde que la portada lo enseñó (9-dic 17:13 UTC) hasta ese snapshot; sacar las dos cifras de los datos, no escribirlas a mano. Rótulo final del gráfico: "12 Dec · FDV $1,377".
+3.3 Comprobar los fonemas de la frase nueva y que el corte para X sigue por debajo de 139 s. Ensayarlo con VIDEO_DRY_RUN=1, que además comprueba que el vídeo sigue saliendo con la portada nueva.
+
+### 4. README y docs
+4.1 Línea del vídeo: https://youtu.be/Rt02R7FIMuw, rotulado como corte preliminar con los resultados a 3 días; el 14-dic se cambia por el definitivo. Conservar el marcador <!-- VIDEO_URL -->. El mismo enlace en el apartado del vídeo de SUBMISSION.md.
+4.2 "The finding", caso UBF: dice "Two days after the scan" y "an FDV under $2,000 and about 50 holders". Poner lo mismo que el vídeo, con las cifras del snapshot ancla: 37 horas después del escaneo, FDV $1,532 y 52 holders.
+4.3 "The finding", caso USOV: añadir el snapshot del 12-dic (FDV $1,377 y 115 holders).
+4.4 "How this was built": añadir el autor, @rmendezz__ en X, con enlace.
+4.5 El número de endpoints (14, 12 on-chain) tiene que ser el mismo en todos los sitios donde aparezca: README, SUBMISSION.md, la web y el vídeo.
+4.6 docs/SPEC.md: quitar las líneas "Carpeta de trabajo: C:\Users\..." (ruta local).
+
+### 5. Prueba de clon limpio (criterio "Execution": un juez lo arranca desde el README)
+5.1 Repetir la prueba del juez con lo de hoy: en una carpeta temporal fuera del repo dejar exactamente lo que se va a subir, sin node_modules, sin .env y sin base de datos. Seguir el README al pie de la letra, con un .env creado desde .env.example (valores de las claves del .env del proyecto sin mostrarlos en pantalla). Arrancar, abrir la portada, /report y /method, y escanear un solo token, sin gastar más RPC que el de ese escaneo.
+5.2 Corregir en el README cada paso que falte o falle. Si alguna página falla o queda rota con la base vacía, que enseñe un estado vacío claro que explique que el estudio vive en la app pública y enlace a ella.
+5.3 Borrar la carpeta temporal entera al terminar y confirmarlo en el informe.
+
+### 6. Capturas para revisar antes de subir
+Copiar en video\out\review\ (fuera de cualquier commit): s12-home-study.png, s12-survival.png y s12-pop-ent.png. Capturas nuevas de la portada completa con el gráfico (escritorio y móvil), de /report con el gráfico y la tabla por launchpad, de la pantalla de escaneo con el panel "What a checker sees", del buscador con los resultados de "popcat" y el fotograma de la escena 3b del ensayo.
+
+Cuando el usuario escriba "sube": desplegar fuera de 10:53–12:53 UTC, pasar el e2e en producción y lanzar el `npm run video` real.
+
+Informe final en español: texto completo de cada apartado de SUBMISSION.md; latencia medida en 2.1 y qué se cambió; resultado de la prueba de clon limpio (pasos que faltaban, qué ve un juez con la base vacía y cuánto tarda); cuánto tiempo se sirve desde lo guardado un escaneo a demanda ya hecho y qué ve un visitante que abre un token ya escaneado; qué queda sin hacer.
+
+## Addendum 12-dic (c)
+
+He revisado el informe del (b) y las capturas de video\out\review\. El motor y los tests registrados siguen congelados. No uses temporizadores largos.
+
+### 1. Gráfico "Share of tokens dead" (portada y /report)
+1.1 Las etiquetas del día 1 ("40%" y "33%") se pisan con las líneas. Coloca cada etiqueta donde no toque ninguna línea ni otro punto (encima del punto en la serie de arriba, debajo en la de abajo), también con los puntos de 5 y 7 días.
+1.2 El texto del gráfico escala con el ancho: en escritorio sale mucho más grande que el de la página y en móvil apenas se lee. Que mida lo mismo que el texto pequeño de la página (12–13 px) en cualquier ancho, y nunca menos de 11 px en móvil.
+1.3 Nota del gráfico: añade que cada horizonte es una foto independiente (un token puede contar como muerto en un horizonte y no en el siguiente: el control pasa de 4/30 a 2/30 entre los días 3 y 5) y cuántos tokens de cada serie cumplían ya la definición en T0.
+
+### 2. Retorno mediano con y sin base sintética
+/api/study/results ya da, para cada horizonte, la mediana del retorno de los dos grupos de H3 (a 5 días en producción: base sintética −99,9 % [−100,0 %, −94,3 %], resto −34,6 % [−50,1 %, −18,0 %]), pero la web solo enseña las muertes.
+2.1 /report, tabla "Deaths with and without a synthetic holder base": añade a cada celda la mediana del retorno con su intervalo y cambia el título para que diga muertes y retorno. Es descriptivo, igual que las muertes: el test registrado de H3 sobre retornos sigue siendo solo a 7 días.
+2.2 Portada, frase preliminar: añade al final "Median return since T0: −99.9% against −35%.", con las cifras del último horizonte disponible.
+2.3 Sin cambiar ninguna cifra, la API ni la tarjeta OG. Test: las medianas pintadas coinciden con /api/study/results.
+
+### 3. Escaneos guardados
+3.1 Hoy una petición de escaneo sin forzar devuelve el informe guardado solo durante 6 h. Súbelo a 14 días: el visitante ve el informe al instante con su fecha, cuánto hace de ella y el enlace Rescan. Así un token ya escaneado no gasta RPC ni hace esperar 55 s.
+3.2 Confirma con un test que un Rescan o un escaneo a demanda de un token de la cohorte (por ejemplo UBF, USOV o ABR) no cambia lo que enseñan su ficha del estudio, la portada ni el vídeo: el escaneo base del 7-dic es fijo. Si hoy lo cambia, arréglalo: el reescaneo se guarda aparte y la ficha sigue enseñando el base, con un enlace al último.
+
+### 4. Ficha sin wallets enlazadas (POPCAT)
+El mapa de entidades ocupa unos 680 px casi vacíos. Ajusta su alto al contenido cuando no hay grupos enlazados.
+
+### 5. Ensayo general del paso a 7 días con el código nuevo
+Has cambiado cuándo y cómo se recalcula el estudio, y el 14-dic no puede fallar. En una copia de la base, mete el outcome de 7 días con los interruptores de ensayo y comprueba, sin reiniciar y tras reiniciar: /report pinta la tabla de 7 días, los tests registrados y la columna de 7 días por launchpad; la API da registered y final; la portada y la tarjeta OG pasan a la versión final; el gráfico dibuja el punto de 7 días y pierde "preliminary"; y VIDEO_DRY_RUN=1 genera la variante final del vídeo. Nada de este ensayo llega a producción.
+
+### 6. Subir
+Si todo pasa (tsc, eslint, tests, e2e local y el ensayo del punto 5), sube sin esperar a que te lo diga: ya estamos fuera de 10:53–12:53 UTC. Commit y push, e2e en producción y `npm run video` real. Deja en video\out\review\ capturas de producción: portada (escritorio y móvil), /report con el gráfico y la tabla, y la ficha de POPCAT. Si algo falla, no subas y dímelo.
+
+Informe final en español:
+- Qué has cambiado y el resultado del ensayo de 7 días.
+- Respuesta a 3.2: qué pasaba y qué pasa ahora con un Rescan de un token de la cohorte.
+- Hora del despliegue, resultado del e2e en producción y duraciones del vídeo.
+- Qué queda sin hacer.

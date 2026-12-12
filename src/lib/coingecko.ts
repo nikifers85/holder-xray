@@ -263,11 +263,6 @@ export const cg = {
       `${NET}/tokens/${mint}/trades/range?from=${from}&to=${to}&per_page=300${cursor ? `&cursor=${cursor}` : ""}`,
       TTL.forever, // a closed past window never changes
     ),
-  trades: (mint: string, period: "1d" | "7d" | "30d", cursor?: string) =>
-    cgGet<{ data: CgTrade[]; meta?: { next_cursor?: string | null } }>(
-      `${NET}/tokens/${mint}/trades?trading_period=${period}&per_page=300${cursor ? `&cursor=${cursor}` : ""}`,
-      TTL.tenMin,
-    ),
   walletTransfers: (wallet: string, mint: string, from: string, to: string) =>
     cgGet<{ data: CgTransfer[]; meta?: { next_cursor?: string | null } }>(
       `${NET}/wallets/${wallet}/transfers?token=${mint}&from=${from}&to=${to}&per_page=300`,

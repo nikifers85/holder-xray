@@ -1,7 +1,7 @@
 # Holder X-Ray — wallets aren't people
 
 **Live app:** https://holder-xray.up.railway.app · **Study:** https://holder-xray.up.railway.app/report ·
-**Method:** https://holder-xray.up.railway.app/method · **Demo video:** _link added on 14 Dec_ <!-- VIDEO_URL --> · **X thread:** https://x.com/rmendezz__/status/2130707379432153373
+**Method:** https://holder-xray.up.railway.app/method · **Demo video:** https://youtu.be/Rt02R7FIMuw (preliminary cut with the 3-day results; replaced by the final cut on 14 Dec) <!-- VIDEO_URL --> · **X thread:** https://x.com/rmendezz__/status/2130707379432153373
 
 ![Holder X-Ray: what a checker sees vs what X-Ray sees](docs/screens/og-token-sinp3F.png)
 
@@ -23,11 +23,12 @@ established tokens as a control):
 - Example, `$UBF` (`sinp3F…Yjxpump`): a holder checker sees **2,022 holders and a top 10 of 0.6%** with a
   $283M FDV. X-Ray sees **39 of 39 top wallets: one entity**, each funded with its first SOL between
   15:33:31 and 15:34:46 UTC on 9 Nov 2026 (75 seconds) through a separate relay wallet; none bought on a DEX.
-  Two days after the scan, CoinGecko reported an FDV under $2,000 and about 50 holders.
+  37 hours after the scan (CoinGecko daily snapshot, 9 Dec 2026 00:09 UTC), the FDV was $1,532 and it had 52 holders.
 - It happened again, with `$USOV` (`FBZjKf…Vtgppump`, also 39 of 39 top wallets in one entity). Scanned on
   7 Dec 2026 at an FDV of $98.9M. On 9 Dec this site's home page started showing it as *still live*
   (deploy `b4b2126`, 17:13 UTC), at the day's FDV of $141.6M; the 10 Dec snapshot had $173.1M. The 11 Dec snapshot
-  (00:02 UTC) had **$2.51M, down 98% in two days**. The home page now lists every token the row has shown,
+  (00:02 UTC) had **$2.51M, down 98% in two days**, and the 12 Dec snapshot (00:07 UTC) had **an FDV of $1,377 and
+  115 holders**. The home page now lists every token the row has shown,
   with its valuation then and now (CoinGecko daily snapshots).
 - Beyond the top 40 (*Deep X-ray*, a sample estimate, not part of the study): on `$USOV`
   (`FBZjKf…Vtgppump`), then still trading, a checker sees a top 10 of 0.8% with 2,716 holders; X-Ray sees 39 of 39 top
@@ -48,13 +49,11 @@ Links mean *probable common control*, not identity. Every link shows its evidenc
 |---|---|
 | ![Token page](docs/screens/token-sinp3F-1440.png) | ![Study](docs/screens/report-1440.png) |
 
-| Home | Mobile |
-|---|---|
-| ![Home](docs/screens/home-1440.png) | ![Token page at 390 px](docs/screens/token-sinp3F-390.png) |
+More screens (home, /bags, mobile at 390 px) are in [docs/screens](docs/screens).
 
 ## Run it locally (one command)
 
-Requirements: Node 22.13 or newer (tested on 22 and 24; Node 20 lacks the built-in `node:sqlite`) and a CoinGecko API key with the on-chain holder and wallet endpoints (Analyst plan or
+Requirements: Node 22.13 or newer (tested on 22, 24 and 26; Node 20 lacks the built-in `node:sqlite`) and a CoinGecko API key with the on-chain holder and wallet endpoints (Analyst plan or
 higher). Nothing else is needed.
 
 ```bash
@@ -63,6 +62,9 @@ cp .env.example .env        # then put your key in COINGECKO_API_KEY=
 npm run local               # installs, builds and starts on http://localhost:3000
 ```
 
+On a clean clone (tested 12 Dec 2026, Node 26) this takes about a minute: ~40 s for `npm install`, ~15 s to build.
+npm may print an `allow-scripts` notice for esbuild: the app builds and runs without it (it was skipped in that test).
+
 Open http://localhost:3000, paste any Solana token mint (or `/t/<mint>`) and the scan runs live (about
 30–90 s). Data lives in SQLite under `./.data` (set `DATA_DIR` to move it).
 
@@ -70,8 +72,9 @@ Open http://localhost:3000, paste any Solana token mint (or `/t/<mint>`) and the
   `getTransactionsForAddress` and is shown as **not available**; the other signals, the market data, the
   holder chart and /bags work. Add `HELIUS_API_KEY` (a free Helius key is enough) to enable S1 and Deep X-ray.
 - The study's background jobs (daily snapshots and baseline scans of the 280 study tokens) only run where
-  `RUN_JOBS=1` is set, i.e. in production. A local clone never spends your key on the study; /report shows
-  the study once a database with the study data is present.
+  `RUN_JOBS=1` is set, i.e. in production. A local clone never spends your key on the study: its database
+  starts empty, so the home ranking and /report say so and link to the live study at
+  [holder-xray.up.railway.app/report](https://holder-xray.up.railway.app/report). Scanning a token works the same.
 - Tests: `npm test` (engine rules, statistics, H2 flag). Lint and types: `npm run lint`, `npm run typecheck`.
 
 `.env.example`:
@@ -92,6 +95,7 @@ DATA_DIR=
 
 Every call is made by the server with the key; the browser never sees it. Responses are cached in SQLite
 with a TTL per endpoint and a call budget. Every screen, card and export shows "Data by Coingecko API".
+The code calls 14 endpoints, 12 of them on-chain:
 
 | Endpoint | What Holder X-Ray uses it for |
 |---|---|
@@ -105,6 +109,7 @@ with a TTL per endpoint and a call budget. Every screen, card and export shows "
 | `/onchain/networks/solana/tokens/{mint}` and `/info` | Price, FDV, liquidity, 24 h volume, holder count and CoinGecko's own top-10 figure ("what a checker sees") |
 | `/onchain/networks/solana/tokens/{mint}/pools`, `/trades/range` | Pool addresses (separated from people), launchpad, and launch-block buyers for **S3** |
 | `/onchain/search/pools` | The search box |
+| `/coins/markets`, `/coins/{id}` | **Study control group**: the 30 established Solana tokens (market-cap order, their Solana contract address) |
 
 ## How Solana is used
 
@@ -189,3 +194,5 @@ including a correction on 9 Dec: an inferred registry entry never changes the re
 Built from scratch during the hackathon, from 7 December 2026, with [Claude Code](https://claude.com/claude-code)
 (Anthropic's coding agent) working from a written specification (`docs/SPEC.md`) and a progress log
 (`docs/PROGRESS.md`). MIT licence.
+
+Author: [@rmendezz__ on X](https://x.com/rmendezz__).

@@ -157,7 +157,8 @@ function s3b(f) {
   return [
     { id: "s3b-a", text: "It happened again." },
     { id: "s3b-b", text: `On ${monthDay(c.shownAt)}, this site's home page showed a second token as still live, at ${usdMillions(c.fdvShown)}.`, pron: { live: "lˈaɪv" } },
-    { id: "s3b-c", text: `${cap(word(c.drop.days))} days later it was down ${c.drop.pct}%.` },
+    // Same form as scene 3 (12-dic (b) §3.2): hours from the home page showing it to the anchor snapshot.
+    { id: "s3b-c", text: `${c.drop.hours < 72 ? `${c.drop.hours} hours later` : `${Math.round(c.drop.hours / 24)} days later`}, the valuation was ${usdWords(c.drop.fdv)}.` },
   ];
 }
 /** Deaths rate of a {k, n} split. */
@@ -239,8 +240,8 @@ function v3b(f) {
       at: 0, type: "price", symbol: c.symbol, series: c.price,
       scan: c.scannedAt && c.fdvScan ? { at: c.scannedAt, label: `scanned ${shortDate(c.scannedAt)} · FDV ${usdM(c.fdvScan)}` } : null,
       shown: { at: c.shownAt, label: "shown on the home page as still live", value: `FDV ${usdM(c.fdvShown)}` },
-      drop: { at: c.drop.at, value: `${new Date(c.drop.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} · FDV ${usdM(c.drop.fdv)} · −${c.drop.pct}%` },
-      marks: { shown: ["s3b-b", "still live"], drop: ["s3b-c", "down"] },
+      drop: { at: c.drop.at, value: `${new Date(c.drop.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} · FDV ${usdM(c.drop.fdv)}` },
+      marks: { shown: ["s3b-b", "still live"], drop: ["s3b-c", "valuation"] },
     });
   }
   return out;

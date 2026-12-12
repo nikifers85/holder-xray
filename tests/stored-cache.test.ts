@@ -56,7 +56,7 @@ describe("stored caches", () => {
     const { db, sc } = await freshModules();
     put(db, "A", "2026-12-11", 1_000);
     const an1 = await import("@/lib/analysis");
-    an1.refreshStudyCaches();
+    await an1.refreshStudyCaches();
     const k0 = sc.snapshotFingerprint();
     expect(sc.readStored("study-v1", k0)).not.toBeNull();
     put(db, "A:outcome", "h5", 2_000);
@@ -72,4 +72,25 @@ describe("stored caches", () => {
     const sc2 = await import("@/lib/storedCache");
     expect(sc2.readStored("study-v1", k1)).not.toBeNull(); // recomputed under the new fingerprint and stored again
   });
+});
+
+describe("study refresh without a timer (12-dic (b) §2)", () => {
+  it("recomputes only when a stored row changes, including a row rewritten in place", async () => {
+    const { db } = await freshModules();
+    db.getDb().prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES ('A', '2026-12-11', 1000, '{}')").run();
+    const an = await import("@/lib/analysis");
+    const lines: string[] = [];
+    await an.refreshStudyCaches((s) => lines.push(s));
+    expect(lines.filter((l) => l.includes("recomputed"))).toHaveLength(1);
+    // Two hours later, no new data: nothing is recomputed.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 2 * 3600_000);
+    await an.refreshStudyCaches((s) => lines.push(s));
+    expect(lines.filter((l) => l.includes("recomputed"))).toHaveLength(1);
+    // A study row rewritten in place (taken_at unchanged) still triggers a recompute.
+    an.touchStudyData();
+    await an.refreshStudyCaches((s) => lines.push(s));
+    expect(lines.filter((l) => l.includes("recomputed"))).toHaveLength(2);
+    vi.useRealTimers();
+  }, 60_000);
 });

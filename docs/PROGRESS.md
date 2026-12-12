@@ -242,3 +242,78 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §6 una línea [budget] al pasar 50 % y 90 % del tope del día, con créditos de jobs, de visitantes y los anteriores
   al reparto (tabla credit_split; los jobs = llamadas dentro del tick). Tests: tests/final-jobs.test.ts (94 en total).
 - Despliegue 6e6c208 + 07772af (push 17:56 UTC): caída 17:57:19 (parada) – 17:57:36 (200), ~17 s; warm-up 211 ms.
+
+## 12-dic (Addendum 12-dic) — en local, SIN subir (esperar "sube"; no desplegar 10:53–12:53 UTC)
+- §1.1 Portada: cifras, listas y rankings del estudio salen de los escaneos base fijados (`studyListing()` en
+  listing.ts, cohorte + control desde `:baseline`), nunca de un escaneo a demanda. Pie: "280 study tokens scanned
+  (250 cohort + 30 control) · baseline scans finished 2026-12-08 00:56 UTC" (comprobado en la copia: 250 + 30, último
+  00:56:48). homeMints/scannedExamples usan la misma lista. Test tests/on-demand-isolation.test.ts (token nuevo +
+  reescaneo de un token del estudio: portada, rankings y computeStudy idénticos; control: con listReports cambiaría).
+- §1.2 Texto del escaneo: "reads the 40 largest holders".
+- §1.3 Ficha: una definición, la del estudio (carteras persona en el escaneo; fondeador encontrado = walletCoverage).
+  POPCAT: 32 de 36 en la línea, la tarjeta ("32 / 36 person wallets") y la frase resumen (la del motor, "28 of 32",
+  se reescribe en el payload; métricas del motor intactas). Desglose: 12 por wallet · 16 por exchange/servicio · 4
+  en el registro · 4 sin fondeador.
+- §1.4 4xLp…9Qdg está en data/services.json como "high-volume service (heuristic)" (regla de fan-out global, 4 tokens):
+  el motor v1.1/v1.2 la trata como servicio (no-persona, nunca une; fondeo que pasa por ella = servicio). Ahora se
+  dibuja como enlace débil solo de presentación (src/lib/registryLinks.ts, `registryLinks` en el payload, nunca entra
+  al motor). Test tests/registry-links.test.ts con la ficha real de POPCAT (tests/fixtures).
+- §2.1 /report "Survival by launchpad" (verdicts.survivalByLaunchpad; cohorte; N < 20 = insufficient sample).
+  Copia 11-dic: 1 d 85/250 (34 %), 3 d 130/250 (52 %); pump.fun 45/167 → 73/167, Meteora DBC 26/38 → 32/38, other 14/38 → 25/38.
+- §2.2 Portada: "{X} of 250 new launchpad tokens were dead after {h} days ({P}%)" + preliminar debajo.
+- §2.3 NO publicado: con los snapshots diarios (~00:05 UTC) y la misma definición salen 71 muertos a 1 d frente a 85
+  registrados (14 discrepancias, todas por precio: OHLCV a T0+1 d ≤ 10 % de T0 y el snapshot de 11 h antes aún no) y
+  129 frente a 130 a 3 d. Script ../hx-prodcopy/q2.mjs.
+- §3.1 El escaneo emite "checker" (holders, top 10, FDV, liquidez) tras la 1.ª llamada (0,8 s) y la pantalla lo pinta.
+- §3.2 Buscador: liquidez (suma de pools del resultado) o FDV; orden por liquidez.
+- §3.3 Trazado RPC y transferencias/trades CG en paralelo. POPCAT en frío (local, 12-dic 09:05 UTC): mercado 0,8 s,
+  holders 1 s, clasificar + índice 0,9 s, fase paralela 2,7 → 26,2 s (fondeo ~17 s, CG ~23 s; en serie ~40 s),
+  remitentes (kindForLink secuencial) 26,2 → 54,4 s = 28 s, total 54,4 s; 222 llamadas a Helius, 76 a CoinGecko.
+- §4 SUBMISSION.md por campos del formulario; quitado `cg.trades` (definido y sin uso): 14 endpoints, 12 on-chain
+  (lo calcula también el vídeo). README con 4 imágenes. e2e nuevo "Addendum 12-dic" (pasa en local contra la copia).
+- Pendiente al recibir "sube": commit + push fuera de 10:53–12:53 UTC, e2e en producción, `npm run video` real.
+
+## 12-dic (Addendum 12-dic (b)) — en local, SIN subir (esperar "sube"; no desplegar 10:53–12:53 UTC)
+- §1 Gráfico "Share of tokens dead, by days since T0" (src/components/DeathCurveChart.tsx, SVG propio sin librerías;
+  datos verdicts.deathCurve = los mismos horizontes de computeStudy que las tablas). Empieza en el día 1: a T0, 20/250
+  de la cohorte y 4/30 del control ya cumplían la definición de muerte (no vivos por construcción). Huecos con
+  "due {fecha}", "Preliminary" hasta 7 d. /report encima de "Deaths with and without…" y portada dentro del bloque.
+  Test vitest (on-demand-isolation) + e2e "Addendum 12-dic (b)" (puntos = /api/study/results).
+- §2 Recálculo horario: medido en local (copia t12) una petición esperó 18,06 s durante "recomputed in 18034 ms".
+  Cambio: (a) nunca se recalcula por tiempo, solo si cambia la huella de datos; las reescrituras in situ
+  (backfillEvidence, retraceVersionErrors, replaceRow) tocan la fila `study:rev` para cambiarla; (b) el cálculo es un
+  generador (mismo código y orden) que cede cada ~40 tokens / sección y el refresco lo drena en asíncrono con pausa =
+  duración del trozo; los lectores sirven el valor anterior mientras tanto. Cifras byte a byte idénticas al volcado
+  previo (hx-prodcopy/study-before.json). Peor espera medida tras el cambio: 0,30 s (208 muestras; trozo máx. ~370 ms;
+  el recálculo tarda ~32 s en vez de 15). Ensayo de paso a 5 d sin reinicio y con reinicio: OK (arranque 43 ms).
+- §3 Escena 3b anclada al snapshot 12-dic 00:07 UTC: "55 hours later, the valuation was $1,377." (horas desde
+  rowLiveSince 9-dic 17:13 UTC, FDV del snapshot), rótulo "12 Dec · FDV $1,377". Fonemas OK. Ensayo VIDEO_DRY_RUN=1
+  sobre copia tV (snapshots del 12-dic leídos de /api/snapshots públicos): demo 154,9 s, x-cut 126,4 s.
+- §4 README/SUBMISSION: vídeo https://youtu.be/Rt02R7FIMuw (corte preliminar, 3 días) manteniendo <!-- VIDEO_URL -->;
+  UBF "37 hours after the scan, FDV $1,532, 52 holders"; USOV + snapshot 12-dic ($1,377, 115 holders); autor
+  @rmendezz__; "14 endpoints, 12 on-chain" + fila /coins en la tabla. Quitadas las líneas de carpeta de SPEC.
+- §5 Clon limpio (carpeta temporal, solo ficheros de git, .env desde .env.example con las claves sin mostrar):
+  `npm run local` 53 s (install 37 s + build/arranque ~16 s), Node 26. /report ya tenía estado vacío; la portada
+  decía solo "No ranked tokens yet." → ahora explica y enlaza la app pública. Escaneo de POPCAT 55 s, 225 llamadas
+  Helius + 78 CoinGecko (+1 búsqueda). Hallazgo: la búsqueda "popcat" ponía primero un POPCAT falso ($213M de
+  "liquidez", $105 de volumen) → orden por volumen 24 h y la fila muestra "vol 24h · liq". Carpeta borrada.
+- §6 Capturas en video/out/review (s12-*.png copiadas; s12b-*: portada escritorio/móvil, /report gráfico +
+  launchpad, gráfico móvil, escaneo con panel checker y terminado, búsqueda popcat, fotograma escena 3b).
+- Pendiente al recibir "sube": commit + push fuera de 10:53–12:53 UTC, e2e en producción, `npm run video` real.
+
+## 12-dic (Addendum 12-dic (c))
+- §1 Gráfico rehecho: rejilla y líneas en SVG estirado (trazos sin escalar), textos y puntos en HTML: 12–13 px a
+  cualquier ancho. Etiquetas colocadas por candidatos (encima en la serie de arriba, debajo en la de abajo, a un lado
+  en la del medio) comprobando choque con líneas, puntos y otras etiquetas a 120 px y 780 px de ancho útil; test
+  tests/death-chart-labels.test.ts con las cifras de producción (1/3/5 d) y con 7 d. Fechas pendientes escalonadas.
+  Nota: cada horizonte es una foto independiente (ejemplo calculado de los datos: control 4/30 → 2/30 de 3 a 5 d en
+  producción) y muertos ya en T0 por serie (0 sintéticos, 18 del resto, 4 del control).
+- §2 /report: "Deaths and median return…", cada celda con mediana [IC 95 %]; portada: "Median return since T0: …".
+  OG y API sin cambios. e2e "Addendum 12-dic (c)" compara con /api/study/results.
+- §3 FRESH_MS = 14 días; cabecera "Scanned … · N h ago". El embed y el contexto de Deep X-ray leían el último
+  escaneo (un Rescan de un token de la cohorte los habría cambiado): ahora leen loadView (base fijado). Test en
+  tests/on-demand-isolation.test.ts (ficha, embed, Deep, portada, lecturas del vídeo, startScan → cached).
+- §4 Mapa de entidades sin entidades: alto 190 unidades (POPCAT 215 px en escritorio, antes ~680).
+- §5 Ensayo 7 días (copia t7 = tV + h5 + h7 copiados, HX_FAKE_NOW 14-dic 11:55): sin reiniciar y tras reiniciar,
+  API registered (5) + resumen, /report tabla 7 d + Holm + columna 7 d por launchpad, portada y OG finales, gráfico
+  con punto de 7 d y sin "Preliminary". Arranque tras reinicio 56 ms.

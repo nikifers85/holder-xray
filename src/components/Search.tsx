@@ -1,13 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { usd } from "@/lib/format";
 
 const isMint = (s: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s.trim());
 
 export function Search({ autoFocus = false }: { autoFocus?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<{ mint: string; symbol: string; name: string; liquidityUsd: number | null }[]>([]);
+  const [results, setResults] = useState<{ mint: string; symbol: string; name: string; liquidityUsd: number | null; fdvUsd?: number | null; volume24hUsd?: number }[]>([]);
   const [busy, setBusy] = useState(false);
 
   const searchable = !isMint(q) && q.trim().length >= 2;
@@ -53,7 +54,10 @@ export function Search({ autoFocus = false }: { autoFocus?: boolean }) {
               <button type="button" onClick={() => router.push(`/t/${r.mint}`)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-line">
                 <span className="font-semibold">{r.symbol}</span>
                 <span className="truncate text-sm text-mute">{r.name}</span>
-                <span className="ml-auto num text-xs text-mute">{r.mint.slice(0, 4)}…{r.mint.slice(-4)}</span>
+                <span className="ml-auto shrink-0 num text-xs text-text/85" title="CoinGecko, pools in the search results">
+                  {r.volume24hUsd !== undefined ? `vol 24h ${usd(r.volume24hUsd)} · ` : ""}{r.liquidityUsd !== null ? `liq ${usd(r.liquidityUsd)}` : r.fdvUsd != null ? `FDV ${usd(r.fdvUsd)}` : "liq unknown"}
+                </span>
+                <span className="shrink-0 num text-xs text-mute">{r.mint.slice(0, 4)}…{r.mint.slice(-4)}</span>
               </button>
             </li>
           ))}

@@ -65,6 +65,7 @@ export function backfillEvidence(): number {
     if (r.evidence) continue;
     r.evidence = evidenceFromCache(r);
     d.prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = 't0'").run(JSON.stringify(r), row.mint);
+    touchStudyData();
     n++;
   }
   const reps = d.prepare("SELECT mint, json FROM reports").all() as { mint: string; json: string }[];
@@ -107,6 +108,7 @@ export async function retraceVersionErrors(log: (s: string) => void, budgetOk: (
     r.groups = buildLinkGroups(factsFromReport(r));
     if (r.evidence) r.evidence.check = `${r.evidence.check || ""}; retraced ${fixed} wallets (tx version fix)`;
     d.prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = 't0'").run(JSON.stringify(r), row.mint);
+    touchStudyData();
     const cur = loadReport(r.mint);
     if (cur && cur.generatedAt === r.generatedAt) d.prepare("UPDATE reports SET json = ? WHERE mint = ?").run(JSON.stringify(r), r.mint);
     log(`retraced ${fixed}/${bad.length} wallets in ${r.mint}`);
@@ -151,6 +153,14 @@ function putRow(key: string, day: string, value: unknown) {
 }
 function replaceRow(key: string, day: string, value: unknown) {
   getDb().prepare("UPDATE snapshots SET json = ? WHERE mint = ? AND day = ?").run(JSON.stringify(value), key, day);
+  touchStudyData();
+}
+/**
+ * A stored study row was rewritten in place (its taken_at does not move): bump the marker row so the data fingerprint
+ * changes and the study caches are recomputed (they are no longer recomputed on a timer, 12-dic (b) §2).
+ */
+export function touchStudyData() {
+  getDb().prepare("INSERT INTO snapshots (mint, day, taken_at, json) VALUES ('study:rev', 'rev', ?, '{}') ON CONFLICT(mint, day) DO UPDATE SET taken_at = excluded.taken_at").run(Date.now());
 }
 function getRow<T>(key: string, day: string): T | null {
   const r = getDb().prepare("SELECT json FROM snapshots WHERE mint = ? AND day = ?").get(key, day) as { json: string } | undefined;
@@ -439,14 +449,52 @@ export function dryRunSource(): number | null {
 }
 
 export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
+  return drain(tokenRowsSteps(engine));
+}
+
+// The study computation as generators (Addendum 12-dic (b) §2): the same code in the same order, with a `yield` every
+// few hundred milliseconds of work. drain() runs one to the end at once (same result as before); drainAsync() gives the
+// event loop back at every yield for as long as the slice took, so the background refresh never holds a web request for more than a moment.
+type Steps<T> = Generator<void, T, unknown>;
+export function drain<T>(g: Steps<T>): T {
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
+}
+export async function drainAsync<T>(g: Steps<T>, slices?: { max: number; n: number }): Promise<T> {
+  for (;;) {
+    const t = Date.now();
+    const r = g.next();
+    const d = Date.now() - t;
+    if (slices) { slices.max = Math.max(slices.max, d); slices.n++; }
+    if (r.done) return r.value;
+    // Pause as long as the slice took (at most half the CPU): waiting requests run in between.
+    await new Promise<void>((res) => setTimeout(res, Math.max(5, d)));
+  }
+}
+const CHUNK = 40;
+
+function* tokenRowsSteps(engine: EngineVersion = "v1"): Steps<TokenRow[]> {
   const file = loadCohortFile();
   if (!file) return [];
   const t0 = Date.parse(file.t0);
   const entries = [...file.cohort, ...file.control];
-  const reports = new Map(entries.map((e) => [e.mint, baselineReport(e.mint)] as const));
+  const reports = new Map<string, Report | null>();
+  for (let i = 0; i < entries.length; i++) {
+    reports.set(entries[i].mint, baselineReport(entries[i].mint));
+    if (i % CHUNK === CHUNK - 1) yield;
+  }
   const fam = tokenFamilies([...reports.values()].filter((r): r is Report => !!r), t0);
+  yield;
   const dry = dryRunSource();
-  return entries.map((e: CohortEntry) => {
+  const out: TokenRow[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    out.push(rowFor(entries[i]));
+    if (i % CHUNK === CHUNK - 1) yield;
+  }
+  return out;
+  function rowFor(e: CohortEntry): TokenRow {
     const r = reports.get(e.mint) || null;
     const ex = r ? exposureAsOf(r, t0, engine) : null;
     const cov = r ? walletCoverage(r) : null;
@@ -483,7 +531,7 @@ export function tokenRows(engine: EngineVersion = "v1"): TokenRow[] {
       bigSpread: ex ? ex.entities.some((x) => x.pct >= 10 && x.members.length >= 3) : null,
       ret, dead, h2Flag, ret48to7,
     };
-  });
+  }
 }
 
 /** Price at T0+48h (hourly close), for H2's outcome window. */
@@ -581,7 +629,7 @@ function familyRows(rows: Row[]): Row[] {
 }
 
 /** Cluster bootstrap (families resampled with replacement) of the H1–H3 effect sizes, 95 % percentile CI. */
-function clusterBootstrap(rows: Row[], reps = 2000, seed = 20261207) {
+function* clusterBootstrapSteps(rows: Row[], reps = 2000, seed = 20261207) {
   const fams = new Map<string, Row[]>();
   for (const r of rows) fams.set(r.family || r.mint, [...(fams.get(r.family || r.mint) || []), r]);
   const groups = [...fams.values()];
@@ -599,6 +647,7 @@ function clusterBootstrap(rows: Row[], reps = 2000, seed = 20261207) {
     const fl = k.filter((r) => r.synthetic), nf = k.filter((r) => !r.synthetic);
     if (fl.length && nf.length) stats.h3deathDiff.push(fl.filter((r) => r.dead.d7).length / fl.length - nf.filter((r) => r.dead.d7).length / nf.length);
     stats.h3retDiff.push(diffMed(fl.map((r) => r.ret.d7).filter((x): x is number => x !== null), nf.map((r) => r.ret.d7).filter((x): x is number => x !== null)));
+    if (i % 250 === 249) yield;
   }
   const ci = (xs: number[]) => {
     const v = xs.filter(Number.isFinite).sort((a, b) => a - b);
@@ -610,8 +659,12 @@ function clusterBootstrap(rows: Row[], reps = 2000, seed = 20261207) {
 export const LAUNCHPAD_MIN_N = 20;
 
 export function computeStudy(engineVersion: EngineVersion = "v1") {
+  return drain(computeStudySteps(engineVersion));
+}
+
+function* computeStudySteps(engineVersion: EngineVersion = "v1") {
   const file = loadCohortFile();
-  const rows = tokenRows(engineVersion);
+  const rows = yield* tokenRowsSteps(engineVersion);
   const cohort = rows.filter((r) => r.group === "cohort");
   const control = rows.filter((r) => r.group === "control");
   const scanned = cohort.filter((r) => r.hidden !== null);
@@ -623,26 +676,35 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
   // Tie-safe groups of hidden concentration (Addendum 10-dic §1.1): ties never split, so all tokens with no hidden
   // concentration form one group. Descriptive; the registered Fisher test keeps its rank quintiles (PREREG §4).
   const hGroups = valueGroups(scanned, (r) => r.hidden!, 5, "G");
-  const byHorizon = HORIZONS.map((h) => {
+  function* horizonSteps(h: number) {
     const k = `d${h}`;
     const groups = hGroups.map((g) => {
       const deadKnown = g.rows.filter((r) => r.dead[k] !== null);
       return { label: g.label, n: g.rows.length, valueRange: g.range, medianReturn: bootstrapMedian(g.rows.map((r) => r.ret[k]).filter((x): x is number => x !== null)), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
     });
+    yield;
     const quintRows = [1, 2, 3, 4, 5].map((qq) => {
       const rs = sorted.filter((r) => quint.get(r.mint) === qq);
       const rets = rs.map((r) => r.ret[k]).filter((x): x is number => x !== null);
       const deadKnown = rs.filter((r) => r.dead[k] !== null);
       return { quintile: qq, n: rs.length, hiddenRange: rs.length ? [rs[0].hidden!, rs[rs.length - 1].hidden!] : null, medianReturn: bootstrapMedian(rets), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
     });
+    yield;
     const bySyn = [true, false].map((flag) => {
       const rs = scanned.filter((r) => r.synthetic === flag);
       const deadKnown = rs.filter((r) => r.dead[k] !== null);
       return { synthetic: flag, n: rs.length, medianReturn: bootstrapMedian(rs.map((r) => r.ret[k]).filter((x): x is number => x !== null)), deaths: deadKnown.filter((r) => r.dead[k]).length, deathN: deadKnown.length };
     });
+    yield;
     const ctl = control.map((r) => r.ret[k]).filter((x): x is number => x !== null);
     return { h, ready: rows.some((r) => r.dead[k] !== null), quintiles: quintRows, groups, synthetic: bySyn, control: { medianReturn: bootstrapMedian(ctl), deaths: control.filter((r) => r.dead[k]).length, n: control.filter((r) => r.dead[k] !== null).length } };
-  });
+  }
+  type HorizonValue = ReturnType<typeof horizonSteps> extends Generator<void, infer V, unknown> ? V : never;
+  const byHorizon: HorizonValue[] = [];
+  for (const h of HORIZONS) {
+    byHorizon.push(yield* horizonSteps(h));
+    yield;
+  }
 
   const pads = [...new Set(cohort.map((r) => r.launchpad))].map((p) => {
     const all = cohort.filter((r) => r.launchpad === p);
@@ -661,6 +723,18 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
   const famSizes = new Map<string, number>();
   for (const r of scanned) if (r.family) famSizes.set(r.family, (famSizes.get(r.family) || 0) + 1);
   const sizes = [...famSizes.values()].sort((a, b) => b - a);
+  yield;
+  const tests = registeredTests(scanned);
+  yield;
+  const testsCoverage50 = registeredTests(covered);
+  yield;
+  const h3 = h3Tests(scanned);
+  const h3Coverage50 = h3Tests(covered);
+  yield;
+  const famRegistered = registeredTests(famRows);
+  const famH3 = h3Tests(famRows);
+  yield;
+  const cluster = yield* clusterBootstrapSteps(scanned);
 
   return {
     t0: file?.t0 ?? null,
@@ -683,13 +757,13 @@ export function computeStudy(engineVersion: EngineVersion = "v1") {
       sizes,
     },
     horizons: byHorizon,
-    tests: registeredTests(scanned),
-    testsCoverage50: registeredTests(covered),
-    h3: h3Tests(scanned),
-    h3Coverage50: h3Tests(covered),
+    tests,
+    testsCoverage50,
+    h3,
+    h3Coverage50,
     robustness: {
-      familyLevel: { registered: registeredTests(famRows), h3: h3Tests(famRows), n: famRows.length },
-      clusterBootstrap: clusterBootstrap(scanned),
+      familyLevel: { registered: famRegistered, h3: famH3, n: famRows.length },
+      clusterBootstrap: cluster,
     },
     rows,
   };
@@ -706,6 +780,9 @@ type StudyCaches = {
   study: Map<EngineVersion, { at: number; key: string; value: StudyValue }>;
   exploratory: { at: number; key: string; value: ReturnType<typeof computeExploratory> } | null;
   key: string;
+  /** Last time the refresher looked at the data (jobs tick); readers trust the cache while it keeps looking. */
+  checkedAt?: number;
+  refreshing?: boolean;
 };
 function caches(): StudyCaches {
   const g = globalThis as unknown as { __hxStudyCaches?: StudyCaches };
@@ -716,8 +793,14 @@ function caches(): StudyCaches {
 export function studyDataKey(): string {
   return snapshotFingerprint();
 }
-/** Readers recompute inline only if the tick has not refreshed for this long (tick stopped or jobs off). */
+/**
+ * Readers serve the cached value while the refresher keeps checking the data (it recomputes in the background when the
+ * data changes). They recompute inline only without a value, or when the cache is out of date and no refresher has
+ * looked for this long (jobs off, e.g. a local clone).
+ */
 const READER_MAX_AGE_MS = 2 * 60 * 60_000;
+const fresh = (c: { at: number; key: string } | null | undefined) =>
+  !!c && (c.key === studyDataKey() || Date.now() - Math.max(c.at, caches().checkedAt ?? 0) < READER_MAX_AGE_MS);
 
 /**
  * computeStudy() takes seconds (it re-runs the engine on every baseline report), so requests never wait
@@ -748,7 +831,7 @@ function warmAll() {
 export function cachedStudy(engine: EngineVersion = "v1") {
   warmAll();
   const c = caches().study.get(engine);
-  if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
+  if (c && fresh(c)) return c.value;
   const key = studyDataKey();
   const value = computeStudy(engine);
   const entry = { at: Date.now(), key, value };
@@ -757,23 +840,38 @@ export function cachedStudy(engine: EngineVersion = "v1") {
   return value;
 }
 
-/** Recompute study + exploratory when new stored rows arrived, or at least hourly. Called by the jobs tick. */
-export function refreshStudyCaches(log: (s: string) => void = () => {}): void {
+/**
+ * Recompute study + exploratory when the stored data changed (its fingerprint), never on a timer (Addendum 12-dic (b)
+ * §2: the hourly recompute held web requests for ~15 s). Called by the jobs tick. The work runs in slices that give the
+ * event loop back (drainAsync), so pages keep being served from the previous values while it runs; the new values
+ * replace them at the end. One refresh at a time.
+ */
+export async function refreshStudyCaches(log: (s: string) => void = () => {}): Promise<void> {
   warmAll();
   const C = caches();
+  C.checkedAt = Date.now();
   const key = studyDataKey();
-  const oldest = Math.min(...(["v1", "v1.1", "v1.2"] as EngineVersion[]).map((e) => C.study.get(e)?.at ?? 0), C.exploratory?.at ?? 0);
-  if (key === C.key && Date.now() - oldest < 60 * 60_000) return;
+  if (key === C.key || C.refreshing) return;
+  C.refreshing = true;
   const t = Date.now();
-  for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) {
-    const entry = { at: Date.now(), key, value: computeStudy(e) };
-    C.study.set(e, entry);
-    writeStored(`study-${e}`, key, entry.value);
+  const slices = { max: 0, n: 0 };
+  try {
+    const study = new Map<EngineVersion, StudyValue>();
+    for (const e of ["v1", "v1.1", "v1.2"] as EngineVersion[]) study.set(e, await drainAsync(computeStudySteps(e), slices));
+    const ex = await drainAsync(exploratorySteps(), slices);
+    // Rows that arrived during the refresh are picked up by the next one (the key read before computing is kept).
+    for (const [e, value] of study) {
+      C.study.set(e, { at: Date.now(), key, value });
+      writeStored(`study-${e}`, key, value);
+    }
+    C.exploratory = { at: Date.now(), key, value: ex };
+    writeStored("exploratory", key, ex);
+    C.key = key;
+    C.checkedAt = Date.now();
+    log(`study caches recomputed in ${Date.now() - t} ms (${slices.n} slices, longest ${slices.max} ms)`);
+  } finally {
+    C.refreshing = false;
   }
-  C.exploratory = { at: Date.now(), key, value: computeExploratory() };
-  writeStored("exploratory", key, C.exploratory.value);
-  C.key = key;
-  log(`study caches recomputed in ${Date.now() - t} ms`);
 }
 
 // ---- Exploratory plan (docs/EXPLORATORY.md, 2026-12-08, written after the 1-day results) ----
@@ -823,12 +921,21 @@ export function noDexBuyShare(report: Report): number | null {
 }
 
 export function computeExploratory() {
-  const v1 = tokenRows("v1").filter((r) => r.group === "cohort" && r.scanned);
-  const v12 = new Map(tokenRows("v1.2").map((r) => [r.mint, r]));
-  const rows = v1.map((r) => {
+  return drain(exploratorySteps());
+}
+
+function* exploratorySteps() {
+  const v1 = (yield* tokenRowsSteps("v1")).filter((r) => r.group === "cohort" && r.scanned);
+  const v12 = new Map((yield* tokenRowsSteps("v1.2")).map((r) => [r.mint, r]));
+  const withRep = (r: TokenRow) => {
     const rep = baselineReport(r.mint);
     return { ...r, uniform: uniformBalances(r.mint, rep), noBuyShare: rep ? noDexBuyShare(rep) : null, synthetic12: v12.get(r.mint)?.synthetic ?? null };
-  });
+  };
+  const rows: ReturnType<typeof withRep>[] = [];
+  for (let i = 0; i < v1.length; i++) {
+    rows.push(withRep(v1[i]));
+    if (i % CHUNK === CHUNK - 1) yield;
+  }
   const dead = (rs: typeof rows, h = 7) => ({ deaths: rs.filter((r) => r.dead[`d${h}`]).length, known: rs.filter((r) => r.dead[`d${h}`] !== null).length, n: rs.length });
   const ready = rows.some((r) => r.dead.d7 !== null);
   const descr = (groups: { label: string; rows: typeof rows; stat: number | null }[]) =>
@@ -857,6 +964,7 @@ export function computeExploratory() {
   const s4 = e4rows.filter((r) => r.synthetic12), n4 = e4rows.filter((r) => !r.synthetic12);
   const e4a = fisher2(dead(s4).deaths, dead(s4).known, dead(n4).deaths, dead(n4).known);
   const e4b = mw2(r7(s4), r7(n4));
+  yield;
   const raw = [e1a.p, e1b, e2a, e2b.p, e3a.p, e3b, e4a, e4b.p];
   const adj = ready ? holm(raw.map((p) => (Number.isFinite(p) ? p : 1))) : raw.map(() => NaN);
   const t = (id: string, label: string, p: number, i: number, extra: Record<string, unknown> = {}) => ({ id, label, p: ready ? p : NaN, pHolm: adj[i], ...extra });
@@ -884,7 +992,7 @@ export function cachedExploratory() {
   const C = caches();
   warmAll();
   const c = C.exploratory;
-  if (c && (Date.now() - c.at < READER_MAX_AGE_MS || c.key === studyDataKey())) return c.value;
+  if (c && fresh(c)) return c.value;
   const key = studyDataKey();
   C.exploratory = { at: Date.now(), key, value: computeExploratory() };
   writeStored("exploratory", key, C.exploratory.value);

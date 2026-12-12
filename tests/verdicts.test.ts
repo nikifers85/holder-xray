@@ -51,3 +51,21 @@ describe("deepLine", () => {
     expect(deepRange({ ...res, estimate: null })).toBeNull();
   });
 });
+
+describe("survival by launchpad (Addendum 12-dic §2)", () => {
+  const row = (launchpad: string, d1: boolean | null, d3: boolean | null, group = "cohort") => ({ group, launchpad, dead: { d1, d3, d5: null, d7: null } });
+  const rows = [
+    ...Array.from({ length: 20 }, (_, i) => row("pump.fun", i < 5, i < 10)),
+    ...Array.from({ length: 3 }, (_, i) => row("Bags", i < 1, i < 2)),
+    row("control", true, true, "control"),
+  ];
+  it("counts deaths per horizon, flags small launchpads and leaves the control group out", async () => {
+    const { survivalByLaunchpad, deadLine } = await import("@/lib/verdicts");
+    const s = survivalByLaunchpad(rows);
+    expect(s.pads.map((p) => [p.launchpad, p.n, p.enough])).toEqual([["pump.fun", 20, true], ["Bags", 3, false]]);
+    expect(s.pads[0].byH[1]).toEqual({ deaths: 5, known: 20 });
+    expect(s.pads[0].byH[5]).toBeNull();
+    expect(s.all.byH[3]).toEqual({ deaths: 12, known: 23 });
+    expect(deadLine(rows)).toEqual({ h: 3, deaths: 12, n: 23, pct: 52 });
+  });
+});

@@ -8,7 +8,7 @@ import { DEEP_PAUSED_TEXT, deepAffordable } from "./budget";
 import { sinceScan } from "./since";
 import { isOnCurve } from "./base58";
 import { allHoldersFromChain, rpcMode } from "./solana";
-import { evaluate, loadReport, traceFunding } from "./scan";
+import { evaluate, loadReport, loadView, traceFunding } from "./scan";
 import { isService } from "./engine/v11";
 import { holderAxis } from "./payload";
 import { rng } from "./stats";
@@ -71,7 +71,8 @@ const running = new Set<string>();
  * study's death rule against the scan (liquidity < $5k, 24 h volume < $1k, or price <= 10 % of scan price).
  */
 export function deepContext(mint: string, res: DeepResult | null) {
-  const r = loadReport(mint);
+  // The scan the token page shows: a study token's pinned baseline, else the latest scan (12-dic (c) §3.2).
+  const r = loadView(mint)?.report ?? null;
   if (!r) return null;
   const now = sinceScan(r, [])?.now ?? null;
   const p0 = r.market.priceUsd;

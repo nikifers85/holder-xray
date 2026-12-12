@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Search } from "@/components/Search";
 import { Attribution } from "@/components/Attribution";
-import { listReports, type ListedReport } from "@/lib/listing";
+import { studyListing, type ListedReport } from "@/lib/listing";
 import { loadCohortFile } from "@/lib/study";
 import { operators } from "@/lib/operators";
 import { evaluate, loadView } from "@/lib/scan";
 import { holderAxis } from "@/lib/payload";
 import { entitiesOnTheMove, sinceScan, type EntitySince } from "@/lib/since";
 import { baselineReport, cachedExploratory, cachedStudy } from "@/lib/analysis";
-import { preliminarySentence, summarySentence } from "@/lib/verdicts";
+import { deadLine, deathCurve, medianReturns, preliminarySentence, summarySentence } from "@/lib/verdicts";
+import { DeathCurveChart } from "@/components/DeathCurveChart";
 import { DRY_RUN_MARK, STUDY_DRY_RUN } from "@/lib/dryRun";
 import { dayRange, fdvUsd, short, usd } from "@/lib/format";
 import { bestLiveExample, deepContext, deepResult, stillLiveHistory } from "@/lib/deep";
@@ -29,11 +30,12 @@ const TABS = [
 export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: tabIn } = await searchParams;
   const tab = TABS.some((t) => t.id === tabIn) ? tabIn! : "independent";
-  const rows = listReports();
-  // Rankings: study cohort only (never the control group), engine v1.2 entities.
+  // Study figures, lists and rankings: pinned baseline scans of the frozen study tokens only (Addendum 12-dic §1.1);
+  // an on-demand scan never enters them. Rankings: cohort only (never the control group), engine v1.2 entities.
+  const study = studyListing();
+  const rows = study.rows;
   const list = homeRanking(rows, tab as HomeTab);
   const ops = operators().slice(0, 6);
-  const updated = rows.length ? Math.max(...rows.map((r) => r.generatedAt)) : null;
   const symCount = new Map<string, number>();
   for (const r of rows) symCount.set(r.symbol.toUpperCase(), (symCount.get(r.symbol.toUpperCase()) || 0) + 1);
   const cohort = loadCohortFile();
@@ -60,7 +62,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         {cohortRows.length > 0 && <StudyFigure rows={cohortRows} t0={cohort?.t0 ?? null} />}
         {rows.length > 0 && (
           <p className="mt-6 text-sm text-mute">
-            {rows.length} tokens scanned · last scan {utc(updated)}. Linked means probable common control, not identity.
+            {study.cohort + study.control} study tokens scanned ({study.cohort} cohort + {study.control} control) · baseline scans finished {utc(study.finishedAt)}. Linked means probable common control, not identity.
           </p>
         )}
       </section>
@@ -89,7 +91,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
             : "Share of the 40 largest person wallets that sit in a linked group (engine v1.2: shared first-SOL funding through relays, one funder creating new wallets within 24 h, or two independent signals; never an exchange or service)."}
         </p>
         {list.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-line bg-panel p-6 text-mute">No ranked tokens yet.</p>
+          <p role="status" data-empty-study className="mt-6 rounded-xl border border-line bg-panel p-6 text-[15px] text-mute">
+            No ranked tokens yet. This copy of the app has no study data: the study runs only in the public app, where its
+            jobs scan the 280 study tokens every day. See the ranking and the study at{" "}
+            <a className="text-text underline" href="https://holder-xray.up.railway.app/">holder-xray.up.railway.app</a>. Any token
+            pasted above is scanned live here.
+          </p>
         ) : (
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((r) => <TokenCard key={r.mint} r={r} dup={(symCount.get(r.symbol.toUpperCase()) || 0) > 1} />)}
@@ -290,18 +297,26 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
   const synth = rows.filter((r) => r.synthetic).length;
   const final = t0 ? summarySentence(cachedStudy("v1"), cachedExploratory()) : null;
   const prelim = t0 && !final ? preliminarySentence(cachedStudy("v1"), cachedStudy("v1.2")) : null;
+  // Median return of the same two groups at the same horizon, appended on the page only (12-dic (c) §2.2; the OG card keeps its text).
+  const prelimRet = prelim ? medianReturns(cachedStudy("v1"), prelim.h) : null;
+  // First line (Addendum 12-dic §2.2): deaths in the whole cohort at the latest horizon, published definition.
+  const dl = t0 ? deadLine(cachedStudy("v1").rows) : null;
+  // The registered outcomes as a chart (12-dic (b) §1), under the sentences; same component as /report.
+  const cf = t0 ? loadCohortFile() : null;
+  const curve = t0 ? deathCurve(cachedStudy("v1"), t0, cf ? [...cf.cohort, ...cf.control] : null) : null;
   return (
-    <div className="mt-8 rounded-2xl border border-line bg-panel2 p-5">
+    <div className="mt-8 rounded-2xl border border-line bg-panel2 p-3 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-lg font-semibold">
-          The study: <span className="text-hidden">{synth} of {rows.length}</span> new launchpad tokens have a synthetic holder base
-        </p>
+        {dl ? (
+          <p className="text-lg font-semibold" data-study-line="dead">
+            The study: <span className="text-hidden">{dl.deaths} of {dl.n}</span> new launchpad tokens were{" "}
+            <Link href="/report#death" className="underline decoration-dotted hover:text-ray">dead</Link> after {dl.h} day{dl.h > 1 ? "s" : ""} ({dl.pct}%)
+          </p>
+        ) : (
+          <p className="text-lg font-semibold">The study</p>
+        )}
         <Link href="/report" className="text-[15px] text-ray underline">Live report</Link>
       </div>
-      <p className="mt-1 text-[15px] text-mute">
-        Tokens by share of their 40 largest person wallets that are linked (engine v1.2; cohort frozen {t0 ? t0.slice(0, 16).replace("T", " ") + " UTC" : ""}).
-        Synthetic = one entity holds 20 or more of the 40.
-      </p>
       {final && (
         <p className="mt-3 rounded-lg border border-(--color-hidden)/50 px-3 py-2 text-[15px]">
           {final} <Link href="/report#results" className="underline hover:text-ray">Results</Link>
@@ -312,9 +327,18 @@ function StudyFigure({ rows, t0 }: { rows: ListedReport[]; t0: string | null }) 
           <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs uppercase tracking-wider text-hidden">Preliminary · {prelim.h}-day</span>
           {STUDY_DRY_RUN && <b className="mr-2 text-warn">{DRY_RUN_MARK}</b>}
           {prelim.before}<Link href="/report#death" className="underline decoration-dotted hover:text-ray">dead</Link>{prelim.after}{" "}
+          {prelimRet && <span data-median-return>{prelimRet.text} </span>}
           <Link href="/report" className="underline hover:text-ray">Report</Link>
         </p>
       )}
+      {curve && curve.series.some((x) => x.points.length) && <DeathCurveChart curve={curve} className="mt-4 bg-panel2" />}
+      <p className="mt-4 font-semibold">
+        <span className="text-hidden">{synth} of {rows.length}</span> have a synthetic holder base
+      </p>
+      <p className="mt-1 text-[15px] text-mute">
+        Tokens by share of their 40 largest person wallets that are linked (engine v1.2; cohort frozen {t0 ? t0.slice(0, 16).replace("T", " ") + " UTC" : ""}).
+        Synthetic = one entity holds 20 or more of the 40.
+      </p>
       <div className="mt-4 space-y-1.5" role="table" aria-label="Tokens by linked wallet share">
         {buckets.map((b) => (
           <div key={b.label} role="row" className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-[15px]">

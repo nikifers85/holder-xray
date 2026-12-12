@@ -33,6 +33,8 @@ interface ApiReport {
   entities: Entity[];
   units: { id: string; members: string[]; pct: number; isEntity: boolean }[];
   groupsUsed: LinkGroup[];
+  /** Weak links drawn but never merged (12-dic §1.4): a registry wallet in the top holders paid another's first SOL. */
+  registryLinks?: LinkGroup[];
   metrics: Metrics;
   summary: { sentences: string[] };
   axis: {
@@ -42,7 +44,7 @@ interface ApiReport {
   operators?: Record<string, { id: string; otherTokens: number }>;
   engine?: "v1" | "v1.1" | "v1.2";
   arrivals?: Record<string, { wallets: number; noDexBuys: number; byTransfer: number; senders: number; senderIsOwnFunder: number }>;
-  coverageEngine?: { total: number; traced: number; unknown: number; service: number; nonPerson: number };
+  coverageEngine?: { total: number; found: number; coverage: number; traced: number; unknown: number; service: number; nonPerson: number };
   corroboration?: Record<string, { sameBalance: number; balance: number }>;
   since?: SinceScan | null;
   annotations?: { address: string; label: string; holders: number }[];
@@ -176,29 +178,65 @@ function Skeleton() {
   );
 }
 
+type CheckerData = { symbol: string; name: string; holders: number | null; top10Pct: number | null; fdvUsd: number | null; liquidityUsd: number | null };
+
 function Progress({ steps, mint }: { steps: { step: string; detail: string }[]; mint: string }) {
   const order = ["market", "holders", "classify", "index-check", "funding", "transfers", "counterparties", "launch", "engine", "done"];
+  // "checker" carries the market numbers, not a step of its own.
+  const real = steps.filter((s) => s.step !== "checker");
   const last = new Map<string, string>();
-  for (const s of steps) last.set(s.step, s.detail);
-  const current = steps.at(-1)?.step;
+  for (const s of real) last.set(s.step, s.detail);
+  const current = real.at(-1)?.step;
+  // First-funder tracing (RPC) and transfers and trades (CoinGecko) run at the same time: both stay active until done.
+  const running = (k: string) => {
+    const m = /(\d+)\/(\d+)/.exec(last.get(k) || "");
+    return !!m && Number(m[1]) < Number(m[2]) && !last.has("counterparties") && !last.has("engine");
+  };
+  let checker: CheckerData | null = null;
+  try {
+    const c = [...steps].reverse().find((s) => s.step === "checker");
+    checker = c ? (JSON.parse(c.detail) as CheckerData) : null;
+  } catch {
+    checker = null;
+  }
   return (
-    <div className="scanlines rounded-2xl border border-line bg-panel p-8" aria-live="polite">
-      <p className="text-sm uppercase tracking-[0.2em] text-ray">Scanning</p>
-      <h1 className="mt-2 num text-sm text-mute break-all">{mint}</h1>
-      <p className="mt-2 text-sm text-mute">A cold scan reads up to 100 holders and traces each one on chain. It usually takes 20–90 seconds.</p>
-      <ol className="mt-6 space-y-2">
-        {order.map((k) => {
-          const done = last.has(k) && k !== current;
-          const active = k === current;
-          return (
-            <li key={k} className="flex items-center gap-3 text-sm">
-              <span className={`h-2.5 w-2.5 rounded-full ${active ? "bg-ray animate-pulse" : done ? "bg-ray-dim" : "bg-line"}`} />
-              <span className={active ? "text-text" : done ? "text-mute" : "text-line"}>{STEP_LABEL[k]}</span>
-              {active && <span className="num text-xs text-mute">{last.get(k)}</span>}
-            </li>
-          );
-        })}
-      </ol>
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="scanlines rounded-2xl border border-line bg-panel p-8" aria-live="polite">
+        <p className="text-sm uppercase tracking-[0.2em] text-ray">Scanning</p>
+        <h1 className="mt-2 num text-sm text-mute break-all">{mint}</h1>
+        <p className="mt-2 text-sm text-mute">A cold scan reads the 40 largest holders and traces each one on chain. It usually takes 20–90 seconds.</p>
+        <ol className="mt-6 space-y-2">
+          {order.map((k) => {
+            const active = k === current || running(k);
+            const done = last.has(k) && !active;
+            return (
+              <li key={k} className="flex items-center gap-3 text-sm">
+                <span className={`h-2.5 w-2.5 rounded-full ${active ? "bg-ray animate-pulse" : done ? "bg-ray-dim" : "bg-line"}`} />
+                <span className={active ? "text-text" : done ? "text-mute" : "text-line"}>{STEP_LABEL[k]}</span>
+                {active && <span className="num text-xs text-mute">{last.get(k)}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div className="rounded-2xl border border-line bg-panel p-6" data-checker-while-scanning>
+        <p className="text-sm uppercase tracking-[0.18em] text-mute">What a checker sees</p>
+        {checker ? (
+          <>
+            <p className="mt-2 text-lg font-semibold">{checker.symbol}{checker.name && checker.name.trim().toLowerCase() !== checker.symbol.trim().toLowerCase() ? <span className="ml-2 text-sm font-normal text-mute">{checker.name}</span> : null}</p>
+            <div className="mt-3 grid grid-cols-2 gap-6">
+              <div><p className="text-xs text-mute">Holders (CoinGecko)</p><p className="num text-3xl">{checker.holders?.toLocaleString("en-US") ?? "not reported"}</p></div>
+              <div><p className="text-xs text-mute">Top 10 (CoinGecko)</p><p className="num text-3xl">{checker.top10Pct !== null ? pct(checker.top10Pct) : "not reported"}</p></div>
+              <div><p className="text-xs text-mute">FDV</p><p className="num text-2xl">{usd(checker.fdvUsd)}</p></div>
+              <div><p className="text-xs text-mute">Liquidity</p><p className="num text-2xl">{usd(checker.liquidityUsd)}</p></div>
+            </div>
+            <p className="mt-3 text-sm text-mute">Wallet counts. X-Ray is now checking which of the largest wallets are really one owner.</p>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-mute">Reading market data from CoinGecko…</p>
+        )}
+        <Attribution className="mt-3" />
+      </div>
     </div>
   );
 }
@@ -237,7 +275,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, extendScan, deep, setV
             </div>
           )}
           {data.view?.view === "baseline" && <p>Study baseline scan (cohort frozen 7 Dec 2026 10:53 UTC). A rescan is stored apart and never replaces it.</p>}
-          <p>Scanned {utc(r.generatedAt)} in {Math.round(r.durationMs / 1000)} s</p>
+          <p data-scan-age>Scanned {utc(r.generatedAt)} in {Math.round(r.durationMs / 1000)} s · <span suppressHydrationWarning>{ago(r.generatedAt)}</span></p>
           <p data-analysed={r.holders.length}>
             {r.holders.length} largest of {r.market.holderCount !== null ? r.market.holderCount.toLocaleString("en-US") : "?"} holders analysed: the linked shares below are a minimum.
           </p>
@@ -344,7 +382,7 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, extendScan, deep, setV
         <Card title="Supply in linked wallets" value={`${pct(m.linkedPct)} · ${m.linkedWallets} wallets`} text="Supply held by wallets that belong to a multi-wallet entity." />
         <Card title="Supply in new wallets" value={m.newWalletPct === null ? "not available" : `${pct(m.newWalletPct)} · ${m.newWallets} wallets`} text="Wallets that received their first SOL in the last 7 days." />
         <Card title="Overhang" value={m.overhang === null ? (r.holders.some((h) => h.kind === "person" && h.pnl?.buys) ? "unknown" : "no DEX buys recorded") : `${m.overhang.toFixed(2)}× liquidity`} text={`Value held by holders sitting on ≥ 3× their average entry (CoinGecko PnL), divided by pool liquidity${m.overhangUsd !== null ? ` (${usd(m.overhangUsd)})` : ""}.`} />
-        <Card title="Coverage" value={`${m.traced} / ${m.personsAnalyzed} traced`} text={`${m.holdersAnalyzed} holders analysed, covering ${pct(m.analyzedPct)} of supply. Wallets we could not trace stay unlinked.`} />
+        <Card title="Coverage" value={`${data.axis.coverage.traced + data.axis.coverage.fundedByService} / ${data.axis.coverage.persons} person wallets`} text={`First SOL funder found (${(data.axis.coverage.coverage * 100).toFixed(0)}%). ${m.holdersAnalyzed} holders analysed, covering ${pct(m.analyzedPct)} of supply. Wallets we could not trace stay unlinked.`} />
         <Card title="Not people" value={pct(m.nonPersonPct)} text="Pools, exchanges, programs, lockers and burn addresses, kept out of the float." />
       </section>
 
@@ -359,9 +397,22 @@ function Loaded({ data, high, np, setHigh, setNp, rescan, extendScan, deep, setV
           <Attribution />
         </div>
         <p className="mt-1 text-sm text-mute">Linked wallets mean probable common control, not identity. Every link shows its evidence.</p>
-        {data.groupsUsed.length > 0 && (
+        {data.groupsUsed.length + (data.registryLinks?.length ?? 0) > 0 && (
           <div className="mt-4">
-            <EntityMap holders={r.holders} entities={entities} groups={data.groupsUsed} />
+            <EntityMap holders={r.holders} entities={entities} groups={[...data.groupsUsed, ...(data.registryLinks ?? [])]} />
+          </div>
+        )}
+        {(data.registryLinks?.length ?? 0) > 0 && (
+          <div className="mt-3 rounded-xl border border-line bg-panel p-4 text-sm" data-registry-links>
+            <p className="text-mute">Drawn, not merged (dashed on the map):</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {data.registryLinks!.map((g) => (
+                <li key={g.id}>
+                  {g.evidence.text}{" "}
+                  {g.evidence.txs.slice(0, 4).map((t, i) => <a key={`${t}-${i}`} href={solscanTx(t)} target="_blank" rel="noopener" className="num text-mute underline">tx {t.slice(0, 6)}</a>)}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {entities.length === 0 ? (
@@ -722,13 +773,16 @@ function CheckerVsXray({ data, deep }: { data: ApiReport; deep: DeepState | null
             ))}
           </p>
         )}
-        <p className="mt-3 text-xs text-mute">First funder found for {a.coverage.traced + a.coverage.fundedByService} of {a.coverage.persons} person wallets ({(a.coverage.coverage * 100).toFixed(0)}% coverage).</p>
-        {data.coverageEngine && (
-          <p className="mt-1 text-xs text-mute">
-            Top {data.coverageEngine.total} person wallets: {data.coverageEngine.traced} traced to a wallet funder · {data.coverageEngine.unknown} funder unknown ·{" "}
-            {data.coverageEngine.service} funded through an exchange or service (no link possible) · {data.coverageEngine.nonPerson} non-person (service registry).
-          </p>
-        )}
+        <p className="mt-3 text-xs text-mute" data-coverage-line>
+          First funder found for {a.coverage.traced + a.coverage.fundedByService} of {a.coverage.persons} person wallets ({(a.coverage.coverage * 100).toFixed(0)}% coverage)
+          {data.coverageEngine && (
+            <>
+              : {data.coverageEngine.traced} funded by a wallet (a link is possible) · {data.coverageEngine.service} funded through an exchange or service (no link possible)
+              {data.coverageEngine.nonPerson > 0 && <> · {data.coverageEngine.nonPerson} {data.coverageEngine.nonPerson === 1 ? "is itself" : "are themselves"} in the service registry (treated as {data.coverageEngine.nonPerson === 1 ? "a service" : "services"}, never merged)</>}
+              . Funder not found: {data.coverageEngine.unknown}.
+            </>
+          )}
+        </p>
         <p className="mt-1 text-xs text-mute">
           Engine {data.engine ?? "v1"}
           {data.engine && data.engine !== "v1" ? " (product engine: only links with audited precision of 0.9 or more merge wallets; the study's registered tests use v1)" : " (registered for the study)"} ·{" "}

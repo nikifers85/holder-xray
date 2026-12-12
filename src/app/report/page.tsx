@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Attribution } from "@/components/Attribution";
+import { DeathCurveChart } from "@/components/DeathCurveChart";
 import { getDb } from "@/lib/db";
 import { cachedExploratory, cachedStudy, dryRunSource, HORIZONS } from "@/lib/analysis";
-import { ALPHA, decileDeaths, pFmt, pIs, registeredResults, summarySentence } from "@/lib/verdicts";
+import { ALPHA, deathCurve, decileDeaths, pFmt, pIs, registeredResults, retPct, summarySentence, survivalByLaunchpad, type SurvivalLine } from "@/lib/verdicts";
 import { loadCohortFile } from "@/lib/study";
 import { DRY_RUN_MARK, STUDY_DRY_RUN } from "@/lib/dryRun";
 import { median } from "@/lib/stats";
@@ -184,6 +185,8 @@ export default function ReportPage() {
             </div>
           </section>
 
+          <SurvivalTable s={survivalByLaunchpad(s.rows)} due={due} />
+
           <section>
             <h2 className="text-2xl font-semibold">What happened next, by group of hidden concentration <EngineTag v="v1" /></h2>
             <p id="death" className="mt-1 scroll-mt-4 text-sm text-mute">Return = CoinGecko hourly close at T0 + h over the close at T0. Death = liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko. Groups are cut at the 20/40/60/80th percentiles of hidden concentration and a tie is never
@@ -224,6 +227,7 @@ export default function ReportPage() {
               ))}
             </div>
             <QuintileNote s={s} />
+            {(() => { const curve = deathCurve(s, c?.t0 ?? null, c ? [...c.cohort, ...c.control] : null); return curve && curve.series.some((x) => x.points.length) ? <DeathCurveChart curve={curve} className="mt-4" /> : null; })()}
             <SyntheticDeaths s={s} s12={s12} />
           </section>
 
@@ -576,18 +580,25 @@ function SyntheticDeaths({ s, s12 }: { s: StudyT; s12: StudyT }) {
     const g = hz?.ready ? hz.synthetic.find((x) => x.synthetic === flag) : null;
     return g && g.deathN ? `${g.deaths}/${g.deathN} (${Math.round((100 * g.deaths) / g.deathN)}%)` : "—";
   };
+  // Median return since T0 with its bootstrap 95% interval (12-dic (c) §2.1), registered engine only.
+  const ret = (h: number, flag: boolean) => {
+    const hz = s.horizons.find((x) => x.h === h);
+    const m = hz?.ready ? hz.synthetic.find((x) => x.synthetic === flag)?.medianReturn : null;
+    if (!m || m.median === null) return null;
+    return <span className="block text-xs text-mute" data-median={`${h}:${flag ? "syn" : "rest"}`}>median {retPct(m.median)}{m.lo !== null && m.hi !== null ? ` [${retPct(m.lo)}, ${retPct(m.hi)}]` : ""}</span>;
+  };
   return (
     <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-panel p-4" data-synthetic-deaths>
-      <p className="font-semibold">Deaths with and without a synthetic holder base · engine v1 (registered)</p>
+      <p className="font-semibold">Deaths and median return, with and without a synthetic holder base · engine v1 (registered)</p>
       <table className="mt-2 w-full text-sm">
         <thead className="text-left text-xs text-mute"><tr><th className="py-1">Group</th>{HORIZONS.map((h) => <th key={h} className="text-right">{h} d</th>)}</tr></thead>
         <tbody className="num">
-          <tr className="border-t border-line"><td className="py-1.5 font-sans">Synthetic holder base (one entity ≥ 20 of the top-40 wallets)</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s, h, true)}</td>)}</tr>
-          <tr className="border-t border-line"><td className="py-1.5 font-sans">The rest</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s, h, false)}</td>)}</tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">Synthetic holder base (one entity ≥ 20 of the top-40 wallets)</td>{HORIZONS.map((h) => <td key={h} className="text-right align-top">{cell(s, h, true)}{ret(h, true)}</td>)}</tr>
+          <tr className="border-t border-line"><td className="py-1.5 font-sans">The rest</td>{HORIZONS.map((h) => <td key={h} className="text-right align-top">{cell(s, h, false)}{ret(h, false)}</td>)}</tr>
           <tr className="border-t border-line text-mute"><td className="py-1.5 font-sans">Product engine v1.2 (exploratory): synthetic / rest</td>{HORIZONS.map((h) => <td key={h} className="text-right">{cell(s12, h, true)} · {cell(s12, h, false)}</td>)}</tr>
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-mute">Descriptive. The registered tests of H3 (Fisher on deaths, Mann–Whitney on returns) run only at 7 days; nothing at 1, 3 or 5 days is a test result.</p>
+      <p className="mt-2 text-xs text-mute">Descriptive. Median return = price at the horizon / price at T0 − 1 (the registered outcome prices), with its bootstrap 95% interval in brackets. The registered tests of H3 (Fisher on deaths, Mann–Whitney on returns) run only at 7 days; nothing at 1, 3 or 5 days is a test result.</p>
     </div>
   );
 }
@@ -620,5 +631,40 @@ function QuintileNote({ s }: { s: StudyT }) {
         analysis.
       </p>
     </div>
+  );
+}
+
+/** Survival by launchpad (Addendum 12-dic §2.1): descriptive, the published death definition, no test. */
+function SurvivalTable({ s, due }: { s: { pads: SurvivalLine[]; all: SurvivalLine }; due: (h: number) => string }) {
+  const H = [1, 3, 5, 7];
+  const cell = (x: SurvivalLine["byH"][number]) => (x ? `${x.deaths}/${x.known} (${Math.round((100 * x.deaths) / x.known)}%)` : "—");
+  const pending = H.filter((h) => !s.all.byH[h]);
+  return (
+    <section data-survival>
+      <h2 className="text-2xl font-semibold">Survival by launchpad</h2>
+      <p className="mt-1 text-[15px] text-mute">
+        Descriptive, not a registered test. Tokens dead at 1, 3, 5 and 7 days after T0, by launchpad and for the whole cohort (n dead / N with an
+        outcome). Death as published: liquidity &lt; $5k, 24 h volume &lt; $1k, price ≤ 10% of T0, or gone from CoinGecko (<a className="underline" href="#death">definition</a>).
+        Launchpads with fewer than 20 tokens are not broken down.
+        {pending.length > 0 && <> {pending.map((h) => `${h}-day after ${due(h)}`).join("; ")}.</>}
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-panel p-4">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-mute"><tr><th className="py-1">Launchpad</th><th className="text-right">N</th>{H.map((h) => <th key={h} className="text-right">Dead at {h} d</th>)}</tr></thead>
+          <tbody>
+            {s.pads.map((r) => (
+              <tr key={r.launchpad} className="num border-t border-line">
+                <td className="py-1.5 font-sans">{r.launchpad}</td><td className="text-right">{r.n}</td>
+                {r.enough ? H.map((h) => <td key={h} className="text-right">{cell(r.byH[h])}</td>) : <td colSpan={H.length} className="text-right font-sans text-mute">insufficient sample (N &lt; 20)</td>}
+              </tr>
+            ))}
+            <tr className="num border-t-2 border-line font-semibold">
+              <td className="py-1.5 font-sans">{s.all.launchpad}</td><td className="text-right">{s.all.n}</td>
+              {H.map((h) => <td key={h} className="text-right">{cell(s.all.byH[h])}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

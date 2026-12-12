@@ -182,7 +182,7 @@ function deepFacts(d) {
  *  replayed on the daily snapshots), /api/snapshots (daily CoinGecko snapshots), the baseline report and the
  *  token page's own price chart data (/api/chart). */
 /** Scene 3b is pinned to this daily snapshot, like UBF's anchor (Addendum 11-dic (c) §1.2). */
-export const CASE2_ANCHOR_DAY = "2026-12-11";
+export const CASE2_ANCHOR_DAY = "2026-12-12"; // Addendum 12-dic (b) §3.1: USOV kept falling; the scene is pinned to the 12 Dec snapshot
 async function secondCase(still) {
   const span = (still?.spans ?? []).find((s) => s.mint !== still.current && s.fdvShown && s.fdvNow !== null && s.fdvNow <= 0.1 * s.fdvShown);
   if (!span) return null;
@@ -193,14 +193,16 @@ async function secondCase(still) {
   const drop = snaps.find((s) => s.day === CASE2_ANCHOR_DAY && s.day > span.from && s.fdvUsd !== null && s.fdvUsd <= 0.1 * span.fdvShown) ?? null;
   if (!drop) throw new Error(`second case: no ${CASE2_ANCHOR_DAY} snapshot at <= 10% of the FDV shown: scene 3b is pinned to it`);
   const dayMs = (d) => Date.parse(`${d}T00:00:00Z`);
+  // The row went live with deploy b4b2126 on its first day (rowLiveSince); later days start at their snapshot.
+  const shownAt = still.rowLiveSince && span.from === still.rowLiveSince.slice(0, 10) ? Date.parse(still.rowLiveSince) : shownSnap?.at ?? dayMs(span.from);
   return {
     mint: span.mint, symbol: span.symbol,
     scannedAt: rep?.report?.generatedAt ?? null, fdvScan: rep?.report?.market?.fdvUsd ?? null,
     shownDay: span.from, shownTo: span.to,
-    // The row went live with deploy b4b2126 on its first day (rowLiveSince); later days start at their snapshot.
-    shownAt: still.rowLiveSince && span.from === still.rowLiveSince.slice(0, 10) ? Date.parse(still.rowLiveSince) : shownSnap?.at ?? dayMs(span.from),
+    shownAt,
     fdvShown: span.fdvShown,
-    drop: drop && { day: drop.day, at: drop.at, fdv: drop.fdvUsd, days: Math.round((dayMs(drop.day) - dayMs(span.from)) / 86400_000), pct: Math.round((1 - drop.fdvUsd / span.fdvShown) * 100) },
+    // hours: from the moment the home page showed it to the anchor snapshot (12-dic (b) §3.2), read from the data
+    drop: drop && { day: drop.day, at: drop.at, fdv: drop.fdvUsd, liquidity: drop.liquidityUsd ?? null, holders: drop.holderCount ?? null, hours: Math.round((drop.at - shownAt) / 3_600_000), days: Math.round((dayMs(drop.day) - dayMs(span.from)) / 86400_000), pct: Math.round((1 - drop.fdvUsd / span.fdvShown) * 100) },
     snapshots: snaps.map((s) => ({ day: s.day, at: s.at, fdv: s.fdvUsd })),
     // the line ends at the anchor snapshot, where its label sits
     price: Array.isArray(chart?.price) ? chart.price.filter((p) => p[0] <= drop.at) : null,

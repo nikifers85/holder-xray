@@ -17,7 +17,7 @@ export interface ScanJob {
 const jobs = new Map<string, ScanJob>();
 const PER_IP_DAILY = Number(process.env.SCANS_PER_IP_DAY || 12);
 const GLOBAL_DAILY = Number(process.env.SCANS_GLOBAL_DAY || 400);
-export const FRESH_MS = 6 * 3600_000;
+export const FRESH_MS = 14 * 24 * 3600_000; // a stored scan is served for 14 days before a plain scan request runs again (12-dic (c) §3.1)
 
 export function getJob(mint: string) {
   return jobs.get(mint) || null;

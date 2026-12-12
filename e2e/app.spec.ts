@@ -100,3 +100,53 @@ test("study lines: no dry-run marks, preliminary or final sentence, death link, 
   await expect(page.locator("[data-synthetic-deaths]")).toContainText("engine v1 (registered)");
   await expect(page.getByText("Note (11 Dec 2026).")).toBeVisible();
 });
+
+test("Addendum 12-dic: study footer from baselines, dead line, survival table, one coverage definition", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByText(/280 study tokens scanned \(250 cohort \+ 30 control\) · baseline scans finished 2026-12-08 00:56 UTC/)).toBeVisible();
+  await expect(page.locator('[data-study-line="dead"]')).toContainText(/\d+ of 250 new launchpad tokens were dead after \d days \(\d+%\)/);
+  await page.goto("/report", { waitUntil: "networkidle" });
+  const sv = page.locator("[data-survival]");
+  await expect(sv.getByRole("heading", { name: "Survival by launchpad" })).toBeVisible();
+  await expect(sv).toContainText("All cohort");
+  await expect(sv).toContainText("insufficient sample (N < 20)");
+  await page.goto("/t/sinp3FLUBfTbB95YbpErcaWMhseckaaP9Z2LYjxpump", { waitUntil: "networkidle" });
+  const line = await page.locator("[data-coverage-line]").innerText();
+  const [, found, total] = /First funder found for (\d+) of (\d+) person wallets/.exec(line)!;
+  await expect(page.getByText(`${found} / ${total} person wallets`)).toBeVisible();
+  await expect(page.getByText(new RegExp(`Coverage: first funder found for ${found} of ${total} person wallets`))).toBeVisible();
+});
+
+test("Addendum 12-dic (b): deaths-by-day chart on home and /report matches /api/study/results", async ({ page, request }) => {
+  const res = await (await request.get("/api/study/results")).json();
+  const ready = res.horizons.filter((h: { ready: boolean }) => h.ready);
+  for (const path of ["/", "/report"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const chart = page.locator("[data-death-curve]").first();
+    await expect(chart).toBeVisible();
+    await expect(chart).toContainText("Share of tokens dead, by days since T0");
+    for (const h of ready) {
+      const syn = h.synthetic.find((g: { synthetic: boolean }) => g.synthetic);
+      await expect(chart.locator(`[data-point][title^="Synthetic holder base (engine v1, registered), ${h.h} d: ${syn.deaths}/${syn.deathN} dead"]`)).toHaveCount(1);
+      await expect(chart.locator(`[data-point][title^="Control group (established tokens), ${h.h} d: ${h.control.deaths}/${h.control.n} dead"]`)).toHaveCount(1);
+    }
+    if (!res.horizons.find((h: { h: number; ready: boolean }) => h.h === 7)?.ready) await expect(chart).toContainText(/preliminary/i);
+  }
+});
+
+test("Addendum 12-dic (c): median returns on /report and the home page match /api/study/results", async ({ page, request }) => {
+  const res = await (await request.get("/api/study/results")).json();
+  const pc = (x: number) => { const v = 100 * x, r = Math.round(v); return `${(Math.abs(r) >= 100 && Math.abs(v) < 100 ? v.toFixed(1) : String(r)).replace("-", "−")}%`; };
+  await page.goto("/report", { waitUntil: "networkidle" });
+  const ready = res.horizons.filter((h: { ready: boolean }) => h.ready);
+  for (const h of ready) for (const [flag, tag] of [[true, "syn"], [false, "rest"]] as const) {
+    const m = h.synthetic.find((g: { synthetic: boolean }) => g.synthetic === flag).medianReturn;
+    await expect(page.locator(`[data-median="${h.h}:${tag}"]`)).toHaveText(`median ${pc(m.median)} [${pc(m.lo)}, ${pc(m.hi)}]`);
+  }
+  const last = ready.at(-1);
+  if (last && last.h < 7) {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const g = (f: boolean) => last.synthetic.find((x: { synthetic: boolean }) => x.synthetic === f).medianReturn.median;
+    await expect(page.locator("[data-median-return]")).toHaveText(`Median return since T0: ${pc(g(true))} against ${pc(g(false))}.`);
+  }
+});

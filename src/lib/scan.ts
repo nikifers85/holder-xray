@@ -81,6 +81,14 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   const priceUsd = num(ta.price_usd);
   const poolList: CgPool[] = pools.data.data || [];
   const poolAddrs = new Set(poolList.map((p) => p.attributes.address));
+  // What a holder checker sees, sent to the scan screen as soon as it is known (Addendum 12-dic §3.1).
+  progress(
+    "checker",
+    JSON.stringify({
+      symbol: ta.symbol, name: ta.name, holders: ia.holders?.count ?? null, top10Pct: num(ia.holders?.distribution_percentage?.top_10 ?? null),
+      fdvUsd: num(ta.fdv_usd), liquidityUsd: num(ta.total_reserve_in_usd),
+    }),
+  );
 
   progress("holders", "Top holders with PnL (CoinGecko top_holders)");
   const th = await cg.topHolders(mint);
@@ -179,33 +187,6 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   const persons = holders.filter((h) => h.kind === "person");
   const fundingAvailable = rpcMode() === "helius";
   let fundingPaused = 0;
-  if (fundingAvailable) {
-    let i = 0;
-    for (const h of persons) {
-      progress("funding", `Tracing first SOL funder ${++i}/${persons.length}`);
-      // Out of daily RPC budget: the wallet is marked untraced (never "no links").
-      if (!canSpend(priority)) {
-        h.fundingStatus = "unavailable";
-        h.fundingNote = PAUSED_NOTE;
-        fundingPaused++;
-        continue;
-      }
-      try {
-        const f = await traceFunding(h.address);
-        h.funding = f.fact;
-        h.fundingStatus = f.fact ? "found" : "unknown";
-        if (f.note) h.fundingNote = f.note;
-      } catch (e) {
-        h.fundingStatus = "unknown";
-        h.fundingNote = `RPC error: ${(e as Error).message.slice(0, 80)}`;
-      }
-    }
-    if (fundingPaused) notes.push(`${PAUSED_NOTE} (${fundingPaused} of ${persons.length} wallets not traced; this is not "no links").`);
-  } else {
-    notes.push("Same-first-funder signal (S1) not available: it needs a Helius RPC key.");
-  }
-
-  // ---- S2 + S4: wallet transfers and trades from CoinGecko ----
   const traced = persons.filter((h) => h.source === "coingecko").slice(0, TRACE_TOP_PERSONS);
   const nowS = Math.floor(Date.now() / 1000);
   const fromS = Math.max(nowS - 30 * 86400 + 600, launchTs ? launchTs - 60 : 0);
@@ -214,29 +195,62 @@ export async function scanToken(mint: string, progress: Progress = () => {}, opt
   const transfers: TokenTransferFact[] = [];
   const walletTrades: TradeFact[] = [];
   let i = 0;
-  await pool(traced, 4, async (h) => {
-    progress("transfers", `Token transfers and trades per wallet ${++i}/${traced.length}`);
-    try {
-      const r = await cg.walletTransfers(h.address, mint, from, to);
-      for (const x of r.data.data || []) {
-        const a = x.attributes;
-        const cp = a.direction === "in" ? a.from_address : a.to_address;
-        if (!cp || cp === h.address) continue;
-        transfers.push({ holder: h.address, counterparty: cp, direction: a.direction, amount: Number(a.amount), ts: Date.parse(a.block_timestamp) / 1000, tx: a.tx_hash });
+  // The funding trace (Solana RPC) and the transfers and trades (CoinGecko) do not depend on each other: they run at the
+  // same time (Addendum 12-dic §3.3), each at its own provider's pace, so a scan waits for the longer one only.
+  const fundingPhase = async () => {
+    if (fundingAvailable) {
+      let i = 0;
+      for (const h of persons) {
+        progress("funding", `Tracing first SOL funder ${++i}/${persons.length}`);
+        // Out of daily RPC budget: the wallet is marked untraced (never "no links").
+        if (!canSpend(priority)) {
+          h.fundingStatus = "unavailable";
+          h.fundingNote = PAUSED_NOTE;
+          fundingPaused++;
+          continue;
+        }
+        try {
+          const f = await traceFunding(h.address);
+          h.funding = f.fact;
+          h.fundingStatus = f.fact ? "found" : "unknown";
+          if (f.note) h.fundingNote = f.note;
+        } catch (e) {
+          h.fundingStatus = "unknown";
+          h.fundingNote = `RPC error: ${(e as Error).message.slice(0, 80)}`;
+        }
       }
-    } catch (e) {
-      notes.push(`Transfers unavailable for ${h.address.slice(0, 6)}…: ${(e as Error).message.slice(0, 60)}`);
+      if (fundingPaused) notes.push(`${PAUSED_NOTE} (${fundingPaused} of ${persons.length} wallets not traced; this is not "no links").`);
+    } else {
+      notes.push("Same-first-funder signal (S1) not available: it needs a Helius RPC key.");
     }
-    try {
-      const r = await cg.walletTrades(h.address, mint);
-      for (const x of r.data.data || []) {
-        const a = x.attributes;
-        walletTrades.push({ wallet: h.address, block: a.block_number, ts: Date.parse(a.block_timestamp) / 1000, kind: a.kind, volumeUsd: Number(a.volume_in_usd), tx: a.tx_hash });
+  };
+  // ---- S2 + S4: wallet transfers and trades from CoinGecko ----
+  const transfersPhase = async () => {
+    await pool(traced, 4, async (h) => {
+      progress("transfers", `Token transfers and trades per wallet ${++i}/${traced.length}`);
+      try {
+        const r = await cg.walletTransfers(h.address, mint, from, to);
+        for (const x of r.data.data || []) {
+          const a = x.attributes;
+          const cp = a.direction === "in" ? a.from_address : a.to_address;
+          if (!cp || cp === h.address) continue;
+          transfers.push({ holder: h.address, counterparty: cp, direction: a.direction, amount: Number(a.amount), ts: Date.parse(a.block_timestamp) / 1000, tx: a.tx_hash });
+        }
+      } catch (e) {
+        notes.push(`Transfers unavailable for ${h.address.slice(0, 6)}…: ${(e as Error).message.slice(0, 60)}`);
       }
-    } catch {
-      /* trades are optional (S4, behavior) */
-    }
-  });
+      try {
+        const r = await cg.walletTrades(h.address, mint);
+        for (const x of r.data.data || []) {
+          const a = x.attributes;
+          walletTrades.push({ wallet: h.address, block: a.block_number, ts: Date.parse(a.block_timestamp) / 1000, kind: a.kind, volumeUsd: Number(a.volume_in_usd), tx: a.tx_hash });
+        }
+      } catch {
+        /* trades are optional (S4, behavior) */
+      }
+    });
+  };
+  await Promise.all([fundingPhase(), transfersPhase()]);
 
   // Kind of the senders that delivered tokens to >= 2 holders (S2 guard: never through a service).
   progress("counterparties", "Checking token senders are not pools, programs or exchanges");
