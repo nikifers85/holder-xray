@@ -10,7 +10,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { loadFacts, DRY } from "./facts.mjs";
 import { capture } from "./capture.mjs";
-import { NOT_IN_X_CUT, scenes, teaser, thumbVisual } from "./script.mjs";
+import { NOT_IN_X_CUT, scenes, teaser, thumbVisual, xOnly } from "./script.mjs";
 import { spoken, fixPronunciations } from "./speak.mjs";
 import { renderFrames, previewFrames, mixAudio, mux, ffprobeDuration } from "./render.mjs";
 
@@ -20,7 +20,7 @@ const OUT = join(ROOT, "video", DRY ? "out-dryrun" : "out"); // rehearsal output
 const VOICE_OVERRIDES = join(ROOT, "video", "voice");
 const VENV = join(ROOT, "video", ".venv");
 const MODELS = join(VENV, "models");
-const MAX_SECONDS = 175; // 2:55 (Addendum 11-dic §1.5)
+const MAX_SECONDS = 177; // 2:57 (Addendum 13-dic §1.4; was 175, 11-dic §1.5)
 const VOICE = { voice: "af_heart", speed: 1.0, lang: "en-us" };
 const GAP = 0.3; // between sentences of a scene
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -140,6 +140,13 @@ for (const { sc, segs } of plan) {
     if (!s.human) ttsJobs.push({ id: s.id, text: s.text, say: fixPronunciations(spoken(s.text, s.id), s.pron, s.id), out: s.file });
   }
 }
+// Sentences said only in the cut for X (13-dic §1.2), each in place of one of the full video's sentences.
+const xSegs = xOnly(facts).filter((x) => plan.some((p) => !p.sc.override && p.segs.some((s) => s.id === x.replaces)));
+for (const x of xSegs) {
+  const own = join(VOICE_OVERRIDES, `${x.id}.wav`);
+  x.file = existsSync(own) ? own : join(OUT, "voice", `${x.id}.wav`);
+  if (!existsSync(own)) ttsJobs.push({ id: x.id, text: x.text, say: fixPronunciations(spoken(x.text, x.id), x.pron, x.id), out: x.file });
+}
 writeFileSync(join(OUT, "voice", "segments.json"), JSON.stringify({ ...VOICE, segments: ttsJobs }, null, 2));
 log(`narration: ${ttsJobs.length} TTS segments (${VOICE.voice}), ${plan.filter((p) => p.sc.override).length} scene overrides`);
 if (ttsJobs.length) run(venvPython, ["-I", "-X", "utf8", join(HERE, "tts.py"), MODELS, join(OUT, "voice", "segments.json"), join(OUT, "voice", "phonemes.txt")]);
@@ -203,7 +210,7 @@ writeFileSync(join(OUT, "timeline.json"), JSON.stringify(timeline, null, 2));
 log(`timeline: ${duration.toFixed(1)} s, ${visuals.length} visuals, ${subs.length} subtitle cues`);
 for (const s of sceneTimes) log(`  ${s.id} ${s.name}: ${s.start.toFixed(1)}–${s.end.toFixed(1)} s`);
 if (duration > MAX_SECONDS) {
-  console.error(`\nFAIL: the narration makes the video ${duration.toFixed(1)} s long, over the ${MAX_SECONDS} s limit (2:55). Shorten the script or record faster overrides.`);
+  console.error(`\nFAIL: the narration makes the video ${duration.toFixed(1)} s long, over the ${MAX_SECONDS} s limit. Shorten the script or record faster overrides.`);
   process.exit(1);
 }
 
@@ -250,19 +257,44 @@ async function optional(name, fn) {
 // the sentences in NOT_IN_X_CUT. X without Premium takes 2:20;
 // limit 139 s. Over it, the cut is made again without scene 3b; still over it, a warning.
 const X_MAX = Number(process.env.VIDEO_X_MAX || 139);
+let xCutDur = null; // written to run.json (the base of scripts/video/variants.mjs)
 await optional("x-cut", async () => {
   const sc = (id) => sceneTimes.find((x) => x.id === id);
   const s6 = sc("s6"), s8 = sc("s8"), s3b = sc("s3b");
   if (!s6 || !s8) throw new Error("scenes 6 or 8 missing");
-  const cut = (parts) => {
-    const f = parts.map(([a, b], i) => `[0:v]trim=${a.toFixed(3)}:${b.toFixed(3)},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`).join(";") +
+  // 13-dic §1.2: a sentence said only in the cut replaces a full-video sentence. Its window (from that sentence's start
+  // to 0.15 s before the next one, where the next visual comes in) is rendered again as a clip: the same visuals at the
+  // same moment, the cut's own subtitle and voice. Each clip is input 1, 2, … of the cut.
+  const xclips = [];
+  for (const x of xSegs) {
+    const scn = sceneTimes.find((q) => q.segs.some((g) => g.id === x.replaces));
+    const i = scn.segs.findIndex((g) => g.id === x.replaces), seg = scn.segs[i], next = scn.segs[i + 1];
+    const a = seg.start, b = next ? next.start - 0.15 : scn.end;
+    const dur = ffprobeDuration(x.file), L = dur + (b - a - seg.dur); // the same silence after it as in the full video
+    const vis = visuals.filter((v) => v.start < b && v.end > a).map((v) => ({ ...v, start: v.start - a, end: L }));
+    const sub = subsFor([{ text: x.text, start: 0, dur }]);
+    const nts = notes.filter((n) => n.start < b && n.end > a).map((n) => ({ start: Math.max(0, n.start - a), end: L }));
+    const file = join(OUT, `x-clip-${x.id}.mp4`);
+    await renderFrames({ out: OUT, data: { ...main, duration: L, visuals: vis, subs: sub, notes: nts }, file: join(OUT, `x-clip-${x.id}-v.mp4`) });
+    mixAudio({ clips: [{ file: x.file, start: 0 }], duration: L, file: join(OUT, `x-clip-${x.id}.wav`) });
+    mux({ video: join(OUT, `x-clip-${x.id}-v.mp4`), audio: join(OUT, `x-clip-${x.id}.wav`), file });
+    xclips.push({ id: x.id, replaces: x.replaces, a, b, file, dur: ffprobeDuration(file) });
+    log(`x-cut: ${x.id} in place of ${x.replaces} (${(b - a).toFixed(2)} s → ${L.toFixed(2)} s): "${x.text}"`);
+  }
+  const cut = (ranges) => {
+    // input 0 ranges, with each clip put where its window was taken out
+    const parts = [...ranges, ...xclips.filter((c) => c.a < s6.start)].sort((x, y) => (Array.isArray(x) ? x[0] : x.a) - (Array.isArray(y) ? y[0] : y.a));
+    const f = parts.map((p, i) => (Array.isArray(p)
+      ? `[0:v]trim=${p[0].toFixed(3)}:${p[1].toFixed(3)},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${p[0].toFixed(3)}:${p[1].toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`
+      : `[${1 + xclips.indexOf(p)}:v]setpts=PTS-STARTPTS[v${i}];[${1 + xclips.indexOf(p)}:a]asetpts=PTS-STARTPTS[a${i}]`)).join(";") +
       `;${parts.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${parts.length}:v=1:a=1[v][a]`;
-    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
+    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", join(OUT, "holder-xray-demo.mp4"), ...xclips.flatMap((c) => ["-i", c.file]), "-filter_complex", f, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(OUT, "x-cut.mp4")]);
     return ffprobeDuration(join(OUT, "x-cut.mp4"));
   };
   // 12-dic (d) §1: the full video's exploratory finding and median-return sentences (and what is on screen meanwhile)
   // are left out of the cut: each from its start to the start of the next sentence (or the end of its scene).
   const drop = sceneTimes.flatMap((sc) => sc.segs.map((sg, i) => (NOT_IN_X_CUT.includes(sg.id) ? [sg.start, sc.segs[i + 1]?.start ?? sc.end] : null))).filter(Boolean);
+  drop.push(...xclips.map((c) => [c.a, c.b]));
   const minus = (parts) => parts.flatMap(([a, b]) => {
     let out = [[a, b]];
     for (const [x, y] of drop) out = out.flatMap(([p, q]) => (y <= p || x >= q ? [[p, q]] : [[p, x], [y, q]].filter(([u, w]) => w - u > 0.01)));
@@ -276,6 +308,7 @@ await optional("x-cut", async () => {
     warnings.push(`x-cut: over ${X_MAX} s with all of scenes 1–5; made again without scene 3b: ${xd.toFixed(2)} s`);
     log(`x-cut.mp4 without scene 3b: ${xd.toFixed(2)} s ${xd <= X_MAX ? "(OK)" : "(STILL TOO LONG)"}`);
   }
+  xCutDur = xd;
   if (xd > X_MAX) throw new Error(`${xd.toFixed(2)} s, over ${X_MAX} s even without scene 3b`);
 });
 
@@ -346,7 +379,7 @@ if (process.env.VIDEO_ONLY !== "main") {
 }
 
 const capReq = shotsInfo.requests?.length ?? 0;
-writeFileSync(join(OUT, "run.json"), JSON.stringify({ at: new Date().toISOString(), duration: finalDur, voice: VOICE, requests: { facts: facts.requests.length, capture: capReq }, live: facts.live?.mint ?? null, warnings }, null, 2));
+writeFileSync(join(OUT, "run.json"), JSON.stringify({ at: new Date().toISOString(), duration: finalDur, xCut: xCutDur, final: !!facts.study.final, voice: VOICE, requests: { facts: facts.requests.length, capture: capReq }, live: facts.live?.mint ?? null, warnings }, null, 2));
 log(`done. requests to ${facts.base} this run: ${facts.requests.length} (facts) + ${capReq} (capture, incl. static assets)`);
 if (warnings.length) {
   console.log(`\nWARNINGS (${warnings.length}): optional outputs, the full video is done`);

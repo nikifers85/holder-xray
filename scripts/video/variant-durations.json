@@ -1,0 +1,28 @@
+{
+  "base": {
+    "full": 159.088,
+    "x": 116.817,
+    "from": "2026-12-13T12:03:48.895Z",
+    "fullThen": 172.921,
+    "xThen": 130.505,
+    "note": "full = base.full + s5-d (both H3 tests) + s5-e + s5-g; x = base.x + s5-dx (H3a) + s5-e + s5-g"
+  },
+  "sentences": {
+    "Both are registered tests, and both hold.": 2.346,
+    "Both are registered tests: the one on deaths holds, the one on returns does not.": 4.894,
+    "Both are registered tests: the one on returns holds, the one on deaths does not.": 4.841,
+    "Both are registered tests, and neither holds.": 2.472,
+    "That is a registered test, and it holds.": 2.2,
+    "That is a registered test, and it does not hold.": 2.754,
+    "My first hypothesis held: tokens with more hidden concentration did worse.": 4.678,
+    "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less.": 6.555,
+    "My first hypothesis failed: tokens with more hidden concentration died more, but the test does not hold.": 6.698,
+    "My first hypothesis was not confirmed.": 2.478,
+    "None of the five registered tests reached significance. Every result is on the site.": 5.015,
+    "One of the five registered tests reached significance. Every result is on the site.": 4.936,
+    "Two of the five registered tests reached significance. Every result is on the site.": 4.933,
+    "Three of the five registered tests reached significance. Every result is on the site.": 5.026,
+    "Four of the five registered tests reached significance. Every result is on the site.": 5.084,
+    "All five registered tests reached significance. Every result is on the site.": 4.703
+  }
+}

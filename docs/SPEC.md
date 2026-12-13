@@ -720,3 +720,25 @@ En el informe del (b) dijiste que en T0 ya había 20 de 250 tokens de la cohorte
 Pega en el informe el texto completo de la narración de la escena 5 en la variante final del ensayo, tal como queda después de estos cambios.
 
 Informe en español: duraciones de las dos variantes (vídeo completo y corte para X), respuesta al punto 3 y el guion del punto 4.
+
+## Addendum 13-dic
+
+Producción no se toca antes del horizonte de 7 días: el commit 7c845c2 y lo de hoy se quedan en local y se suben mañana, después de las 12:53 UTC, con la entrega. El motor y los tests registrados siguen congelados. No uses temporizadores largos.
+
+### 1. Escena 5, variante final: qué test "holds"
+1.1 H3 son dos tests registrados: H3a (muertes, Fisher) y H3b (retornos, Mann–Whitney). En el vídeo completo, "That is a registered test, and it holds." va detrás de la frase de la mediana y se entiende como el test de retornos. Que la frase salga de los dos resultados tras Holm:
+- los dos: "Both are registered tests, and both hold."
+- solo muertes: "Both are registered tests: the one on deaths holds, the one on returns does not."
+- solo retornos: "Both are registered tests: the one on returns holds, the one on deaths does not."
+- ninguno: "Both are registered tests, and neither holds."
+1.2 En el corte para X, que solo lleva la frase de las muertes, la frase sale de H3a: "That is a registered test, and it holds." o "…and it does not hold."
+1.3 La frase de H1 ("My first hypothesis failed…") y el recuento final ("Two of the five…") también tienen que salir de los datos. Enséñame las variantes que existen (H1 se cumple; falla con el signo contrario; falla con el signo esperado) y el recuento para 0, 1 y 5 tests, con singular y plural correctos.
+1.4 Test unitario de todas las combinaciones. Ningún caso puede pasar de 177 s en el vídeo completo ni de 132 s en el corte para X; si alguno se pasa, acorta la frase final.
+
+### 2. Contingencia del 14-dic
+El outcome de 7 días es lo único que no se puede repetir.
+2.1 Confirma, leyendo el código desplegado (3dc3206) y con un test con reloj simulado, que el job de outcomes del horizonte de 7 días se lanza a su hora. Dime qué temporizador lo lanza y qué pasa si el servicio se reinicia antes o justo después de esa hora.
+2.2 Dime el procedimiento exacto si a las 12:10 UTC no ha salido "outcomes h7" en los logs de Railway: si basta con reiniciar el servicio, qué más se puede hacer sin desplegar y cuánto margen de hora admite el pre-registro.
+2.3 Dime qué datos del outcome no se podrían reconstruir si se calculara tarde.
+
+Informe en español: las frases de cada combinación del punto 1 con sus duraciones, y las respuestas del punto 2.

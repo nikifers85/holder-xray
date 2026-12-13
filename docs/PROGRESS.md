@@ -338,3 +338,13 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §3 Muertos en T0: 18 de 250 (18 resto, 0 sintéticos) + 4/30 control con la regla publicada; el "20" del informe
   (b) contaba también Dog y PILLY, que no tienen liquidez ni volumen en T0 (null), y la regla no los da por muertos.
   La nota es correcta; no se ha subido nada.
+
+## 13-dic (Addendum 13-dic) — local, sin push (se sube el 14-dic después de las 12:53 UTC con 7c845c2)
+- §1 Escena 5 final: s5-d sale de H3a y H3b tras Holm (4 frases) en el completo; el corte para X dice s5-dx (solo
+  H3a), renderizado como clip (mismos visuales, su voz y subtítulo) en el sitio de s5-d. H1 (held / contrary /
+  expected / none) y recuento (None / One / Two–Four of the five / All five) salen de los datos. MAX_SECONDS 177.
+- Duraciones medidas (scripts/video/variants.mjs → variant-durations.json; tests/video-variants.test.ts): peor caso
+  completo 175,8 s, X 131,3 s. Ensayo final (t7): completo 172,9 s · X 130,5 s.
+- §2 Job de 7 días: setInterval de 10 min (+ tick a los 15 s del arranque) → collectOutcomes, a partir de
+  T0+7 d+1 h = 14-dic 11:53:56 UTC; idempotente por token. Ticks hoy en :x0 → esperado ~12:00–12:05.
+  tests/h7-schedule.test.ts (reloj simulado). Contingencia: Restart del deployment 8ca5df97 (no Redeploy, no push).

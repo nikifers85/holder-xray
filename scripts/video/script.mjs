@@ -74,6 +74,44 @@ function medianSentence(h3) {
 }
 /** Sentences the full video says and the cut for X leaves out (12-dic (d) §1–2). */
 export const NOT_IN_X_CUT = ["s5-m", "s5-f"];
+
+// ---------- scene 5 verdict wording (Addendum 13-dic §1): every variant comes from the data ----------
+/** Full video, after the median sentence: both H3 tests (H3a deaths, H3b returns), after Holm. */
+export function h3BothText(deaths, returns) {
+  if (deaths && returns) return "Both are registered tests, and both hold.";
+  if (deaths) return "Both are registered tests: the one on deaths holds, the one on returns does not.";
+  if (returns) return "Both are registered tests: the one on returns holds, the one on deaths does not.";
+  return "Both are registered tests, and neither holds.";
+}
+/** Cut for X, which says only the deaths sentence: H3a alone. */
+export function h3DeathsText(deaths) {
+  return deaths ? "That is a registered test, and it holds." : "That is a registered test, and it does not hold.";
+}
+/**
+ * H1 (more hidden concentration → worse). The tests are one-sided, so "held" is H1a or H1b significant after Holm.
+ * Otherwise the sign comes from the death rates of the tie-respecting groups (lowest vs highest hidden concentration):
+ * "contrary" (the lowest group died more), "expected" (the highest died more, not significant), "none" (equal / unknown).
+ */
+export const H1_KINDS = ["held", "contrary", "expected", "none"];
+export function h1Text(kind) {
+  return {
+    held: "My first hypothesis held: tokens with more hidden concentration did worse.",
+    contrary: "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less.",
+    expected: "My first hypothesis failed: tokens with more hidden concentration died more, but the test does not hold.",
+    none: "My first hypothesis was not confirmed.",
+  }[kind];
+}
+/** Closing count: K of the n registered tests significant after Holm ("None", "One", "All five", "Two of the five"). */
+export function countText(K, n) {
+  const head = K === 0 ? `None of the ${word(n)}` : K === n ? `All ${word(n)}` : `${cap(word(K))} of the ${word(n)}`;
+  return `${head} registered tests reached significance. Every result is on the site.`;
+}
+/** Sentences said only in the cut for X, each in place of a sentence of the full video. */
+export function xOnly(f) {
+  const { st, sig } = s5Parts(f);
+  if (!st.final || !h3Split(f)) return [];
+  return [{ id: "s5-dx", replaces: "s5-d", text: h3DeathsText(sig("H3a")) }];
+}
 /** E4 (exploratory, engine v1.2): the same split, only if the API labels say which group is which. */
 function e4Split(f, h) {
   const g = f.study.e4;
@@ -184,12 +222,14 @@ function s5Parts(f) {
   const sig = (id) => reg.find((t) => t.id === id)?.significant === true;
   const g = h1Ends(f), e1 = h ? e1Ends(f, h) : null;
   const h1Sig = sig("H1a") || sig("H1b");
-  const h1Inverted = !!g && g.low.hi === 0 && rateOf({ k: g.low.k, n: g.low.kn }) > rateOf({ k: g.high.k, n: g.high.kn });
+  const h1Inverted = !!g && rateOf({ k: g.low.k, n: g.low.kn }) > rateOf({ k: g.high.k, n: g.high.kn });
+  const h1Expected = !!g && rateOf({ k: g.high.k, n: g.high.kn }) > rateOf({ k: g.low.k, n: g.low.kn });
+  const h1Kind = h1Sig ? "held" : h1Inverted ? "contrary" : h1Expected ? "expected" : "none";
   const fSaid = !!e1 && rateOf(e1.low) > rateOf(e1.high);
-  return { st, h, h3, reg, sig, h1Sig, h1Inverted, fSaid, K: reg.filter((t) => t.significant === true).length };
+  return { st, h, h3, reg, sig, h1Kind, fSaid, K: reg.filter((t) => t.significant === true).length };
 }
 function s5(f) {
-  const { st, h, h3, sig, h1Sig, h1Inverted, fSaid, K } = s5Parts(f);
+  const { st, h, h3, sig, h1Kind, fSaid, K } = s5Parts(f);
   const out = [
     { id: "s5-a", text: `Is this rare? On ${monthDay(st.t0)} I froze ${int(st.cohort)} new launchpad tokens and pre-registered ${word(nTests(st))} tests before any outcome existed.` },
     { id: "s5-b", text: `The registered engine flagged ${int(st.syntheticV1)} of them: one entity holding 20 or more of the 40 largest wallets.` },
@@ -198,13 +238,14 @@ function s5(f) {
   const med = medianSentence(h3);
   if (med) out.push({ id: "s5-m", text: med });
   if (st.final) {
-    out.push({ id: "s5-d", text: sig("H3a") ? "That is a registered test, and it holds." : "That is a registered test, and it does not hold." });
-    out.push({ id: "s5-e", text: h1Sig ? "My first hypothesis held: more hidden concentration, more deaths." : h1Inverted ? "My first hypothesis failed: tokens with more hidden concentration did not die more. They died less." : "My first hypothesis was not confirmed." });
+    // after the median sentence the verdict covers both H3 tests; with no median sentence, the deaths test alone
+    if (h3) out.push({ id: "s5-d", text: med ? h3BothText(sig("H3a"), sig("H3b")) : h3DeathsText(sig("H3a")) });
+    out.push({ id: "s5-e", text: h1Text(h1Kind) });
   } else {
     out.push({ id: "s5-r", text: `The registered tests run at seven days, on ${monthDay(st.due7)}.` });
   }
   if (fSaid) out.push({ id: "s5-f", text: "One exploratory finding: by plain top-ten share, the tokens that looked best distributed died most." });
-  if (st.final) out.push({ id: "s5-g", text: `${cap(word(K))} of the ${word(nTests(st))} registered tests reached significance. Every result is on the site.` });
+  if (st.final) out.push({ id: "s5-g", text: countText(K, nTests(st)) });
   return out;
 }
 const s6 = () => [
