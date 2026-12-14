@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { h3BothText, h3DeathsText, h1Text, H1_KINDS, countText } from "./script.mjs";
+import { h3BothText, h3DeathsText, h1Text, H1_KINDS, countText, medianSentence } from "./script.mjs";
 import { spoken, fixPronunciations } from "./speak.mjs";
 import { ffprobeDuration } from "./render.mjs";
 
@@ -24,13 +24,18 @@ if (!rj.final || !rj.xCut) throw new Error("the last rehearsal is not the final 
 const segs = tl.scenes.find((s) => s.id === "s5").segs;
 const d = (id) => segs.find((s) => s.id === id)?.dur ?? 0;
 const dx = existsSync(join(DR, "voice", "s5-dx.wav")) ? ffprobeDuration(join(DR, "voice", "s5-dx.wav")) : d("s5-d");
+// Addendum 14-dic §1.2: the median sentence is measured on its own with the published 7-day medians (H3 groups,
+// /api/study/results 14-dic: synthetic −99.97 %, rest −51.3 %), so base.full leaves the rehearsal's s5-m out.
+const MEDIAN = medianSentence({ syn: { ret: -0.9997 }, rest: { ret: -0.513 } });
 const base = {
-  full: +(rj.duration - d("s5-d") - d("s5-e") - d("s5-g")).toFixed(3),
+  full: +(rj.duration - d("s5-m") - d("s5-d") - d("s5-e") - d("s5-g")).toFixed(3),
   x: +(rj.xCut - dx - d("s5-e") - d("s5-g")).toFixed(3),
   from: rj.at, fullThen: rj.duration, xThen: rj.xCut,
-  note: "full = base.full + s5-d (both H3 tests) + s5-e + s5-g; x = base.x + s5-dx (H3a) + s5-e + s5-g",
+  median: MEDIAN,
+  note: "full = base.full + s5-m (median) + s5-d (both H3 tests) + s5-e + s5-g; x = base.x + s5-dx (H3a) + s5-e + s5-g",
 };
 const texts = [...new Set([
+  MEDIAN,
   ...[true, false].flatMap((a) => [true, false].map((b) => h3BothText(a, b))),
   h3DeathsText(true), h3DeathsText(false),
   ...H1_KINDS.map(h1Text),

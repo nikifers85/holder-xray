@@ -63,9 +63,11 @@ export default function ReportPage() {
         <p className="rounded-xl border border-line bg-panel p-6 text-mute">The cohort has not been frozen yet.</p>
       ) : (
         <>
+          {s.n.scanned > 0 && <FinalResults s={s} ex={ex} due={due(7)} />}
+
           {s.n.scanned > 0 && (
             <section className="rounded-2xl border border-line bg-panel p-6">
-              <p className="text-sm uppercase tracking-[0.18em] text-hidden">Headline so far · exposure only, no outcomes</p>
+              <p className="text-sm uppercase tracking-[0.18em] text-hidden">Exposure at T0 · before any outcome</p>
               <p className="mt-2 text-2xl font-semibold leading-snug">
                 In {s12.headline.synthetic} of {s12.n.scanned} scanned tokens, one entity controls 20 or more of the 40 largest holder wallets.
               </p>
@@ -84,7 +86,6 @@ export default function ReportPage() {
             </section>
           )}
 
-          {s.n.scanned > 0 && <FinalResults s={s} ex={ex} due={due(7)} />}
 
           <section className="grid gap-4 sm:grid-cols-3">
             <Card label="Cohort frozen (T0)" value={`${c.t0.slice(0, 16).replace("T", " ")} UTC`} />

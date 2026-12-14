@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ES module of the video pipeline
-import { h3BothText, h3DeathsText, h1Text, H1_KINDS, countText } from "../scripts/video/script.mjs";
+import { h3BothText, h3DeathsText, h1Text, H1_KINDS, countText, retWords, retFigure, medianSentence } from "../scripts/video/script.mjs";
 import measured from "../scripts/video/variant-durations.json";
 
 // Addendum 13-dic §1.4: every combination of the final video's scene 5 verdicts, wording and length.
@@ -37,12 +37,22 @@ describe("scene 5 verdict wording (13-dic §1)", () => {
     expect(countText(2, 5)).toBe("Two of the five registered tests reached significance. Every result is on the site.");
     expect(countText(5, 5)).toBe("All five registered tests reached significance. Every result is on the site.");
   });
+  it("median sentence never says 100% (14-dic §1.2)", () => {
+    expect(retWords(-0.9997)).toBe("more than 99.9%");
+    expect(retFigure(-0.9997)).toBe("99.97%");
+    expect(retWords(-0.996)).toBe("99.6%");
+    expect(retWords(-0.513)).toBe("51%");
+    expect(retWords(-1)).toBe("100%");
+    expect(medianSentence({ syn: { ret: -0.9997 }, rest: { ret: -0.513 } })).toBe(
+      "The median flagged token was down more than 99.9%; the median of the rest, 51%.");
+    expect(measured.base.median).toBe(medianSentence({ syn: { ret: -0.9997 }, rest: { ret: -0.513 } }));
+  });
   it(`every combination fits: full video <= ${FULL_MAX} s, cut for X <= ${X_MAX} s`, () => {
     const rows: string[] = [];
     let worstFull = 0, worstX = 0;
     for (const a of bools) for (const b of bools) for (const k of H1_KINDS) for (const K of [0, 1, 2, 3, 4, 5]) {
       const tail = sec(h1Text(k)) + sec(countText(K, 5));
-      const full = measured.base.full + sec(h3BothText(a, b)) + tail;
+      const full = measured.base.full + sec(measured.base.median) + sec(h3BothText(a, b)) + tail;
       const x = measured.base.x + sec(h3DeathsText(a)) + tail;
       worstFull = Math.max(worstFull, full); worstX = Math.max(worstX, x);
       if (full > FULL_MAX || x > X_MAX) rows.push(`H3a ${a} H3b ${b} H1 ${k} K ${K}: ${full.toFixed(1)} / ${x.toFixed(1)}`);

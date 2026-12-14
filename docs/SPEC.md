@@ -742,3 +742,37 @@ El outcome de 7 días es lo único que no se puede repetir.
 2.3 Dime qué datos del outcome no se podrían reconstruir si se calculara tarde.
 
 Informe en español: las frases de cada combinación del punto 1 con sus duraciones, y las respuestas del punto 2.
+
+## Addendum 14-dic (entrega)
+
+Hoy se entrega: no amplíes el alcance y no uses temporizadores largos. Los resultados a 7 días están publicados y los he comprobado desde fuera: "outcomes h7: 280 rows" a las 12:01 UTC; base sintética 38/42 muertos (90 %) y resto 120/208 (58 %); medianas −99,97 % y −51,3 %; H3a y H3b significativos tras Holm; H1a, H1b y H2 no; 2 de 5. El motor, los tests y las cifras no se tocan.
+
+### 1. Dos cambios pequeños antes de subir
+1.1 /report: el bloque "Final results · 7 days" va el primero. El de exposición pasa debajo y su rótulo deja de decir "Headline so far · exposure only, no outcomes": pon "Exposure at T0 · before any outcome". Sin tocar cifras ni la API.
+1.2 Vídeo, frase de la mediana: la de la base sintética es −99,97 % y no puede sonar como "down 100%". Cuando el redondeo dé 100, di "down more than 99.9%" y enseña en pantalla "median −99.97%". Vuelve a medir la frase y pasa el test de combinaciones.
+
+### 2. Subir
+Commit y push de todo, incluidos 7c845c2 y 4078697. Habrá un redespliegue: pasa el e2e en producción y comprueba que /report, la portada, la tarjeta OG y /api/study/results siguen dando los resultados finales.
+
+### 3. Vídeo final
+3.1 Con el despliegue ya comprobado, lanza el `npm run video` real. Comprueba: study.final true y latestH 7 en facts.json, sin avisos, vídeo completo de 177 s o menos y corte para X de 132 s o menos.
+3.2 El token vivo de la escena 4 es ahora GOTF: ABR se hundió ayer (de $126.4M a $1.6K) y la portada lo enseña en "Earlier in this row". Comprueba que la escena usa las cifras de GOTF y que ABR no aparece como token vivo en ningún sitio.
+3.3 Guarda una copia de los tres vídeos en video\out\final\.
+
+### 4. README final
+4.1 "The finding", con los resultados a 7 días tal como salen en /report y /api/study/results:
+- Resultado registrado: H3a y H3b, con sus cifras, el estadístico, p y p de Holm.
+- Lo que no se cumplió, dicho igual de claro: H1a, H1b (24/50 muertos en el quintil de más concentración oculta frente a 47/50 en el de menos: el sentido contrario) y H2. Total: 2 de 5.
+- Descriptivo: 158 de 250 muertos a 7 días; por launchpad (pump.fun 95/167, Meteora DBC 33/38, other 29/38); control 5/30.
+- Exploratorio, rotulado como tal: deciles de top-10 (24/25 frente a 7/25) y saldos uniformes (51/53 frente a 98/188).
+- Los tres casos que ha enseñado la portada, con el snapshot de hoy: UBF, USOV y ABR.
+4.2 Quita "preliminary" donde ya no aplique. Las cuatro imágenes, con las capturas nuevas que deja el vídeo.
+4.3 El enlace del vídeo se queda como está hasta que te pase el definitivo.
+
+### 5. SUBMISSION.md final
+Los mismos apartados, con las cifras finales en "Anything Else?" y la frase del resultado en "Project name and one-line pitch" si cabe en una línea.
+
+### 6. Subir la documentación
+Commit y push de README.md, SUBMISSION.md y docs/. Comprueba en Railway que sale SKIPPED.
+
+Informe final en español: hora del despliegue y resultado del e2e; las frases exactas de la escena 5 y las duraciones de los tres vídeos; el texto completo de "The finding" y de SUBMISSION.md; y la ruta de los vídeos.

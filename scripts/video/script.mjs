@@ -60,13 +60,23 @@ function h3Split(f) {
   const a = sp.find((x) => x.synthetic === true), b = sp.find((x) => x.synthetic === false);
   return a?.n && b?.n ? { syn: { k: a.deaths, n: a.n, ret: a.medianReturn ?? null }, rest: { k: b.deaths, n: b.n, ret: b.medianReturn ?? null } } : null;
 }
-/** A median return in words for the subtitles: "99.9%", "35%" (one decimal only where rounding would say 100%). */
+/** A median return in words for the narration: "35%", "99.6%"; "more than 99.9%" where one decimal would still say 100%
+ *  (Addendum 14-dic §1.2: −99.97% must not sound like "down 100%"). */
 export function retWords(x) {
   const v = Math.abs(100 * x), r = Math.round(v);
-  return `${r >= 100 && v < 100 ? v.toFixed(1) : r}%`;
+  if (!(r >= 100 && v < 100)) return `${r}%`;
+  const one = v.toFixed(1);
+  return one === "100.0" ? "more than 99.9%" : `${one}%`;
+}
+/** The same median on screen: as many decimals as it takes not to show 100 ("99.97%"). */
+export function retFigure(x) {
+  const v = Math.abs(100 * x), r = Math.round(v);
+  if (!(r >= 100 && v < 100)) return `${r}%`;
+  for (let d = 1; d <= 6; d++) { const t = v.toFixed(d); if (!t.startsWith("100")) return `${t}%`; }
+  return `${v}%`;
 }
 /** Scene 5 (12-dic (d) §2): the median return of the two H3 groups, full video only. */
-function medianSentence(h3) {
+export function medianSentence(h3) {
   if (!h3 || h3.syn.ret === null || h3.rest.ret === null) return null;
   const dir = (x) => (x < 0 ? "down" : "up");
   const rest = dir(h3.rest.ret) === dir(h3.syn.ret) ? retWords(h3.rest.ret) : `${dir(h3.rest.ret)} ${retWords(h3.rest.ret)}`;
@@ -340,7 +350,7 @@ function v5(f) {
     if (e4) groups.push({ title: "product engine v1.2", chip: "exploratory", accent: "hidden", bars: [{ label: "flagged", ...e4.syn }, { label: "rest", ...e4.rest }] });
     // The median returns sit next to the registered bars while the median sentence is said (only then: the cut for X
     // drops that sentence and must not show its figures).
-    if (at("s5-m") >= 0) groups[0].bars.forEach((b) => { b.note = b.ret === null ? null : `median ${b.ret < 0 ? "\u2212" : "+"}${retWords(b.ret)}`; });
+    if (at("s5-m") >= 0) groups[0].bars.forEach((b) => { b.note = b.ret === null ? null : `median ${b.ret < 0 ? "\u2212" : "+"}${retFigure(b.ret)}`; });
     out.push({ at: at("s5-c"), type: "bars", pct: true, title: "H3 · share of tokens dead", sub: "synthetic holder base vs the rest", tag, groups, foot: f.deathDefinition, ...(at("s5-m") >= 0 ? { marks: { noteIn: ["s5-m"], noteOut: [ids[at("s5-m") + 1] ?? "s5-m"] } } : {}) });
   }
   const g = (st.groups ?? []).filter((x) => x.k !== null && x.kn);

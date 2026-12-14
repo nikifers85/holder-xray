@@ -1,13 +1,15 @@
 {
   "base": {
-    "full": 159.088,
+    "full": 152.542,
     "x": 116.817,
     "from": "2026-12-13T12:03:48.895Z",
     "fullThen": 172.921,
     "xThen": 130.505,
-    "note": "full = base.full + s5-d (both H3 tests) + s5-e + s5-g; x = base.x + s5-dx (H3a) + s5-e + s5-g"
+    "median": "The median flagged token was down more than 99.9%; the median of the rest, 51%.",
+    "note": "full = base.full + s5-m (median) + s5-d (both H3 tests) + s5-e + s5-g; x = base.x + s5-dx (H3a) + s5-e + s5-g"
   },
   "sentences": {
+    "The median flagged token was down more than 99.9%; the median of the rest, 51%.": 7.04,
     "Both are registered tests, and both hold.": 2.346,
     "Both are registered tests: the one on deaths holds, the one on returns does not.": 4.894,
     "Both are registered tests: the one on returns holds, the one on deaths does not.": 4.841,
