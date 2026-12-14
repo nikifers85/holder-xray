@@ -1,7 +1,7 @@
 # Holder X-Ray — wallets aren't people
 
 **Live app:** https://holder-xray.up.railway.app · **Study:** https://holder-xray.up.railway.app/report ·
-**Method:** https://holder-xray.up.railway.app/method · **Demo video:** https://youtu.be/Rt02R7FIMuw (preliminary cut with the 3-day results; replaced by the final cut on 14 Dec) <!-- VIDEO_URL --> · **X thread:** https://x.com/rmendezz__/status/2130707379432153373
+**Method:** https://holder-xray.up.railway.app/method · **Demo video:** https://youtu.be/wP6so_ljJzY · **X thread:** https://x.com/rmendezz__/status/2132525682181759167
 
 ![Holder X-Ray: what a checker sees vs what X-Ray sees](docs/screens/og-token-sinp3F.png)
 

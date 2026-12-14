@@ -10,7 +10,7 @@ https://holder-xray.up.railway.app
 
 ## Tweet Link
 
-https://x.com/rmendezz__/status/2130707379432153373
+https://x.com/rmendezz__/status/2132525682181759167
 
 ## Public GitHub repository
 
@@ -18,8 +18,7 @@ https://github.com/nikifers85/holder-xray (MIT)
 
 ## Demo video
 
-https://youtu.be/Rt02R7FIMuw (preliminary cut with the 3-day results; replaced by the final cut on 14 Dec, after the
-7-day results) <!-- VIDEO_URL -->
+https://youtu.be/wP6so_ljJzY
 
 ## Project name and one-line pitch
 
