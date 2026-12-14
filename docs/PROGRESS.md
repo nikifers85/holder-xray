@@ -348,3 +348,16 @@ Leer docs/SPEC.md y este fichero antes de tocar nada. Actualizar al terminar cad
 - §2 Job de 7 días: setInterval de 10 min (+ tick a los 15 s del arranque) → collectOutcomes, a partir de
   T0+7 d+1 h = 14-dic 11:53:56 UTC; idempotente por token. Ticks hoy en :x0 → esperado ~12:00–12:05.
   tests/h7-schedule.test.ts (reloj simulado). Contingencia: Restart del deployment 8ca5df97 (no Redeploy, no push).
+
+## 14-dic (Addendum 14-dic, entrega)
+- Resultados 7 d en producción (outcomes h7: 280 rows, 12:01 UTC): H3a 38/42 vs 120/208 (Holm p 1,8e-5), H3b medianas
+  −99,97 % vs −51,3 % (U 1735, Holm p 2,6e-8); H1a, H1b, H2 no; 2 de 5. Motor, tests y cifras sin tocar.
+- §1 /report: "Final results · 7 days" primero; exposición debajo como "Exposure at T0 · before any outcome".
+  Vídeo: mediana que redondea a 100 → "more than 99.9%" (voz) y "median −99.97%" (pantalla); retWords/retFigure,
+  variants.mjs mide la frase real (7,04 s); peor caso 176,3 s / 131,3 s; vitest 114/114.
+- §2 Commit 27c651e (con 7c845c2 y 4078697) push 16:46 UTC, en producción 16:48:07 UTC; e2e producción 24/24
+  (nuevo "Addendum 14-dic", solo en local: tocar e2e/ redespliega). API, /report, portada y OG con los finales.
+- §3 `npm run video` real 16:49–16:56 UTC: final true, latestH 7, sin avisos; completo 172,3 s, X 129,4 s, teaser
+  27 s; escena 4 = GOTF (ERyoqX…, 1,2 % top 10, 30/39, Deep 44–68 %); ABR no aparece. Copias en video/out/final/.
+- §4–§6 README "The finding" final, SUBMISSION final, capturas nuevas; enlace del vídeo sin cambiar (espera el
+  definitivo). Nota: /report y la API dicen "medians -100% vs -51%" en H3b (detalle de la API, no tocado).

@@ -15,29 +15,56 @@ Built for the Long Tail Hackathon (Superteam × CoinGecko API), track *Analytics
 ## The finding
 
 A pre-registered study of 250 Solana launchpad tokens (cohort frozen 2026-12-07 10:53:55 UTC, plus 30
-established tokens as a control):
+established tokens as a control). The 7-day outcomes were collected on 14 Dec 2026 at 12:01 UTC; the figures
+below are the ones on [/report](https://holder-xray.up.railway.app/report) and
+[/api/study/results](https://holder-xray.up.railway.app/api/study/results).
 
-- **In 30 of 250 tokens, one entity controls 20 or more of the 40 largest holder wallets** (engine v1.2,
-  exposure at T0). We call that a *synthetic holder base*: the holder count overstates how many independent
-  owners there are. Registered engine v1 finds 42; v1.1 finds 41 (see *Engine versions*).
-- Example, `$UBF` (`sinp3F…Yjxpump`): a holder checker sees **2,022 holders and a top 10 of 0.6%** with a
-  $283M FDV. X-Ray sees **39 of 39 top wallets: one entity**, each funded with its first SOL between
-  15:33:31 and 15:34:46 UTC on 9 Nov 2026 (75 seconds) through a separate relay wallet; none bought on a DEX.
-  37 hours after the scan (CoinGecko daily snapshot, 9 Dec 2026 00:09 UTC), the FDV was $1,532 and it had 52 holders.
-- It happened again, with `$USOV` (`FBZjKf…Vtgppump`, also 39 of 39 top wallets in one entity). Scanned on
-  7 Dec 2026 at an FDV of $98.9M. On 9 Dec this site's home page started showing it as *still live*
-  (deploy `b4b2126`, 17:13 UTC), at the day's FDV of $141.6M; the 10 Dec snapshot had $173.1M. The 11 Dec snapshot
-  (00:02 UTC) had **$2.51M, down 98% in two days**, and the 12 Dec snapshot (00:07 UTC) had **an FDV of $1,377 and
-  115 holders**. The home page now lists every token the row has shown,
-  with its valuation then and now (CoinGecko daily snapshots).
-- Beyond the top 40 (*Deep X-ray*, a sample estimate, not part of the study): on `$USOV`
-  (`FBZjKf…Vtgppump`), then still trading, a checker sees a top 10 of 0.8% with 2,716 holders; X-Ray sees 39 of 39 top
-  wallets in one entity, and **an estimated 94–100% of 2,729 smaller holders share a first funder** (59 of 60
-  sampled wallets traced, 95% interval; run on 9 Dec 2026). The token page shows the same line in
-  "What X-Ray sees".
-- Outcomes (price, deaths) at 1, 3, 5 and 7 days are collected automatically. The confirmatory tests of
-  H1–H3 run at 7 days (14 Dec 2026) and are published on /report **whatever they show**, next to a
-  separately labelled exploratory block ([docs/EXPLORATORY.md](docs/EXPLORATORY.md)).
+**Registered result (engine v1, one-sided, Holm within each registered family).** Tokens where one entity
+controls 20 or more of the 40 largest holder wallets (a *synthetic holder base*) died more and lost more:
+
+- **H3a, deaths:** 38 of 42 flagged tokens were dead after 7 days (90%), against 120 of 208 of the rest (58%).
+  Fisher exact test: p = 1.8 × 10⁻⁵, Holm p = 1.8 × 10⁻⁵. Significant.
+- **H3b, 7-day return:** median −99.97% for the flagged tokens (42 with a return) against −51.3% for the rest
+  (184). Mann–Whitney U = 1,735: p = 1.3 × 10⁻⁸, Holm p = 2.6 × 10⁻⁸. Significant.
+
+**What did not hold, said as plainly.** My first hypothesis was that more *hidden* concentration (real top 10
+minus the top 10 a checker shows) means a worse outcome. It failed:
+
+- **H1a:** Spearman ρ = −0.08 between hidden concentration and 7-day return (N = 226): p = 0.103, Holm p = 0.308.
+  Not significant.
+- **H1b:** 24 of 50 tokens dead in the quintile with the most hidden concentration, against 47 of 50 in the
+  quintile with the least: the opposite direction. Fisher p = 1.000, Holm p = 1.000.
+- **H2:** tokens whose largest entity cut its balance by 10% within 48 h did not do worse from 48 h to 7 days
+  (median −18%, 57 tokens, against −31%, 108). Mann–Whitney U = 3,708: p = 0.985, Holm p = 1.000.
+
+**2 of the 5 registered tests are significant** (H3a and H3b). The pre-registration
+([docs/PREREG.md](docs/PREREG.md)) gives no rule that merges the five into one verdict, so each is reported on its
+own. A correlation is not a cause.
+
+**Descriptive.** Exposure at T0: the registered engine v1 flags 42 of 250 tokens as synthetic holder bases; the
+product engine v1.2, which merges wallets only through links with audited precision of 0.9 or more, flags 30
+(see *Engine versions*). 158 of 250 tokens were dead after 7 days (63%). By launchpad: pump.fun 95/167, Meteora DBC
+33/38, other 29/38 (LetsBonk/LaunchLab 1/6, Bags 0/1). Control group of established tokens: 5/30.
+
+**Exploratory, not registered** ([docs/EXPLORATORY.md](docs/EXPLORATORY.md), written after the 1-day results;
+two-sided, Holm over 8 tests). By the plain top-10 share a checker shows, the tokens that looked *best*
+distributed died most: 24/25 dead in the lowest decile against 7/25 in the highest (E1b, Holm p < 0.001).
+Tokens with uniform balances (20 or more of the top-40 person wallets within ±1% of one balance) died more:
+51/53 against 98/188 (E2a, Holm p < 0.001).
+
+**Three cases the home page has shown** (CoinGecko daily snapshot of 14 Dec 2026, 00:10 UTC):
+
+- `$UBF` (`sinp3F…Yjxpump`): a holder checker saw **2,022 holders and a top 10 of 0.6%** with a $283M FDV.
+  X-Ray saw **39 of 39 top wallets: one entity**, each funded with its first SOL between 15:33:31 and 15:34:46 UTC
+  on 9 Nov 2026 (75 seconds) through a separate relay wallet; none bought on a DEX. On 14 Dec: **FDV $1,131,
+  48 holders**.
+- `$USOV` (`FBZjKf…Vtgppump`, also 39 of 39 top wallets in one entity): scanned on 7 Dec at an FDV of $98.9M,
+  shown by the home page as *still live* on 9–10 Dec (FDV $141.6M on 9 Dec). Deep X-ray on 9 Dec estimated that
+  94–100% of 2,729 smaller holders shared a first funder (59 of 60 sampled wallets traced, 95% interval). On
+  14 Dec: **FDV $1,324, 112 holders**.
+- `$ABR` (`133GD7…Zv4pump`, 39 of 39 top wallets in one entity, a checker's top 10 of 0.7%): scanned on 7 Dec
+  at an FDV of $118.0M with 2,403 holders, shown as *still live* on 11–13 Dec (FDV $126.4M on 11 Dec; $132.7M in
+  the 13 Dec snapshot). On 14 Dec: **FDV $1,584, 233 holders**. It was alive at 5 days and dead at 7.
 
 Links mean *probable common control*, not identity. Every link shows its evidence and Solscan links.
 
